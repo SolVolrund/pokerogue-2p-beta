@@ -140,6 +140,20 @@ class GlobalTradeSystemPlayerPartySizeRequirement extends EncounterSceneRequirem
   }
 }
 
+class GlobalTradeSystemPlayerTradeableItemRequirement extends EncounterSceneRequirement {
+  constructor(private readonly playerIndex: PlayerIndex) {
+    super();
+  }
+
+  override meetsRequirement(): boolean {
+    return globalScene.getPlayerParty(this.playerIndex).some(pokemon => getTradeableHeldItems(pokemon).length > 0);
+  }
+
+  override getDialogueToken(): [string, string] {
+    return ["", ""];
+  }
+}
+
 function getGlobalTradeSystemData(): GlobalTradeSystemData {
   return globalScene.currentBattle.mysteryEncounter!.misc as GlobalTradeSystemData;
 }
@@ -628,9 +642,11 @@ function buildWonderTradeOption(playerIndex: PlayerIndex): MysteryEncounterOptio
 
 function buildTradeItemOption(playerIndex: PlayerIndex): MysteryEncounterOption {
   return MysteryEncounterOptionBuilder.newOptionWithMode(MysteryEncounterOptionMode.DISABLED_OR_DEFAULT)
+    .withSceneRequirement(new GlobalTradeSystemPlayerTradeableItemRequirement(playerIndex))
     .withDialogue({
       buttonLabel: `${namespace}:option.3.label`,
       buttonTooltip: `${namespace}:option.3.tooltip`,
+      disabledButtonTooltip: `${namespace}:option.3.disabledTooltip`,
       secondOptionPrompt: `${namespace}:option.3.tradeOptionsPrompt`,
     })
     .withPreOptionPhase(async (): Promise<boolean> => {

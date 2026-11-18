@@ -6,6 +6,7 @@ import { GameModes } from "#enums/game-modes";
 import { MoveId } from "#enums/move-id";
 import { SpeciesId } from "#enums/species-id";
 import { StatusEffect } from "#enums/status-effect";
+import { TrainerSlot } from "#enums/trainer-slot";
 import { TrainerType } from "#enums/trainer-type";
 import { TrainerVariant } from "#enums/trainer-variant";
 import { GameManager } from "#test/framework/game-manager";
@@ -88,6 +89,20 @@ describe("Double Battles", () => {
 
     expect(doubleCount).toBe(1);
     expect(singleCount).toBe(DOUBLE_CHANCE - 1);
+  });
+
+  it("sends out both Twins and reaches victory even with only one player Pokemon", async () => {
+    if (game.scene.twoPlayerMode) {
+      game.scene.configureTwoPlayerMode(false);
+    }
+    game.override.battleStyle(null).battleType(BattleType.TRAINER)
+      .randomTrainer({ trainerType: TrainerType.TWINS }).startingWave(21).startingLevel(200);
+    await game.classicMode.startBattle(SpeciesId.FEEBAS);
+
+    expect(game.scene.currentBattle.trainer?.variant).toBe(TrainerVariant.DOUBLE);
+    expect(game.scene.getEnemyField(true).map(p => p.trainerSlot)).toEqual([TrainerSlot.TRAINER, TrainerSlot.TRAINER_PARTNER]);
+    game.move.use(MoveId.SURF);
+    await game.phaseInterceptor.to("TrainerVictoryPhase");
   });
 
   it("won't queue multiple `BattleEndPhase`s/etc if the last 2 enemy Pokemon are defeated simultaneously in a trainer battle", async () => {

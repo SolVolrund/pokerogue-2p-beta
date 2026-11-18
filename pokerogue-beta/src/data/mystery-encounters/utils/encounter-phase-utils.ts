@@ -154,6 +154,8 @@ export interface EnemyPartyConfig {
   /** Generates a third trainer in triple trainer battles solely off trainer type */
   partnerTrainerType2?: TrainerType;
   pokemonConfigs?: EnemyPokemonConfig[];
+  /** Finalize normally generated teams before loading their sprites and generating held items. */
+  onPartyGenerated?: (party: EnemyPokemon[]) => void;
   /** `true` for female trainer, false for male */
   female?: boolean;
   /** `true` for female partner trainer, false for male */
@@ -495,8 +497,6 @@ export async function initBattleWithEnemyConfig(partyConfig: EnemyPartyConfig): 
       enemyPokemon.generateName();
     }
 
-    loadEnemyAssets.push(enemyPokemon.loadAssets());
-
     const stats: string[] = [
       `HP: ${enemyPokemon.stats[0]} (${enemyPokemon.ivs[0]})`,
       ` Atk: ${enemyPokemon.stats[1]} (${enemyPokemon.ivs[1]})`,
@@ -526,6 +526,8 @@ export async function initBattleWithEnemyConfig(partyConfig: EnemyPartyConfig): 
     console.log("Moveset:", moveset);
   });
 
+  partyConfig.onPartyGenerated?.(battle.enemyParty);
+  loadEnemyAssets.push(...battle.enemyParty.map(pokemon => pokemon.loadAssets()));
   globalScene.phaseManager.pushNew("MysteryEncounterBattlePhase", partyConfig.disableSwitch);
 
   await Promise.all(loadEnemyAssets);
@@ -552,7 +554,8 @@ export async function initBattleWithEnemyConfig(partyConfig: EnemyPartyConfig): 
   if (!loaded) {
     regenerateModifierPoolThresholds(
       globalScene.getEnemyField(),
-      battle.battleType === BattleType.TRAINER ? ModifierPoolType.TRAINER : ModifierPoolType.WILD,
+      battle.mysteryEncounter?.encounterMode === MysteryEncounterMode.TRAINER_BATTLE
+        ? ModifierPoolType.TRAINER : ModifierPoolType.WILD,
     );
     const customModifierTypes = partyConfig?.pokemonConfigs?.map(config => config?.modifierConfigs);
     globalScene.generateEnemyModifiers(customModifierTypes);
@@ -638,9 +641,8 @@ export function generateModifierTypeOption(
   return result;
 }
 
-function captureEncounterMenuReturn(): () => Promise<void> {
+function captureEncounterMenuReturn(playerIndex: PlayerIndex = globalScene.activePlayerIndex): () => Promise<void> {
   const mode = globalScene.ui.getMode();
-  const playerIndex = globalScene.activePlayerIndex;
   // Leaving the encounter screen clears its player-specific option handlers and display settings.
   const settings =
     mode === UiMode.MYSTERY_ENCOUNTER
@@ -648,8 +650,8 @@ function captureEncounterMenuReturn(): () => Promise<void> {
       : undefined;
 
   return () => {
+    globalScene.waitForPlayerSideProgressionInput(playerIndex);
     if (settings) {
-      globalScene.waitForPlayerSideProgressionInput(playerIndex);
       return globalScene.ui.setMode(mode, settings);
     }
     return globalScene.ui.setMode(mode);
@@ -671,7 +673,7 @@ export function selectPokemonForOption(
   playerIndex: PlayerIndex = globalScene.activePlayerIndex,
 ): Promise<boolean> {
   return new Promise(resolve => {
-    const returnToMenu = captureEncounterMenuReturn();
+    const returnToMenu = captureEncounterMenuReturn(playerIndex);
     const getParty = () => globalScene.getPlayerParty(playerIndex);
 
     if (globalScene.twoPlayerMode) {
@@ -777,6 +779,8 @@ export function selectPokemonForOption(
         displayOptions();
       },
       selectablePokemonFilter,
+      undefined, undefined, undefined, undefined,
+      { playerIndex },
     );
   });
 }
@@ -800,12 +804,18 @@ export function selectOptionThenPokemon(
   optionSelectPromptKey: string,
   selectablePokemonFilter?: PokemonSelectFilter,
   onHoverOverCancelOption?: () => void,
+  playerIndex: PlayerIndex = globalScene.activePlayerIndex,
 ): Promise<PokemonAndOptionSelected | null> {
   return new Promise<PokemonAndOptionSelected | null>(resolve => {
-    const returnToMenu = captureEncounterMenuReturn();
+    const returnToMenu = captureEncounterMenuReturn(playerIndex);
 
     const displayOptions = async (config: OptionSelectConfig) => {
       await globalScene.ui.setMode(UiMode.MESSAGE);
+      if (globalScene.twoPlayerMode) {
+        globalScene.waitForPlayerInput(playerIndex);
+      } else {
+        globalScene.setActivePlayerIndex(playerIndex);
+      }
       if (optionSelectPromptKey) {
         showEncounterText(optionSelectPromptKey);
       }
@@ -823,7 +833,7 @@ export function selectOptionThenPokemon(
         PartyUiMode.SELECT,
         -1,
         (slotIndex: number, _option: PartyOption) => {
-          if (slotIndex < globalScene.getPlayerParty().length) {
+          if (slotIndex >= 0 && slotIndex < globalScene.getPlayerParty(playerIndex).length) {
             // Pokemon and option selected
             returnToMenu().then(() => {
               const result: PokemonAndOptionSelected = {
@@ -838,6 +848,8 @@ export function selectOptionThenPokemon(
           }
         },
         selectablePokemonFilter,
+        undefined, undefined, undefined, undefined,
+        { playerIndex },
       );
     };
 
@@ -1073,7 +1085,7 @@ export function handleMysteryEncounterVictory(addHealPhase = false, doNotContinu
       globalScene.phaseManager.pushNew("TrainerVictoryPhase");
     }
     if (globalScene.gameMode.isEndless || !globalScene.gameMode.isWaveFinal(globalScene.currentBattle.waveIndex)) {
-      globalScene.phaseManager.pushNew("MysteryEncounterRewardsPhase", addHealPhase);
+      globalScene.phaseManager.pushNew("MysteryEncounterRewardsPhase", addHealPhase, true);
       if (!encounter.doContinueEncounter) {
         // Only lapse eggs once for multi-battle encounters
         globalScene.phaseManager.pushNew("EggLapsePhase");

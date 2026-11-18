@@ -166,7 +166,7 @@ export class FightUiHandler extends UiHandler implements InfoToggle {
     switch (button) {
       case Button.ACTION: {
         const phase = this.getCommandPhase();
-        if (phase.is("PrivateFightPhase") ? phase.chooseMove(cursor) : phase.handleCommand(this.fromCommand, cursor, MoveUseMode.NORMAL)) {
+        if (phase.is("PrivateFightPhase") ? phase.chooseMove(cursor, this.fromCommand) : phase.handleCommand(this.fromCommand, cursor, MoveUseMode.NORMAL)) {
           success = true;
         } else {
           ui.playError();
@@ -334,7 +334,7 @@ export class FightUiHandler extends UiHandler implements InfoToggle {
       return pokemonMove;
     }
 
-    const zMove = getZMoveForPokemonMove(pokemon, pokemonMove);
+    const zMove = getZMoveForPokemonMove(pokemon, pokemonMove, false, !this.getCommandPhase().is("PrivateFightPhase"));
     return zMove
       ? new PokemonMove(zMove.moveId, 0, 0, undefined, zMove.sourceMoveId, zMove.power)
       : undefined;

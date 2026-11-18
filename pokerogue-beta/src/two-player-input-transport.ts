@@ -75,6 +75,7 @@ export type TwoPlayerProfileSnapshot = {
   starterPreferences?: string;
   playerCardVersion?: 1;
   privateVsLanes?: true;
+  privateBiomeBossTurns?: true;
   identity?: never;
 } | {
   playerIndex: "ep";
@@ -428,6 +429,10 @@ export class TwoPlayerInputTransport {
   }
   privateTrainerFightsEnabled = false;
   privateFieldActionsEnabled = false;
+  privateHordeFightsEnabled = false;
+  privateTowerFightsEnabled = false;
+  privateSpecialMovesEnabled = false;
+  privateDeferredMovesEnabled = false;
   readonly privateContests = new PrivateChoiceExchange<number, number[]>(Number.isSafeInteger);
   privateEventVotesEnabled = false;
   privateEventVotesV2Enabled = false;
@@ -1146,6 +1151,10 @@ export class TwoPlayerInputTransport {
             type: "authenticate",
             privateTurnV7: true,
             privateEpFightV1: true,
+            privateHordeFightV1: true,
+            privateTowerFightV1: true,
+            privateSpecialMoveV1: true,
+            privateDeferredMoveV1: true,
             privateTripleFightV1: true,
             privateTrainerFightV1: true,
             privateFieldActionsV1: true,
@@ -1230,6 +1239,10 @@ export class TwoPlayerInputTransport {
             this.privateTurns.enabled = control.privateTripleFightV1 === true || control.privateTurnV7 === true;
             this.privateTrainerFightsEnabled = this.privateTurns.enabled && control.privateTrainerFightV1 === true;
             this.privateFieldActionsEnabled = this.privateTurns.enabled && control.privateFieldActionsV1 === true;
+            this.privateHordeFightsEnabled = "privateHordeFightV1" in control && control.privateHordeFightV1 === true;
+            this.privateTowerFightsEnabled = "privateTowerFightV1" in control && control.privateTowerFightV1 === true;
+            this.privateSpecialMovesEnabled = "privateSpecialMoveV1" in control && control.privateSpecialMoveV1 === true;
+            this.privateDeferredMovesEnabled = "privateDeferredMoveV1" in control && control.privateDeferredMoveV1 === true;
             this.privateContests.seats = control.privateContestSeats ?? 0;
             this.privateContests.enabled = [2, 3].includes(this.privateContests.seats);
             this.privateEventVotesEnabled = this.privateContests.enabled && control.privateEventVotesV1 === true;
@@ -1253,6 +1266,10 @@ export class TwoPlayerInputTransport {
       this.privateEpTurns.close();
       this.privateTrainerFightsEnabled = false;
       this.privateFieldActionsEnabled = false;
+      this.privateHordeFightsEnabled = false;
+      this.privateTowerFightsEnabled = false;
+      this.privateSpecialMovesEnabled = false;
+      this.privateDeferredMovesEnabled = false;
       this.privateContests.close();
       this.privateEventVotesEnabled = false;
       this.privateEventVotesV2Enabled = false;

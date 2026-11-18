@@ -525,6 +525,8 @@ export class AttemptCapturePhase extends PokemonPhase {
                             }
                           });
                         },
+                        undefined, undefined, undefined, undefined, undefined,
+                        { playerIndex: this.playerIndex },
                       );
                     },
                     () => {

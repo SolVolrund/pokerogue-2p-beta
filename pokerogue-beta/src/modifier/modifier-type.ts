@@ -169,7 +169,7 @@ import { isLoadedDiceBoostedMove } from "#utils/loaded-dice-utils";
 import { getModifierPoolForType, getModifierType } from "#utils/modifier-utils";
 import { rollRewardTier } from "#utils/reward-tier";
 import { toCamelCase } from "#utils/strings";
-import { canReceiveThread, getAvailableThreadColors, isThreadColor, type ThreadColor } from "#utils/soul-bond";
+import { canReceiveThread, getAvailableThreadColors, getUnmatchedThreadColors, isThreadColor, type ThreadColor } from "#utils/soul-bond";
 import {
   getReceivableZCrystalsForParty,
   getReceivableZCrystalsForPokemon,
@@ -2099,8 +2099,12 @@ class TmModifierTypeGenerator extends ModifierTypeGenerator {
         return new TmModifierType(pregenArgs[0] as MoveId);
       }
       const partyMemberCompatibleTms = party.map(p => (p as PlayerPokemon).getCompatibleTms(true, true, true));
+      const owner = party[0] && globalScene.getPlayerIndexForPokemon(party[0]);
+      const storedMoves = new Set(owner === undefined ? [] : globalScene.getPlayerBagTms(owner)
+        .filter(tm => tm.quantity > 0).map(tm => tm.moveId));
       const tierUniqueCompatibleTms = partyMemberCompatibleTms
         .flat()
+        .filter(tm => !storedMoves.has(tm))
         .filter(tm => tmPoolTiers[tm] === tier)
         .filter(tm => !allMoves[tm].name.endsWith(" (N)"))
         .filter((tm, i, array) => array.indexOf(tm) === i);
@@ -2347,6 +2351,21 @@ export function applyDowsingPreference(party: readonly Pokemon[], rolledType: Mo
     return rolledType;
   }
   return target.type;
+}
+
+/** Apply the matching bias only to real reward rolls, not pool probes or restored items. */
+export function applyThreadMatchPreference(party: readonly Pokemon[], rolledType: ModifierType): ModifierType {
+  if (!(rolledType instanceof DestinyKnotModifierType)) {
+    return rolledType;
+  }
+  const matches = getUnmatchedThreadColors(party);
+  if (!matches.length || randSeedInt(2) !== 0) {
+    return rolledType;
+  }
+  const matched = new DestinyKnotModifierType(randSeedItem(matches));
+  matched.id = rolledType.id;
+  matched.setTier(rolledType.tier);
+  return matched;
 }
 
 export class ContactHeldItemTransferChanceModifierType extends PokemonHeldItemModifierType {
@@ -2731,59 +2750,59 @@ const modifierTypeInitObj = Object.freeze({
     ),
   POKEBLOCK_RED: () =>
     new PokeblockModifierType("modifierType:ModifierType.POKEBLOCK_RED", "pokeblock_red", {
-      [ContestType.COOL]: 5,
+      [ContestType.COOL]: 10,
     }),
   POKEBLOCK_BLUE: () =>
     new PokeblockModifierType("modifierType:ModifierType.POKEBLOCK_BLUE", "pokeblock_blue", {
-      [ContestType.BEAUTY]: 5,
+      [ContestType.BEAUTY]: 10,
     }),
   POKEBLOCK_GREEN: () =>
     new PokeblockModifierType("modifierType:ModifierType.POKEBLOCK_GREEN", "pokeblock_green", {
-      [ContestType.SMART]: 5,
+      [ContestType.SMART]: 10,
     }),
   POKEBLOCK_YELLOW: () =>
     new PokeblockModifierType("modifierType:ModifierType.POKEBLOCK_YELLOW", "pokeblock_yellow", {
-      [ContestType.TOUGH]: 5,
+      [ContestType.TOUGH]: 10,
     }),
   POKEBLOCK_PINK: () =>
     new PokeblockModifierType("modifierType:ModifierType.POKEBLOCK_PINK", "pokeblock_pink", {
-      [ContestType.CUTE]: 5,
+      [ContestType.CUTE]: 10,
     }),
   POKEBLOCK_RED_PLUS: () =>
     new PokeblockModifierType("modifierType:ModifierType.POKEBLOCK_RED_PLUS", "pokeblock_red_plus", {
-      [ContestType.COOL]: 10,
+      [ContestType.COOL]: 20,
     }),
   POKEBLOCK_BLUE_PLUS: () =>
     new PokeblockModifierType("modifierType:ModifierType.POKEBLOCK_BLUE_PLUS", "pokeblock_blue_plus", {
-      [ContestType.BEAUTY]: 10,
+      [ContestType.BEAUTY]: 20,
     }),
   POKEBLOCK_GREEN_PLUS: () =>
     new PokeblockModifierType("modifierType:ModifierType.POKEBLOCK_GREEN_PLUS", "pokeblock_green_plus", {
-      [ContestType.SMART]: 10,
+      [ContestType.SMART]: 20,
     }),
   POKEBLOCK_YELLOW_PLUS: () =>
     new PokeblockModifierType("modifierType:ModifierType.POKEBLOCK_YELLOW_PLUS", "pokeblock_yellow_plus", {
-      [ContestType.TOUGH]: 10,
+      [ContestType.TOUGH]: 20,
     }),
   POKEBLOCK_PINK_PLUS: () =>
     new PokeblockModifierType("modifierType:ModifierType.POKEBLOCK_PINK_PLUS", "pokeblock_pink_plus", {
-      [ContestType.CUTE]: 10,
+      [ContestType.CUTE]: 20,
     }),
   POKEBLOCK_RAINBOW: () =>
     new PokeblockModifierType("modifierType:ModifierType.POKEBLOCK_RAINBOW", "pokeblock_rainbow", {
-      [ContestType.COOL]: 5,
-      [ContestType.BEAUTY]: 5,
-      [ContestType.CUTE]: 5,
-      [ContestType.SMART]: 5,
-      [ContestType.TOUGH]: 5,
-    }),
-  POKEBLOCK_RAINBOW_PLUS: () =>
-    new PokeblockModifierType("modifierType:ModifierType.POKEBLOCK_RAINBOW_PLUS", "pokeblock_rainbow_plus", {
       [ContestType.COOL]: 10,
       [ContestType.BEAUTY]: 10,
       [ContestType.CUTE]: 10,
       [ContestType.SMART]: 10,
       [ContestType.TOUGH]: 10,
+    }),
+  POKEBLOCK_RAINBOW_PLUS: () =>
+    new PokeblockModifierType("modifierType:ModifierType.POKEBLOCK_RAINBOW_PLUS", "pokeblock_rainbow_plus", {
+      [ContestType.COOL]: 20,
+      [ContestType.BEAUTY]: 20,
+      [ContestType.CUTE]: 20,
+      [ContestType.SMART]: 20,
+      [ContestType.TOUGH]: 20,
     }),
 
   /*REPEL: () => new DoubleBattleChanceBoosterModifierType('Repel', 5),
@@ -3889,6 +3908,7 @@ function getNewModifierTypeOption(
 
   if (poolType === ModifierPoolType.PLAYER) {
     modifierType = applyDowsingPreference(party, modifierType);
+    modifierType = applyThreadMatchPreference(party, modifierType);
   }
 
   console.log(modifierType, player ? "" : "(enemy)");

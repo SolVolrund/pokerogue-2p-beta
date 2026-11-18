@@ -324,7 +324,7 @@ export class Trainer extends Phaser.GameObjects.Container {
         }
         break;
       case TrainerVariant.DOUBLE:
-        if (!this.config.hasDouble && !this.partnerConfig && !this.partnerConfig2) {
+        if (!this.config.doubleOnly && !this.config.hasDouble && !this.partnerConfig && !this.partnerConfig2) {
           variant = TrainerVariant.DEFAULT;
         }
         break;

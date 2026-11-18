@@ -1,23 +1,28 @@
 import { globalScene } from "#app/global-scene";
 import type { PlayerIndex } from "#app/battle-scene";
 import { Phase } from "#app/phase";
-import type { BattlerIndex } from "#enums/battler-index";
+import { MAX_TERAS_PER_ARENA } from "#app/constants";
+import { allMoves } from "#data/data-lists";
+import { canTerastallize } from "#utils/pokemon-utils";
+import { getZMoveForPokemonMove } from "#utils/z-move-utils";
+import { BattlerIndex } from "#enums/battler-index";
 import { MoveTarget } from "#enums/move-target";
 import { BattlerTagType } from "#enums/battler-tag-type";
 import { UiMode } from "#enums/ui-mode";
 import type { EnemyPokemon, PlayerPokemon } from "#field/pokemon";
 import { EnemyCommandPhase } from "#phases/enemy-command-phase";
 import { Command } from "#enums/command";
+import { HORDE_ENEMY_COUNT } from "#data/horde-battle";
 import { PartyOption, PartyUiMode } from "#ui/party-ui-handler";
 import { getMoveTargets } from "#moves/move-utils";
-import type { PrivateFieldPick, PrivateFightPick, PrivateMedicinePick, PrivateSwitchPick, PrivateTurnPick } from "#utils/private-turn";
+import type { PrivateAutoPick, PrivateFieldPick, PrivateFightPick, PrivateMedicinePick, PrivateSwitchPick, PrivateTurnPick } from "#utils/private-turn";
 import { CommandPhase } from "#phases/command-phase";
 import { MoveId } from "#enums/move-id";
 import i18next from "i18next";
 import { applyWindowAppearance } from "#ui/ui-theme";
 
-type MovePlan = { cursor: number; targets: BattlerIndex[] };
-export type PlannedFight = MovePlan | { cursor: number; baton: boolean } | PrivateMedicinePick | PrivateFieldPick
+type MovePlan = { cursor: number; targets: BattlerIndex[]; randomMove?: MoveId; command?: Command.TERA | Command.Z_MOVE };
+export type PlannedFight = MovePlan | { cursor: number; baton: boolean } | PrivateMedicinePick | PrivateFieldPick | PrivateAutoPick
   | { kind: "ball"; ball: number; target: BattlerIndex };
 type Option = { pick: PrivateFightPick; plan: MovePlan };
 
@@ -42,17 +47,20 @@ function switchPlan(actor: Actor, pick: PrivateSwitchPick) {
 }
 
 /** Generate the same legal choices on every client before anyone picks. */
-function optionsFor(pokemon: Actor): Option[] {
+function optionsFor(pokemon: Actor, special?: PrivateFightPick["special"]): Option[] {
   return pokemon.getMoveset().flatMap((entry, slot) => {
-    const move = entry.getMove();
-    // Don't run random/variable targeting speculatively while browsing.
-    if (move.moveTarget === MoveTarget.RANDOM_NEAR_ENEMY || move.hasAttr("VariableTargetAttr")
+    const moveId = special === "z" ? getZMoveForPokemonMove(pokemon, entry, false, false)?.moveId : entry.moveId;
+    if (!moveId) return [];
+    const move = allMoves[moveId];
+    const random = move.moveTarget === MoveTarget.RANDOM_NEAR_ENEMY;
+    if ((!globalScene.uiInputs.privateDeferredMovesEnabled && (random || move.hasAttr("VariableTargetAttr")))
       || !pokemon.trySelectMove(slot)[0]) return [];
-    const { targets, multiple } = getMoveTargets(pokemon, entry.moveId);
+    // Never roll a random target until CommandPhase replays this slot in shared field order.
+    const { targets, multiple } = random ? { targets: [], multiple: false } : getMoveTargets(pokemon, moveId, undefined, special === "tera");
     // As in CommandPhase, a usable move with no legal target is still a fight command.
     return (multiple || !targets.length ? [targets] : targets.map(t => [t])).map(selected => ({
-      pick: { actor: pokemon.id, slot, move: entry.moveId, target: multiple ? null : (selected[0] ?? null) },
-      plan: { cursor: slot, targets: selected },
+      pick: { actor: pokemon.id, slot, move: moveId, target: multiple ? null : (selected[0] ?? null), ...(special && { special }) },
+      plan: { cursor: slot, targets: selected, ...(random && { randomMove: moveId }), ...(special && { command: special === "tera" ? Command.TERA as const : Command.Z_MOVE as const }) },
     }));
   });
 }
@@ -72,6 +80,26 @@ export class PrivateFightPhase extends Phase {
 
   getPokemon(): Actor { return this.actor; }
   getFieldIndex(): number { return this.actor.getFieldIndex(); }
+
+  chooseFight(): void {
+    if (globalScene.uiInputs.privateDeferredMovesEnabled && this.actor.isPlayer() && CommandPhase.shouldAutoSelectFightMove(this.actor)) {
+      this.submit({ kind: "autoFight", actor: this.actor.id });
+    } else globalScene.ui.setMode(UiMode.FIGHT, this.getFieldIndex());
+  }
+
+  chooseRun(): void {
+    const reason = CommandPhase.getRunBlock();
+    const block = reason ? i18next.t(reason) : CommandPhase.getTrapMessage(this.actor, false);
+    if (!block) return this.confirmNormalMenus(UiMode.COMMAND);
+    const ui = globalScene.ui;
+    ui.setMode(UiMode.MESSAGE);
+    ui.showText(block, null, () => {
+      if (!this.pausing && globalScene.phaseManager.getCurrentPhase() === this) {
+        ui.clearText();
+        ui.setMode(UiMode.COMMAND, this.getFieldIndex());
+      }
+    }, null, true);
+  }
 
   chooseFieldAction(pick: PrivateFieldPick): boolean {
     if (pick.actor !== this.actor.id || !(pick.kind === "pass"
@@ -123,6 +151,11 @@ export class PrivateFightPhase extends Phase {
     return true;
   }
 
+  getSwitchBlock(baton: boolean): string | undefined {
+    if (this.actor.getTag(BattlerTagType.COMMANDED)?.getSourcePokemon()?.isActive(true)) return i18next.t("battle:noEscapeForce");
+    return baton ? undefined : CommandPhase.getTrapMessage(this.actor, true);
+  }
+
   private validMedicine(actor: Actor, typeId: string, targetId: number, moveIndex?: number) {
     return actor.isEnemy() ? moveIndex === undefined && new EnemyCommandPhase(actor.getFieldIndex()).canQueueMedicine(typeId, targetId)
       : CommandPhase.canQueueMedicine(actor.getFieldIndex(), typeId, targetId, moveIndex);
@@ -130,13 +163,25 @@ export class PrivateFightPhase extends Phase {
 
   private canReservePick(actor: Actor, pick: PrivateTurnPick, previous: PrivateTurnPick[]): boolean {
     if (actor.id !== pick.actor) return false;
-    if (!("kind" in pick)) return true;
+    if (!("kind" in pick)) return !pick.special || (actor.isPlayer() && this.canReserveSpecial(actor, pick.special, previous));
     switch (pick.kind) {
       case "medicine": return this.canReserveMedicine(actor, pick.typeId, previous);
       case "switch": return !previous.some(p => "reserve" in p && p.reserve === pick.reserve);
       case "ball": return actor.isPlayer() && this.canReserveBall(actor, pick.ball, previous);
       default: return true;
     }
+  }
+
+  canReserveSpecial(actor: PlayerPokemon, special: NonNullable<PrivateFightPick["special"]>, previous = this.localPicks): boolean {
+    const scene = globalScene;
+    const owner = scene.getPlayerIndexForPokemon(actor);
+    if (owner === undefined) return false;
+    const command = special === "tera" ? Command.TERA : Command.Z_MOVE;
+    const reserved = previous.filter(p => !("kind" in p) && p.special === special).length
+      + scene.getPlayerFieldOwners().filter((p, slot) => p === owner && slot !== actor.getFieldIndex()
+        && scene.currentBattle.preTurnCommands[scene.getPlayerBattlerIndex(slot)]?.command === command).length;
+    return special === "tera" ? canTerastallize(actor) && scene.arena.getPlayerTerasUsed(owner) + reserved < MAX_TERAS_PER_ARENA
+      : !reserved && scene.arena.isPlayerZMoveReady(owner);
   }
 
   private canReserveBall(actor: PlayerPokemon, ball: number, previous: PrivateTurnPick[]): boolean {
@@ -173,42 +218,64 @@ export class PrivateFightPhase extends Phase {
     });
   }
 
-  confirmNormalMenus(back: UiMode.COMMAND | UiMode.FIGHT): void {
+  confirmNormalMenus(back: UiMode.COMMAND | UiMode.FIGHT, command = Command.FIGHT): void {
     const ui = globalScene.ui;
     ui.setMode(UiMode.MESSAGE);
     ui.showText("Use normal menus for this action? Everyone will choose again.", 0);
-    ui.setModeWithoutClear(UiMode.CONFIRM, () => this.submit(null), () => ui.setMode(back, this.getFieldIndex()));
+    ui.setModeWithoutClear(UiMode.CONFIRM, () => this.submit(null), () => this.restoreMenu(back, command));
   }
 
-  chooseMove(slot: number): boolean {
+  private restoreMenu(mode: UiMode.COMMAND | UiMode.FIGHT, command: Command) {
+    return mode === UiMode.FIGHT && command !== Command.FIGHT
+      ? globalScene.ui.setMode(mode, this.getFieldIndex(), command) : globalScene.ui.setMode(mode, this.getFieldIndex());
+  }
+
+  chooseMove(slot: number, command = Command.FIGHT): boolean {
     const entry = this.actor.getMoveset()[slot];
-    if (!entry || !this.actor.trySelectMove(slot)[0]) return false;
-    const matches = this.choices.filter(option => option.pick.slot === slot);
+    if (!entry) return false;
+    const ui = globalScene.ui;
+    const explain = (reason: string) => {
+      ui.setMode(UiMode.MESSAGE);
+      ui.showText(reason, null, () => {
+        if (this.pausing || globalScene.phaseManager.getCurrentPhase() !== this) return;
+        ui.clearText();
+        this.restoreMenu(UiMode.FIGHT, command);
+      }, null, true);
+      return false;
+    };
+    const [usable, reason] = this.actor.trySelectMove(slot);
+    if (!usable) return explain(reason);
+    const special = command === Command.Z_MOVE ? "z" : command === Command.TERA ? "tera" : undefined;
+    if (special && (!globalScene.uiInputs.privateSpecialMovesEnabled || !this.actor.isPlayer()
+      || !this.canReserveSpecial(this.actor, special))) return false;
+    if (special === "z" && !getZMoveForPokemonMove(this.actor, entry, false, false)) return explain(i18next.t("battle:noUsableZMove"));
+    const matches = (special ? optionsFor(this.actor, special) : this.choices).filter(option => option.pick.slot === slot);
     if (!matches.length) {
-      this.confirmNormalMenus(UiMode.FIGHT);
+      this.confirmNormalMenus(UiMode.FIGHT, command);
       return true;
     }
     const confirm = (option: Option) => {
       const target = globalScene.getField()[option.plan.targets[0]];
-      if (target && this.actor.getTargetRestrictingTag(entry.moveId, target)) return false;
+      const tag = target && this.actor.getTargetRestrictingTag(option.pick.move, target);
+      if (tag) return explain(tag.selectionDeniedText(this.actor, option.pick.move));
       this.submit(option.pick);
       return true;
     };
     if (matches.length === 1 && matches[0].plan.targets.length <= 1) return confirm(matches[0]);
 
-    const ui = globalScene.ui;
-    const ally = entry.getMove().allyTargetDefault && matches.find(o => {
+    const move = allMoves[matches[0].pick.move];
+    const ally = move.allyTargetDefault && matches.find(o => {
       const target = globalScene.getField()[o.plan.targets[0]];
       return target && this.actor.isAlly(target);
     });
-    ui.setMode(UiMode.TARGET_SELECT, this.getFieldIndex(), entry.moveId, (targets: BattlerIndex[]) => {
+    ui.setMode(UiMode.TARGET_SELECT, this.getFieldIndex(), move.id, (targets: BattlerIndex[]) => {
       if (!targets.length) {
-        ui.setMode(UiMode.FIGHT, this.getFieldIndex());
+        this.restoreMenu(UiMode.FIGHT, command);
         return;
       }
       const option = matches.find(o => targets.length === o.plan.targets.length && targets.every((t, i) => t === o.plan.targets[i]));
       if (!option || !confirm(option)) ui.playError();
-    }, ally ? ally.plan.targets : undefined, undefined, this.actor);
+    }, ally ? ally.plan.targets : undefined, undefined, this.actor, special === "tera");
     return true;
   }
 
@@ -219,30 +286,43 @@ export class PrivateFightPhase extends Phase {
     const seat = scene.twoPlayerLocalInputSeat;
     const players = scene.getActivePlayerIndexes();
     const ep = scene.twoPlayerEnemyPlayerMode;
+    const horde = scene.currentBattle.horde;
     const groups: Actor[][] = players.map(owner => active.filter(p => scene.getPlayerIndexForPokemon(p) === owner));
     if (ep) groups.push(scene.getEnemyField(true));
     const localSeat = seat === "ep" && ep ? players.length : typeof seat === "number" && players.includes(seat) ? seat : -1;
     const actors = groups.flat();
+    const deferred = scene.uiInputs.privateDeferredMovesEnabled;
+    const queued = new Set(actors.filter(p => deferred && (p.isPlayer()
+      ? CommandPhase.firstUsableQueuedMoveIndex(p) >= 0 : p.getMoveQueue().length > 0)));
+    const autoFighters = new Set(actors.filter(p => p.isPlayer() && CommandPhase.shouldAutoSelectFightMove(p)));
     const autoSkip = new Set(actors.filter(p => !ep && !scene.currentBattle.mysteryEncounter && p.isPlayer()
       && CommandPhase.shouldAutoSkipClearedVsModeLane(p)));
-    if (localSeat < 0 || groups.some(group => !group.length || group.length > (ep ? 3 : 1))
+    if (localSeat < 0 || groups.some((group, i) => !group.length
+      || group.length > (horde ? (ep && i === players.length ? HORDE_ENEMY_COUNT : 1) : ep ? 3 : 1))
       || (autoSkip.size && (!scene.uiInputs.privateFieldActionsEnabled || actors.length - autoSkip.size < 2))
       || actors.some(p => !autoSkip.has(p) && (
-      p.getMoveQueue().length || p.isCommandingDondozo() || (p.isPlayer() && (CommandPhase.shouldAutoSelectFightMove(p) || scene.isEonFluteGuest(p)))
+      (!deferred && (p.getMoveQueue().length || autoFighters.has(p))) || p.isCommandingDondozo() || (p.isPlayer() && scene.isEonFluteGuest(p))
       || scene.currentBattle.turnCommands[p.getBattlerIndex()]?.skip))) {
+      scene.setPrivateBattleModifierBar(false);
       this.end();
       return;
     }
-    const options = actors.map(p => autoSkip.has(p) ? [] : optionsFor(p));
+    const options = actors.map(p => autoSkip.has(p) || queued.has(p) ? [] : optionsFor(p));
     // Keep turn entry in sync with older clients, which only count moves with targets here.
-    if (options.some((list, i) => !autoSkip.has(actors[i]) && !list.some(option => option.plan.targets.length))) {
+    if (actors.every(p => autoSkip.has(p) || queued.has(p))
+      || options.some((list, i) => !autoSkip.has(actors[i]) && !queued.has(actors[i])
+        && !(deferred && autoFighters.has(actors[i]))
+        && !(horde ? list.length : list.some(option => option.plan.randomMove || option.plan.targets.length)))) {
+      scene.setPrivateBattleModifierBar(false);
       this.end();
       return;
     }
     const { waveIndex, turn } = scene.currentBattle;
-    const battleSeed = scene.currentBattle.rocketHqFloor ? scene.waveSeed : scene.seed;
-    const key = (ep ? "ep:" : "") + JSON.stringify([battleSeed, waveIndex, turn, ...actors.map(p => p.id), this.attempt]);
+    const battleSeed = scene.currentBattle.rocketHqFloor || scene.seasonalEncounters.tower ? scene.waveSeed : scene.seed;
+    const key = (ep ? "ep:" : "") + (horde ? "horde:" : "")
+      + JSON.stringify([battleSeed, waveIndex, turn, ...actors.map(p => p.id), this.attempt]);
     scene.waitForSharedInput();
+    scene.setPrivateBattleModifierBar(true);
     applyWindowAppearance(seat === "ep" ? 4 : localSeat + 1);
     const ui = scene.ui;
     let locked = false;
@@ -253,6 +333,7 @@ export class PrivateFightPhase extends Phase {
       this.actor = localGroup[this.localPicks.length];
       this.choices = options[actors.indexOf(this.actor)];
       if (autoSkip.has(this.actor)) this.submit({ kind: "pass", actor: this.actor.id });
+      else if (queued.has(this.actor)) this.submit({ kind: "autoFight", actor: this.actor.id });
       else void ui.setMode(UiMode.COMMAND, this.getFieldIndex());
     };
     this.submit = async (pick: PrivateTurnPick | null) => {
@@ -276,9 +357,12 @@ export class PrivateFightPhase extends Phase {
           const chosen = candidates.map((p, i): PlannedFight | undefined => {
             const actor = actors[i];
             if (p.actor !== actor.id) return;
-            // The relay needs one pick per seat. Only a cleared lane may acknowledge without choosing.
+            // A cleared lane or forced move acknowledges the draft; its normal command phase still runs.
             if (autoSkip.has(actor)) return "kind" in p && p.kind === "pass" ? p : undefined;
+            if (queued.has(actor)) return "kind" in p && p.kind === "autoFight" ? p : undefined;
+            const autoFight = deferred && autoFighters.has(actor);
             if ("kind" in p) {
+              if (p.kind === "autoFight") return autoFight ? p : undefined;
               if (p.kind === "pass" || p.kind === "reposition") {
                 return (ep || scene.uiInputs.privateFieldActionsEnabled) && (p.kind === "pass"
                   ? CommandPhase.hasFieldOptions(actor.isEnemy()) : CommandPhase.canReposition(actor, p.position)) ? p : undefined;
@@ -289,8 +373,12 @@ export class PrivateFightPhase extends Phase {
               const target = CommandPhase.getBallOptions(actor.getFieldIndex(), p.ball).targets.find(t => scene.getField()[t]?.id === p.targetId);
               return target === undefined ? undefined : { kind: "ball", ball: p.ball, target };
             }
-            const plan = options[i].find(({ pick: legal }) => p.slot === legal.slot && p.move === legal.move && p.target === legal.target)?.plan;
-            if (!plan || !plan.targets.length) return plan;
+            if (autoFight && !p.special) return;
+            if (p.special && (!scene.uiInputs.privateSpecialMovesEnabled || !actor.isPlayer()
+              || !this.canReserveSpecial(actor, p.special, []))) return;
+            const legalOptions = p.special ? optionsFor(actor, p.special) : options[i];
+            const plan = legalOptions.find(({ pick: legal }) => p.slot === legal.slot && p.move === legal.move && p.target === legal.target)?.plan;
+            if (!plan || !plan.targets.length || plan.targets[0] === BattlerIndex.ATTACKER) return plan;
             const target = scene.getField()[plan.targets[0]];
             return target && !actor.getTargetRestrictingTag(p.move, target) ? plan : undefined;
           });
@@ -305,9 +393,11 @@ export class PrivateFightPhase extends Phase {
         }) : await scene.uiInputs.submitPrivateFight(key, pick, review);
         if (!current()) return;
         if (batch) prepared.forEach((plan, i) => {
-          if (!autoSkip.has(actors[i])) this.plans.set(actors[i].id, plan);
+          if (!autoSkip.has(actors[i]) && !queued.has(actors[i])) this.plans.set(actors[i].id, plan);
         });
+        else scene.setPrivateBattleModifierBar(false);
         ui.clearText();
+        scene.uiInputs.dismissPrivateBattleInfo?.(UiMode.MESSAGE);
         applyWindowAppearance(5);
         scene.clearInputOwner();
         this.end();
@@ -337,6 +427,7 @@ export class PrivatePauseMenuPhase extends Phase {
     private readonly nextAttempt: number, readonly openedAt: number) { super(); }
 
   override start(): void {
+    globalScene.setPrivateBattleModifierBar(false);
     if (this.owner === "ep") globalScene.waitForEnemyPlayerInput();
     else globalScene.waitForPlayerInput(this.owner);
     globalScene.uiInputs.broadcastTwoPlayerSettingsSnapshot();

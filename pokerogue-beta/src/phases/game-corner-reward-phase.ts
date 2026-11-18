@@ -586,6 +586,8 @@ export class GameCornerRewardPhase extends Phase {
               }
             });
           },
+          undefined, undefined, undefined, undefined, undefined,
+          { playerIndex: this.playerIndex },
         );
       };
 
@@ -679,6 +681,8 @@ export class GameCornerRewardPhase extends Phase {
         modifierType instanceof PokemonMoveModifierType ? modifierType.moveSelectFilter : undefined,
         tmMoveId,
         isPpRestoreModifier,
+        undefined,
+        { playerIndex: this.playerIndex },
       )
       .then(() => {
         if (globalScene.twoPlayerMode) {

@@ -187,7 +187,7 @@ export class MysteryEncounter implements IMysteryEncounter {
   /** Event triggered prior to {@linkcode CommandPhase}, during {@linkcode TurnInitPhase} */
   onTurnStart?: (() => boolean) | undefined;
   /** Event prior to any rewards logic in {@linkcode MysteryEncounterRewardsPhase} */
-  onRewards?: (() => Promise<void>) | undefined;
+  onRewards?: ((battleWon: boolean) => Promise<void>) | undefined;
   /** Will provide the player party EXP before rewards are displayed for that wave */
   doEncounterExp?: (() => boolean) | undefined;
   /** Will provide the player a rewards shop for that wave */

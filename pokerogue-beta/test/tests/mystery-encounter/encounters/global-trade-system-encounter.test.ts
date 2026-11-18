@@ -9,6 +9,7 @@ import { SpeciesId } from "#enums/species-id";
 import { UiMode } from "#enums/ui-mode";
 import { PokemonNatureWeightModifier } from "#modifiers/modifier";
 import * as EncounterPhaseUtils from "#mystery-encounters/encounter-phase-utils";
+import * as EncounterPlayerUtils from "#mystery-encounters/encounter-player-utils";
 import { generateModifierType } from "#mystery-encounters/encounter-phase-utils";
 import { GlobalTradeSystemEncounter } from "#mystery-encounters/global-trade-system-encounter";
 import * as MysteryEncounters from "#mystery-encounters/mystery-encounters";
@@ -17,7 +18,8 @@ import { GameManager } from "#test/framework/game-manager";
 import { runMysteryEncounterToEnd } from "#test/utils/encounter-test-utils";
 import { ModifierSelectUiHandler } from "#ui/modifier-select-ui-handler";
 import * as Utils from "#utils/common";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { getPokemonSpecies } from "#utils/pokemon-utils";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const namespace = "mysteryEncounters/globalTradeSystem";
 const defaultParty = [SpeciesId.LAPRAS, SpeciesId.GENGAR, SpeciesId.ABRA];
@@ -63,6 +65,8 @@ describe("Global Trade System - Mystery Encounter", () => {
     expect(GlobalTradeSystemEncounter.dialogue.encounterOptionsDialogue?.query).toBe(`${namespace}:query`);
     expect(GlobalTradeSystemEncounter.options.length).toBe(4);
   });
+
+  afterEach(() => { scene.configureTwoPlayerMode(false); });
 
   it("should not loop infinitely when generating trade options for extreme BST non-legendaries", async () => {
     const extremeBstTeam = [SpeciesId.SLAKING, SpeciesId.WISHIWASHI, SpeciesId.SUNKERN];
@@ -200,13 +204,73 @@ describe("Global Trade System - Mystery Encounter", () => {
   describe("Option 3 - Trade an Item", () => {
     it("should have the correct properties", () => {
       const option = GlobalTradeSystemEncounter.options[2];
-      expect(option.optionMode).toBe(MysteryEncounterOptionMode.DEFAULT);
+      expect(option.optionMode).toBe(MysteryEncounterOptionMode.DISABLED_OR_DEFAULT);
       expect(option.dialogue).toBeDefined();
       expect(option.dialogue).toStrictEqual({
         buttonLabel: `${namespace}:option.3.label`,
         buttonTooltip: `${namespace}:option.3.tooltip`,
+        disabledButtonTooltip: `${namespace}:option.3.disabledTooltip`,
         secondOptionPrompt: `${namespace}:option.3.tradeOptionsPrompt`,
       });
+    });
+
+    it("requires a transferable held item, not just any held item", async () => {
+      await game.runToMysteryEncounter(MysteryEncounterType.GLOBAL_TRADE_SYSTEM, defaultParty);
+      scene.getPlayerModifiers(0).splice(0);
+      const option = scene.currentBattle.mysteryEncounter!.options[2];
+      expect(option.meetsRequirements()).toBe(false);
+
+      const item = generateModifierType(modifierTypes.SOUL_DEW)!.newModifier(scene.getPlayerParty(0)[0]) as PokemonNatureWeightModifier;
+      item.isTransferable = false;
+      scene.getPlayerModifiers(0).push(item);
+      expect(option.meetsRequirements()).toBe(false);
+      item.isTransferable = true;
+      expect(option.meetsRequirements()).toBe(true);
+      scene.getPlayerModifiers(0).splice(0);
+      expect(option.meetsRequirements()).toBe(false);
+    });
+
+    it("uses each guest's own eligible items and agrees with the Pokemon filter", async () => {
+      await game.runToMysteryEncounter(MysteryEncounterType.GLOBAL_TRADE_SYSTEM, defaultParty);
+      scene.configureTwoPlayerMode(true, 6, false, 3);
+      for (const owner of [0, 1, 2] as const) {
+        scene.getPlayerModifiers(owner).splice(0);
+        if (owner !== 0) scene.getPlayerParty(owner).push(scene.addPlayerPokemon(getPokemonSpecies(SpeciesId.ABRA), 45));
+      }
+      const addItem = (owner: 0 | 1 | 2) => {
+        const item = generateModifierType(modifierTypes.SOUL_DEW)!.newModifier(scene.getPlayerParty(owner)[0]) as PokemonNatureWeightModifier;
+        scene.getPlayerModifiers(owner).push(item);
+        return item;
+      };
+      addItem(0);
+      const menu = vi.spyOn(EncounterPlayerUtils, "showMysteryEncounterPlayerMenu").mockResolvedValue(false);
+      await scene.currentBattle.mysteryEncounter!.options[3].onPreOptionPhase!();
+      for (const owner of [1, 2] as const) {
+        const options = menu.mock.lastCall![0].overrideOptions!;
+        const option = options[2];
+        scene.setActivePlayerIndex(0);
+        expect(option.meetsRequirements()).toBe(false);
+        const item = addItem(owner);
+        item.isTransferable = false;
+        expect(option.meetsRequirements()).toBe(false);
+        item.isTransferable = true;
+        expect(option.meetsRequirements()).toBe(true);
+
+        const selection = vi.spyOn(EncounterPhaseUtils, "selectPokemonForOption").mockImplementation(async (_select, _cancel, filter, playerIndex) => {
+          expect(playerIndex).toBe(owner);
+          expect(filter!(scene.getPlayerParty(owner)[0])).toBeNull();
+          expect(filter!(scene.getPlayerParty(0)[0])).not.toBeNull();
+          item.isTransferable = false;
+          expect(filter!(scene.getPlayerParty(owner)[0])).not.toBeNull();
+          expect(option.meetsRequirements()).toBe(false);
+          return false;
+        });
+        await option.onPreOptionPhase!();
+        expect(selection).toHaveBeenCalledOnce();
+        selection.mockRestore();
+        item.isTransferable = true;
+        await options[3].onPreOptionPhase!();
+      }
     });
 
     it("should decrease item stacks of chosen item and have a tiered up item in rewards", async () => {

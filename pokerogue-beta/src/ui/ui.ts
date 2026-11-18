@@ -144,13 +144,15 @@ const noTransitionModes = [
 export class UI extends Phaser.GameObjects.Container {
   private mode: UiMode;
   private modeChain: UiMode[];
-  private readonly privateTransitions = new Set<Promise<void>>();
+  private readonly privateTransitions = new Set<Promise<unknown>>();
 
   async dismissPrivateDraft(): Promise<void> {
     // A seat can be mid-fade into Party while the other seat opens the menu.
     while (this.privateTransitions.size) await Promise.all([...this.privateTransitions]);
+    const dex = this.handlers[UiMode.POKEDEX_PAGE] as PokedexPageUiHandler;
+    if (dex?.active) dex.dismissPrivateInspection();
     await this.setMode(UiMode.MESSAGE);
-    for (const mode of [UiMode.COMMAND, UiMode.OPTION_SELECT, UiMode.FIGHT, UiMode.BALL, UiMode.TARGET_SELECT, UiMode.SUMMARY, UiMode.PARTY, UiMode.CONFIRM]) {
+    for (const mode of [UiMode.COMMAND, UiMode.OPTION_SELECT, UiMode.FIGHT, UiMode.BALL, UiMode.TARGET_SELECT, UiMode.SUMMARY, UiMode.POKEDEX_PAGE, UiMode.PARTY, UiMode.CONFIRM]) {
       if (this.handlers[mode].active) this.handlers[mode].clear();
     }
     this.resetModeChain();
@@ -302,7 +304,7 @@ export class UI extends Phaser.GameObjects.Container {
   }
 
   processInfoButton(pressed: boolean) {
-    if (this.overlayActive) {
+    if (this.overlayActive && pressed) {
       return false;
     }
 
@@ -598,6 +600,7 @@ export class UI extends Phaser.GameObjects.Container {
     args: any[],
   ): Promise<void> {
     return new Promise(resolve => {
+      globalScene.uiInputs?.dismissPrivateBattleInfo?.(mode);
       if (mode === UiMode.MESSAGE) {
         this.hideCommandControls();
       }
@@ -652,7 +655,7 @@ export class UI extends Phaser.GameObjects.Container {
     return this.trackPrivateTransition(this.setModeInternal(mode, true, false, false, args));
   }
 
-  private trackPrivateTransition(transition: Promise<void>): Promise<void> {
+  private trackPrivateTransition<T>(transition: Promise<T>): Promise<T> {
     const phase = globalScene.phaseManager?.getCurrentPhase();
     if (phase?.phaseName === "PrivateFightPhase" || phase?.phaseName === "PrivateRegistrationPhase") {
       this.privateTransitions.add(transition);
@@ -663,7 +666,7 @@ export class UI extends Phaser.GameObjects.Container {
   }
 
   setModeForceTransition(mode: UiMode, ...args: any[]): Promise<void> {
-    return this.setModeInternal(mode, true, true, false, args);
+    return this.trackPrivateTransition(this.setModeInternal(mode, true, true, false, args));
   }
 
   setModeWithoutClear(mode: UiMode, ...args: any[]): Promise<void> {
@@ -678,7 +681,7 @@ export class UI extends Phaser.GameObjects.Container {
   }
 
   setOverlayMode(mode: UiMode, ...args: any[]): Promise<void> {
-    return this.setModeInternal(mode, false, false, true, args);
+    return this.trackPrivateTransition(this.setModeInternal(mode, false, false, true, args));
   }
 
   private broadcastTwoPlayerUiModeCheckpoint(reason: string): void {
@@ -695,7 +698,7 @@ export class UI extends Phaser.GameObjects.Container {
   }
 
   revertMode(): Promise<boolean> {
-    return new Promise<boolean>(resolve => {
+    return this.trackPrivateTransition(new Promise<boolean>(resolve => {
       if (this?.modeChain?.length === 0) {
         return resolve(false);
       }
@@ -724,7 +727,7 @@ export class UI extends Phaser.GameObjects.Container {
       } else {
         doRevertMode();
       }
-    });
+    }));
   }
 
   revertModes(): Promise<void> {

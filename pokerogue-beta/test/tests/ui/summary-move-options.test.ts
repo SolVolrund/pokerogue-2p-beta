@@ -6,7 +6,7 @@ import { SpeciesId } from "#enums/species-id";
 import { UiMode } from "#enums/ui-mode";
 import type { Pokemon } from "#field/pokemon";
 import { SelectModifierPhase } from "#phases/select-modifier-phase";
-import { PrivateFightPhase } from "#phases/private-fight-phase";
+import { PrivateFightPhase, PrivatePauseMenuPhase } from "#phases/private-fight-phase";
 import { PrivateRegistrationPhase } from "#phases/private-registration-phase";
 import { UiInputs } from "#app/ui-inputs";
 import { PartyOption, PartyUiMode, type PartyUiHandler } from "#ui/party-ui-handler";
@@ -114,12 +114,51 @@ describe("UI - Summary move options", () => {
     await vi.waitFor(() => expect(ui.getMode()).toBe(UiMode.PARTY));
     expect(party.getCursor()).toBe(0);
     expect(pick).not.toHaveBeenCalled();
+    if (context !== "ep") {
+      press(Button.ACTION);
+      expect(party["options"]).toContain(PartyOption.POKEDEX);
+      party.setCursor(party["options"].indexOf(PartyOption.POKEDEX));
+      press(Button.ACTION);
+      await vi.waitFor(() => expect(ui.getMode()).toBe(UiMode.POKEDEX_PAGE));
+      press(Button.CANCEL);
+      await vi.waitFor(() => expect(ui.getMode()).toBe(UiMode.PARTY));
+      expect(pick).not.toHaveBeenCalled();
+    }
     // A shared pause can arrive during the fade into inspection.
     party["processSummaryOption"](pokemon);
     await ui.dismissPrivateDraft();
     expect(ui.getMode()).toBe(UiMode.MESSAGE);
     expect(summary.active || party.active).toBe(false);
     expect(pick).not.toHaveBeenCalled();
+  });
+
+  it("toggles contest move effects on C press, not release, in a paused private Summary", async () => {
+    const scene = game.scene;
+    const pokemon = game.field.getPlayerPokemon();
+    const moves = [...pokemon.moveset];
+    vi.spyOn(scene.phaseManager, "getCurrentPhase").mockReturnValue(new PrivatePauseMenuPhase(0, () => {}, 1, 0));
+    const party = scene.ui.handlers[UiMode.PARTY] as PartyUiHandler;
+    party["processSummaryOption"](pokemon);
+    await vi.waitFor(() => expect(scene.ui.getMode()).toBe(UiMode.SUMMARY));
+    expect(summary["summaryUiMode"]).toBe(SummaryUiMode.READ_ONLY);
+    summary.setCursor(2);
+    scene.tweens.getTweensOf(summary["summaryPageTransitionContainer"]).forEach(tween => tween.complete());
+    summary.showMoveSelect();
+
+    const inputs: UiInputs = Object.create(UiInputs.prototype);
+    const battleDescription = summary["moveDescriptionText"].text;
+    expect(inputs["processButtonInput"](Button.STATS, true)).toBe(true);
+    expect(summary["contestMoveInfoVisible"]).toBe(true);
+    expect(summary["moveDescriptionText"].text).toBeTruthy();
+    expect(summary["moveDescriptionText"].text).not.toBe(battleDescription);
+    inputs["processButtonInput"](Button.STATS, false);
+    expect(summary["contestMoveInfoVisible"]).toBe(true);
+    expect(inputs["processButtonInput"](Button.STATS, true)).toBe(true);
+    expect(summary["contestMoveInfoVisible"]).toBe(false);
+    expect(summary["moveDescriptionText"].text).toBe(battleDescription);
+    summary.processInput(Button.ACTION);
+    expect(scene.ui.getMode()).toBe(UiMode.SUMMARY);
+    expect(pokemon.moveset).toEqual(moves);
   });
 
   function chooseForget() {

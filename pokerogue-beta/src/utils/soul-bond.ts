@@ -119,6 +119,10 @@ export function canStoreThread(owner: PlayerIndex, color: ThreadColor, transferr
   if (!isThreadColor(color)) {
     return false;
   }
+  return getThreadColorCount(owner, color, transferring) < 2;
+}
+
+function getThreadColorCount(owner: PlayerIndex, color: ThreadColor, transferring?: PokemonHeldItemModifier): number {
   const count = getThreadParty(owner)
     .flatMap(getOwnedThreads)
     .filter(thread => thread.color === color && (!transferring || thread.item !== transferring)).length;
@@ -126,11 +130,16 @@ export function canStoreThread(owner: PlayerIndex, color: ThreadColor, transferr
   const storedCount = owners.flatMap(index => globalScene.getPlayerBag(index)).filter(isDestinyKnot)
     .filter(item => item.color === color)
     .reduce((total, item) => total + item.stackCount - (item === transferring ? 1 : 0), 0);
-  return count + storedCount < 2;
+  return count + storedCount;
 }
 
 export function getAvailableThreadColors(party: readonly Pokemon[]): ThreadColor[] {
   return THREAD_COLORS.filter(color => party.some(pokemon => canReceiveThread(pokemon, color)));
+}
+
+export function getUnmatchedThreadColors(party: readonly Pokemon[]): ThreadColor[] {
+  const owner = party[0] && globalScene.getPlayerIndexForPokemon(party[0]);
+  return owner === undefined ? [] : getAvailableThreadColors(party).filter(color => getThreadColorCount(owner, color) === 1);
 }
 
 export function bothHoldThreads(a: Pokemon, b: Pokemon): boolean {

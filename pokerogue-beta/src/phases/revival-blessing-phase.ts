@@ -84,6 +84,8 @@ export class RevivalBlessingPhase extends BattlePhase {
         globalScene.ui.setMode(UiMode.MESSAGE).then(() => this.end());
       },
       PartyUiHandler.FilterFainted,
+      undefined, undefined, undefined, undefined,
+      { playerIndex },
     );
   }
 }

@@ -367,6 +367,7 @@ export function getZMoveForPokemonMove(
   pokemon: Pokemon,
   pokemonMove: PokemonMove,
   ignoreAccess = false,
+  normalizeCrystals = true,
 ): ZMoveSelection | undefined {
   if (!ignoreAccess && (!pokemon.isPlayer() || !hasZMoveAccess(pokemon))) {
     return;
@@ -375,13 +376,9 @@ export function getZMoveForPokemonMove(
   const zCrystalModifiers = pokemon
     .getHeldItems()
     .filter((modifier): modifier is ZCrystalModifier => modifier instanceof ZCrystalModifier);
-  let activeCrystal = zCrystalModifiers.find(modifier => modifier.active);
-  if (!activeCrystal && zCrystalModifiers.length > 0) {
-    activeCrystal = zCrystalModifiers[0];
-    activeCrystal.active = true;
-  }
-  for (const modifier of zCrystalModifiers) {
-    modifier.active = modifier === activeCrystal;
+  const activeCrystal = zCrystalModifiers.find(modifier => modifier.active) ?? zCrystalModifiers[0];
+  if (normalizeCrystals) {
+    for (const modifier of zCrystalModifiers) modifier.active = modifier === activeCrystal;
   }
   const heldCrystals = activeCrystal ? [activeCrystal.zCrystal] : [];
 

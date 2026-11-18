@@ -41,6 +41,7 @@ type ActionKeys = Record<Button, () => void>;
 const MENU_NAVIGATION_BUTTONS = new Set([
   Button.UP, Button.DOWN, Button.LEFT, Button.RIGHT, Button.ACTION, Button.SUBMIT, Button.CANCEL,
 ]);
+const PRIVATE_BATTLE_INFO_MODES = new Set([UiMode.COMMAND, UiMode.FIGHT, UiMode.TARGET_SELECT]);
 type RemoteButtonInput = Button | keyof typeof Button;
 type RemoteDebugPlayer =
   | 1
@@ -93,6 +94,8 @@ export class UiInputs {
   private events: Phaser.Events.EventEmitter;
   private inputsController: InputsController;
   private twoPlayerInputTransport: TwoPlayerInputTransport | undefined;
+  // A dismissed hold still owns its key-up: it must not become the next shared phase's input.
+  private privateInfoHolds?: Map<Button, "visible" | "dismissed">;
   get privateFightSeats(): number {
     const exchange = this.twoPlayerInputTransport?.privateTurns;
     return exchange?.enabled ? exchange.seats : 0;
@@ -107,6 +110,10 @@ export class UiInputs {
     return this.twoPlayerInputTransport.submitPrivateEpFight(key, picks, review);
   }
   get privateFieldActionsEnabled(): boolean { return this.twoPlayerInputTransport?.privateFieldActionsEnabled === true; }
+  get privateHordeFightsEnabled(): boolean { return this.twoPlayerInputTransport?.privateHordeFightsEnabled === true; }
+  get privateTowerFightsEnabled(): boolean { return this.twoPlayerInputTransport?.privateTowerFightsEnabled === true; }
+  get privateSpecialMovesEnabled(): boolean { return this.twoPlayerInputTransport?.privateSpecialMovesEnabled === true; }
+  get privateDeferredMovesEnabled(): boolean { return this.twoPlayerInputTransport?.privateDeferredMovesEnabled === true; }
 
   get privateContestSeats(): number {
     const exchange = this.twoPlayerInputTransport?.privateContests;
@@ -201,7 +208,7 @@ export class UiInputs {
     this.events.on(
       "input_up",
       event => {
-        if (!globalScene.canAcceptLocalInput()) {
+        if (!this.privateInfoHolds?.has(event.button) && !globalScene.canAcceptLocalInput()) {
           this.recordInputDebugEvent({
             action: "rejected",
             source: "local",
@@ -315,6 +322,9 @@ export class UiInputs {
         if (pressed) void phase.resume();
         return true;
       }
+      if (globalScene.ui.getMode() === UiMode.SUMMARY && button === Button.STATS) {
+        return pressed && globalScene.ui.processInput(button);
+      }
       const dex = [UiMode.POKEDEX, UiMode.POKEDEX_PAGE].includes(globalScene.ui.getMode());
       if (!MENU_NAVIGATION_BUTTONS.has(button) && button !== Button.CYCLE_FORM && button !== Button.CYCLE_SHINY
         && !(dex && [Button.STATS, Button.CYCLE_TERA, Button.CYCLE_ABILITY, Button.CYCLE_GENDER, Button.CYCLE_NATURE,
@@ -346,8 +356,38 @@ export class UiInputs {
     return globalScene.canAcceptLocalInput() && this.processLocalButtonInput(button, true);
   }
 
+  private togglePrivateBattleInfo(button: Button, visible: boolean): void {
+    if (button === Button.STATS) this.buttonStats(visible);
+    else this.buttonInfo(visible);
+  }
+
+  dismissPrivateBattleInfo(nextMode: UiMode): void {
+    if (!this.privateInfoHolds?.size || PRIVATE_BATTLE_INFO_MODES.has(nextMode)) return;
+    for (const [button, state] of this.privateInfoHolds) {
+      if (state === "visible") {
+        this.togglePrivateBattleInfo(button, false);
+        this.privateInfoHolds.set(button, "dismissed");
+      }
+    }
+  }
+
   private processLocalButtonInput(button: Button, pressed: boolean): boolean {
+    if (this.privateInfoHolds?.has(button)) {
+      if (!pressed) {
+        if (this.privateInfoHolds.get(button) === "visible") this.togglePrivateBattleInfo(button, false);
+        this.privateInfoHolds.delete(button);
+      }
+      return true;
+    }
     const phase = globalScene.phaseManager.getCurrentPhase();
+    if ((phase?.is?.("PrivateRegistrationPhase") || phase?.is?.("PrivateFightPhase")) && button !== Button.MENU
+      && (globalScene.ui.getMode() === UiMode.POKEDEX_PAGE || (globalScene.ui.getMode() === UiMode.OPTION_SELECT
+        && globalScene.ui.handlers?.[UiMode.POKEDEX_PAGE]?.active))) {
+      return pressed && !phase.pausing && !(phase.is("PrivateRegistrationPhase") && phase.locked)
+        && (MENU_NAVIGATION_BUTTONS.has(button) || [Button.CYCLE_TERA, Button.CYCLE_ABILITY, Button.CYCLE_FORM,
+          Button.CYCLE_GENDER, Button.CYCLE_SHINY].includes(button))
+        && globalScene.ui.processInput(button === Button.SUBMIT ? Button.ACTION : button);
+    }
     if ((phase?.is?.("PrivateRegistrationPhase") || phase?.is?.("PrivateFightPhase"))
       && globalScene.ui.getMode() === UiMode.SUMMARY && button !== Button.MENU) {
       return pressed && !phase.pausing && !(phase.is("PrivateRegistrationPhase") && phase.locked)
@@ -366,8 +406,11 @@ export class UiInputs {
       if (button === Button.MENU) return pressed && !globalScene.disableMenu
         && (this.twoPlayerInputTransport?.requestPrivatePause() ?? false);
       const mode = globalScene.ui.getMode();
-      if (button === Button.STATS && (mode === UiMode.FIGHT || !pressed)) {
-        this.buttonStats(pressed);
+      if (pressed && (button === Button.STATS || button === Button.CYCLE_TERA)
+        && (PRIVATE_BATTLE_INFO_MODES.has(mode) || mode === UiMode.CONFIRM || mode === UiMode.MESSAGE)
+        && !globalScene.ui.isOverlayActive()) {
+        (this.privateInfoHolds ??= new Map()).set(button, "visible");
+        this.togglePrivateBattleInfo(button, true);
         return true;
       }
       return pressed && [UiMode.COMMAND, UiMode.OPTION_SELECT, UiMode.FIGHT, UiMode.TARGET_SELECT, UiMode.PARTY, UiMode.CONFIRM, UiMode.BALL, UiMode.MESSAGE].includes(mode)

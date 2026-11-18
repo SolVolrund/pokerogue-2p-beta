@@ -9623,9 +9623,9 @@ export class StatusIfBoostedAttr extends MoveEffectAttr {
 }
 
 export class VariableTargetAttr extends MoveAttr {
-  private readonly targetChangeFunc: (user: Pokemon, target: Pokemon, move: Move) => number;
+  private readonly targetChangeFunc: (user: Pokemon, target: Pokemon, move: Move, pendingTera: boolean) => number;
 
-  constructor(targetChange: (user: Pokemon, target: Pokemon, move: Move) => number) {
+  constructor(targetChange: (user: Pokemon, target: Pokemon, move: Move, pendingTera: boolean) => number) {
     super();
 
     this.targetChangeFunc = targetChange;
@@ -9633,7 +9633,7 @@ export class VariableTargetAttr extends MoveAttr {
 
   apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
     const targetVal = args[0] as NumberHolder;
-    targetVal.value = this.targetChangeFunc(user, target, move);
+    targetVal.value = this.targetChangeFunc(user, target, move, args[1] === true);
     return true;
   }
 }
@@ -13341,10 +13341,10 @@ export function initMoves() {
     new AttackMove(MoveId.TERA_STARSTORM, PokemonType.NORMAL, MoveCategory.SPECIAL, 120, 100, 5, -1, 0, 9)
       .attr(TeraMoveCategoryAttr)
       .attr(TeraStarstormTypeAttr)
-      .attr(VariableTargetAttr, (user, _target, _move) =>
+      .attr(VariableTargetAttr, (user, _target, _move, pendingTera) =>
         user.hasSpecies(SpeciesId.TERAPAGOS)
-        && (user.isTerastallized
-          || globalScene.currentBattle.preTurnCommands[user.getFieldIndex()]?.command === Command.TERA)
+        && (user.isTerastallized || pendingTera
+          || globalScene.currentBattle.preTurnCommands[user.getBattlerIndex()]?.command === Command.TERA)
           ? MoveTarget.ALL_NEAR_ENEMIES
           : MoveTarget.NEAR_OTHER,
       )

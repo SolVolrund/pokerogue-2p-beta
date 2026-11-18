@@ -669,7 +669,7 @@ export class CommandPhase extends FieldPhase {
       || playerPokemon.isTerastallized
       || this.getComputerPartnerBlockedCaptureTargets(playerIndex).length > 0
       || !canSpeciesTera(playerPokemon)
-      || !this.isPlayerTeraReadyForComputerPartner(playerIndex)
+      || !this.isPlayerTeraChargeAvailable(playerIndex)
     ) {
       return false;
     }
@@ -695,7 +695,7 @@ export class CommandPhase extends FieldPhase {
     return teraIncoming < playerPokemon.hp;
   }
 
-  private isPlayerTeraReadyForComputerPartner(playerIndex: PlayerIndex): boolean {
+  private isPlayerTeraChargeAvailable(playerIndex: PlayerIndex): boolean {
     const currentTeras = globalScene.arena.getPlayerTerasUsed(playerIndex);
     const plannedTeras = globalScene.getPlayerFieldOwners().reduce<number>((count, owner, fieldSlot) => {
       if (owner !== playerIndex || fieldSlot === this.fieldIndex) {
@@ -1089,34 +1089,10 @@ export class CommandPhase extends FieldPhase {
     }
   }
 
-  /**
-   * Clear out all unusable moves in front of the currently acting pokemon's move queue.
-   */
-  // TODO: Refactor move queue handling to ensure that this method is not necessary.
-  private clearUnusableMoves(): void {
-    const playerPokemon = this.getPokemon();
-    const moveQueue = playerPokemon.getMoveQueue();
-    if (moveQueue.length === 0) {
-      return;
-    }
-
-    let entriesToDelete = 0;
-    const moveset = playerPokemon.getMoveset();
-    for (const queuedMove of moveQueue) {
-      const movesetQueuedMove = moveset.find(m => m.moveId === queuedMove.move);
-      if (
-        queuedMove.move !== MoveId.NONE
-        && !isVirtual(queuedMove.useMode)
-        && !(movesetQueuedMove?.isUsable(playerPokemon, isIgnorePP(queuedMove.useMode), true)?.[0] ?? false)
-      ) {
-        entriesToDelete++;
-      } else {
-        break;
-      }
-    }
-    if (entriesToDelete) {
-      moveQueue.splice(0, entriesToDelete);
-    }
+  /** Both drafting and replay ignore the same stale queue entries; only replay removes them. */
+  static firstUsableQueuedMoveIndex(pokemon: PlayerPokemon): number {
+    return pokemon.getMoveQueue().findIndex(q => q.move === MoveId.NONE || isVirtual(q.useMode)
+      || pokemon.getMoveset().find(m => m.moveId === q.move)?.isUsable(pokemon, isIgnorePP(q.useMode), true)[0]);
   }
 
   /**
@@ -1124,9 +1100,10 @@ export class CommandPhase extends FieldPhase {
    * @returns Whether a queued move was successfully set to be executed.
    */
   private tryExecuteQueuedMove(): boolean {
-    this.clearUnusableMoves();
     const playerPokemon = this.getPokemon();
     const moveQueue = playerPokemon.getMoveQueue();
+    const first = CommandPhase.firstUsableQueuedMoveIndex(playerPokemon);
+    if (first !== 0 && moveQueue.length) moveQueue.splice(0, first < 0 ? moveQueue.length : first);
 
     if (moveQueue.length === 0) {
       return false;
@@ -1177,7 +1154,9 @@ export class CommandPhase extends FieldPhase {
 
     const planned = this.privatePlans?.get(this.getPokemon().id);
     if (planned) {
-      if ("kind" in planned && planned.kind === "pass") {
+      if ("kind" in planned && planned.kind === "autoFight") {
+        if (this.handleAutoSelectedFightCommand()) return;
+      } else if ("kind" in planned && planned.kind === "pass") {
         if (CommandPhase.hasFieldOptions() && this.passTurn()) return;
       } else if ("kind" in planned && planned.kind === "reposition") {
         if (this.handleCommand(Command.REPOSITION, planned.position)) return;
@@ -1186,12 +1165,13 @@ export class CommandPhase extends FieldPhase {
       } else if ("baton" in planned) {
         if (this.handleCommand(Command.POKEMON, planned.cursor, planned.baton)) return;
       } else if ("kind" in planned ? this.handleBallCommand(planned.ball, planned.target)
-        : this.handleFightCommand(Command.FIGHT, planned.cursor, MoveUseMode.NORMAL, undefined, planned.targets)) {
+        : this.handleFightCommand(planned.command ?? Command.FIGHT, planned.cursor, MoveUseMode.NORMAL, undefined, planned.targets, planned.randomMove)) {
         this.end();
         return;
       }
       // Reopen the native menus if an earlier command invalidated a reservation.
       this.privatePlans?.clear();
+      globalScene.setPrivateBattleModifierBar(false);
     }
 
     if (this.isEonFluteGuestCommand() && this.handleEonFluteGuestCommand(this.getPokemon())) {
@@ -1263,9 +1243,12 @@ export class CommandPhase extends FieldPhase {
     useMode: MoveUseMode = MoveUseMode.NORMAL,
     move?: TurnMove,
     plannedTargets?: BattlerIndex[],
+    randomMove?: MoveId,
   ): boolean {
     const playerPokemon = this.getPokemon();
     const ignorePP = isIgnorePP(useMode);
+    if (plannedTargets && command === Command.TERA && (!canSpeciesTera(playerPokemon)
+      || !this.isPlayerTeraChargeAvailable(globalScene.getPlayerIndexForFieldSlot(this.fieldIndex)))) return false;
     const [canUse, reason] = cursor === -1 ? [true, ""] : playerPokemon.trySelectMove(cursor, ignorePP);
 
     // Ternary here ensures we don't compute struggle conditions unless necessary
@@ -1312,6 +1295,7 @@ export class CommandPhase extends FieldPhase {
     }
 
     const moveId = useStruggle ? MoveId.STRUGGLE : (zMoveSelection?.moveId ?? this.computeMoveId(playerPokemon, cursor, move));
+    if (randomMove !== undefined && (useStruggle || moveId !== randomMove)) return false;
 
     const turnCommand: TurnCommand = {
       command: Command.FIGHT,
@@ -1339,7 +1323,7 @@ export class CommandPhase extends FieldPhase {
 
     const moveTargets: MoveTargetSet =
       move === undefined
-        ? getMoveTargets(playerPokemon, moveId)
+        ? getMoveTargets(playerPokemon, moveId, undefined, command === Command.TERA)
         : {
             targets: move.targets,
             multiple: move.targets.length > 1,
@@ -1359,6 +1343,7 @@ export class CommandPhase extends FieldPhase {
     );
 
     if (plannedTargets && turnCommand.move) {
+      if (randomMove !== undefined) plannedTargets = moveTargets.targets;
       // Never replay targets for a move that became Struggle, or for a slot no longer in range.
       const expectedCount = moveTargets.multiple ? moveTargets.targets.length : Math.min(1, moveTargets.targets.length);
       if (useStruggle || plannedTargets.length !== expectedCount || !plannedTargets.every(t => moveTargets.targets.includes(t))) return false;
@@ -1682,37 +1667,26 @@ export class CommandPhase extends FieldPhase {
     return false;
   }
 
-  /**
-   * Helper method for {@linkcode handleCommand} that handles the logic when the selected command is RUN.
-   *
-   * @remarks
-   * Checks if the player is allowed to flee, and if not, queues the appropriate message.
-   *
-   * The player cannot flee if:
-   * - The player is in the {@linkcode BiomeId.END | End} biome
-   * - The player is in a trainer battle
-   * - The player is in a mystery encounter that disallows fleeing
-   * - The player's pokemon is trapped by an ability or effect
-   * @returns Whether the pokemon is able to leave the field, indicating the command phase should end
-   */
-  private handleRunCommand(): boolean {
+  /** Battle-wide no-escape rule, independent of the active Pokemon's trapping effects. */
+  static getRunBlock(): string | undefined {
     const { currentBattle, arena } = globalScene;
     const mysteryEncounterFleeAllowed = currentBattle.mysteryEncounter?.fleeAllowed ?? true;
     if (arena.biomeId === BiomeId.END || globalScene.seasonalEncounters.tower || !mysteryEncounterFleeAllowed) {
-      this.queueShowText("battle:noEscapeForce");
-      return false;
+      return "battle:noEscapeForce";
     }
     if (
       currentBattle.battleType === BattleType.TRAINER
       || currentBattle.mysteryEncounter?.encounterMode === MysteryEncounterMode.TRAINER_BATTLE
     ) {
-      this.queueShowText("battle:noEscapeTrainer");
-      return false;
+      return "battle:noEscapeTrainer";
     }
+  }
 
-    const success = this.tryLeaveField();
-
-    return success;
+  private handleRunCommand(): boolean {
+    const block = CommandPhase.getRunBlock();
+    if (!block) return this.tryLeaveField();
+    this.queueShowText(block);
+    return false;
   }
 
   static hasFieldOptions(enemy = false): boolean {
@@ -1738,19 +1712,27 @@ export class CommandPhase extends FieldPhase {
     return true;
   }
 
-  /**
-   * Show a message indicating that the pokemon cannot escape, and then return to the command phase.
-   */
+  private static trapTagText(tag: { sourceId?: number | undefined; sourceMove?: MoveId | undefined }, isSwitch: boolean): string {
+    const source = tag.sourceId !== undefined && globalScene.getPokemonById(tag.sourceId);
+    return i18next.t("battle:noEscapePokemon", {
+      pokemonName: source ? getPokemonNameWithAffix(source) : "",
+      moveName: tag.sourceMove ? allMoves[tag.sourceMove].name : "",
+      escapeVerb: i18next.t(isSwitch ? "battle:escapeVerbSwitch" : "battle:escapeVerbFlee"),
+    });
+  }
+
+  static getTrapMessage(pokemon: Pokemon, isSwitch: boolean): string | undefined {
+    const messages: string[] = [];
+    if (!pokemon.isTrapped(messages)) return;
+    if (messages.length) return messages[0];
+    const tag = pokemon.getTag(TrappedTag) ?? globalScene.arena.getTagOnSide(ArenaTagType.FAIRY_LOCK,
+      pokemon.isPlayer() ? ArenaTagSide.PLAYER : ArenaTagSide.ENEMY);
+    return tag ? CommandPhase.trapTagText(tag, isSwitch) : i18next.t("battle:noEscapeForce");
+  }
+
   private showNoEscapeText(tag: any, isSwitch: boolean): void {
     globalScene.ui.showText(
-      i18next.t("battle:noEscapePokemon", {
-        pokemonName:
-          tag.sourceId && globalScene.getPokemonById(tag.sourceId)
-            ? getPokemonNameWithAffix(globalScene.getPokemonById(tag.sourceId)!)
-            : "",
-        moveName: tag.getMoveName(),
-        escapeVerb: i18next.t(isSwitch ? "battle:escapeVerbSwitch" : "battle:escapeVerbFlee"),
-      }),
+      CommandPhase.trapTagText(tag, isSwitch),
       null,
       () => {
         globalScene.ui.showText("", 0);

@@ -1,4 +1,5 @@
 import { FieldPosition } from "#enums/field-position";
+import { HORDE_ENEMY_COUNT } from "#data/horde-battle";
 
 /** A private menu never writes battle commands. Only the relay's completed batch can do that. */
 export interface PrivateFightPick {
@@ -6,6 +7,7 @@ export interface PrivateFightPick {
   slot: number;
   move: number;
   target: number | null;
+  special?: "tera" | "z";
 }
 
 export interface PrivateSwitchPick {
@@ -28,17 +30,20 @@ export interface PrivateBallPick {
   targetId: number;
 }
 export type PrivateFieldPick = { kind: "pass"; actor: number } | { kind: "reposition"; actor: number; position: FieldPosition };
-export type PrivateTurnPick = PrivateFightPick | PrivateSwitchPick | PrivateMedicinePick | PrivateBallPick | PrivateFieldPick;
+export type PrivateAutoPick = { kind: "autoFight"; actor: number };
+export type PrivateTurnPick = PrivateFightPick | PrivateSwitchPick | PrivateMedicinePick | PrivateBallPick | PrivateFieldPick | PrivateAutoPick;
 export type PrivateTurnBatch = PrivateTurnPick[] | null;
 export type ReviewPrivateTurn = (picks: NonNullable<PrivateTurnBatch>) => boolean;
 
 export const isPrivateSeatPicks = (picks: unknown): picks is PrivateTurnPick[] =>
-  Array.isArray(picks) && picks.length >= 1 && picks.length <= 3 && picks.every(isPrivateTurnPick)
+  Array.isArray(picks) && picks.length >= 1 && picks.length <= HORDE_ENEMY_COUNT && picks.every(isPrivateTurnPick)
   && new Set(picks.map(p => p.actor)).size === picks.length;
 
 export function isPrivateTurnPick(value: unknown): value is PrivateTurnPick {
   if (!value || typeof value !== "object") return false;
   if ("kind" in value) {
+    if ("special" in value) return false;
+    if (value.kind === "autoFight") return "actor" in value && Number.isSafeInteger(value.actor);
     if (value.kind === "pass" || value.kind === "reposition") {
       const p = value as PrivateFieldPick;
       return Number.isSafeInteger(p.actor) && (p.kind === "pass" || Number.isInteger(p.position)
@@ -57,7 +62,7 @@ export function isPrivateTurnPick(value: unknown): value is PrivateTurnPick {
   }
   const p = value as PrivateFightPick;
   return Number.isSafeInteger(p.actor) && Number.isInteger(p.slot) && p.slot >= 0 && p.slot < 4
-    && Number.isSafeInteger(p.move) && p.move > 0
+    && Number.isSafeInteger(p.move) && p.move > 0 && (p.special === undefined || p.special === "tera" || p.special === "z")
     && (p.target === null || Number.isSafeInteger(p.target));
 }
 

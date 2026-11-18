@@ -103,6 +103,8 @@ export class AttemptClonePhase extends BattlePhase {
                     }
                   });
                 },
+                undefined, undefined, undefined, undefined, undefined,
+                { playerIndex: this.playerIndex },
               );
             },
             0,

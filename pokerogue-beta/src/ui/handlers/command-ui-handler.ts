@@ -196,7 +196,11 @@ export class CommandUiHandler extends UiHandler {
         }
         if (commandPhase.is("PrivateFightPhase")) {
           if (cursor === Command.FIGHT) {
-            ui.setMode(UiMode.FIGHT, commandPhase.getFieldIndex());
+            commandPhase.chooseFight();
+          } else if (cursor === Command.RUN && commandPhase.getPokemon().isPlayer()) {
+            commandPhase.chooseRun();
+          } else if ((cursor === Command.TERA || cursor === Command.Z_MOVE) && globalScene.uiInputs.privateSpecialMovesEnabled) {
+            ui.setMode(UiMode.FIGHT, commandPhase.getFieldIndex(), cursor);
           } else if (cursor === Command.POKEMON) {
             this.openPokemonCommandMenu(commandPhase);
           } else if (cursor === Command.BALL) {
@@ -331,7 +335,7 @@ export class CommandUiHandler extends UiHandler {
       },
     ];
 
-    this.showCommandOptionSelect({ options, noCancel: true });
+    this.showCommandOptionSelect({ options });
   }
 
   private openPartySwitch(commandPhase: BattleMenuPhase): void {
@@ -379,7 +383,7 @@ export class CommandUiHandler extends UiHandler {
       },
     });
 
-    this.showCommandOptionSelect({ options, noCancel: true });
+    this.showCommandOptionSelect({ options });
   }
 
   private showCommandOptionSelect(config: OptionSelectConfig): void {
@@ -435,7 +439,9 @@ export class CommandUiHandler extends UiHandler {
       const battlerIndex = globalScene.getPlayerBattlerIndex(fieldSlot);
       return count + +(globalScene.currentBattle.preTurnCommands[battlerIndex]?.command === Command.TERA);
     }, 0);
-    return canTera && currentTeras + plannedTera < MAX_TERAS_PER_ARENA;
+    const phase = this.getCommandPhase();
+    return canTera && currentTeras + plannedTera < MAX_TERAS_PER_ARENA
+      && (!phase.is("PrivateFightPhase") || phase.canReserveSpecial(activePokemon, "tera"));
   }
 
   canZMove(): boolean {
@@ -458,7 +464,9 @@ export class CommandUiHandler extends UiHandler {
       return count + +(globalScene.currentBattle.preTurnCommands[battlerIndex]?.command === Command.Z_MOVE);
     }, 0);
 
-    return !!this.getUsableZMoveSelection(activePokemon) && globalScene.arena.isPlayerZMoveReady(playerIndex) && plannedZMoves === 0;
+    const phase = this.getCommandPhase();
+    return !!this.getUsableZMoveSelection(activePokemon) && globalScene.arena.isPlayerZMoveReady(playerIndex) && plannedZMoves === 0
+      && (!phase.is("PrivateFightPhase") || phase.canReserveSpecial(activePokemon, "z"));
   }
 
   private getUsableZMoveSelection(activePokemon = this.getActivePokemon()) {
@@ -467,7 +475,7 @@ export class CommandUiHandler extends UiHandler {
     }
 
     for (const move of activePokemon.getMoveset()) {
-      const selection = getZMoveForPokemonMove(activePokemon, move);
+      const selection = getZMoveForPokemonMove(activePokemon, move, false, !this.getCommandPhase().is("PrivateFightPhase"));
       if (selection) {
         return selection;
       }

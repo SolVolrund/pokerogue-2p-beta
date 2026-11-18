@@ -42,6 +42,7 @@ export interface PokemonAccessoryOutfitItem {
   scale?: number;
   scaleX?: number;
   scaleY?: number;
+  flipX?: boolean;
   offsetX?: number;
   offsetY?: number;
   rotation?: number;

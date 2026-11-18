@@ -754,6 +754,7 @@ export class BattleScene extends SceneBase {
   public aiReservationTieBreakPriorities: Partial<Record<string, PlayerIndex>> = {};
   public twoPlayerProfileSlotsReady: boolean[] = [false, false, false];
   public readonly privateVsLanePeers = new Set<PlayerIndex>();
+  public readonly privateBiomeBossPeers = new Set<PlayerIndex>();
   public readonly fieldSlotOwners: PlayerIndex[] = [0, 1, 2];
   public players: PlayerRunState[] = createPlayerRunStates();
   private localPlayerSystemSaveLoaded = false;
@@ -775,6 +776,7 @@ export class BattleScene extends SceneBase {
   private luckText: Phaser.GameObjects.Text;
   private modifierBar: ModifierBar;
   private enemyModifierBar: ModifierBar;
+  private privateModifierBarBattle: Battle | undefined;
   public arenaFlyout: ArenaFlyout;
 
   private fieldOverlay: Phaser.GameObjects.Rectangle;
@@ -1450,6 +1452,7 @@ export class BattleScene extends SceneBase {
       playerIndex: localSeat,
       playerCardVersion: 1,
       privateVsLanes: true,
+      privateBiomeBossTurns: true,
       systemSave: this.getLocalPlayerSystemSave().getSystemSaveDataString(),
       starterPreferences: getStarterPreferencesDataString(loadStarterPreferences()),
     };
@@ -1593,6 +1596,8 @@ export class BattleScene extends SceneBase {
     systemSaves[profileSnapshot.playerIndex] = gameData;
     if (profileSnapshot.privateVsLanes === true) this.privateVsLanePeers.add(profileSnapshot.playerIndex);
     else this.privateVsLanePeers.delete(profileSnapshot.playerIndex);
+    if (profileSnapshot.privateBiomeBossTurns === true) this.privateBiomeBossPeers.add(profileSnapshot.playerIndex);
+    else this.privateBiomeBossPeers.delete(profileSnapshot.playerIndex);
     this.twoPlayerProfileSlotsReady[profileSnapshot.playerIndex] = true;
     this.saveSessionSystemSaveLocal(profileSnapshot.playerIndex, gameData);
     this.saveSessionStarterPreferencesLocal(
@@ -1647,6 +1652,7 @@ export class BattleScene extends SceneBase {
 
   public resetTwoPlayerProfileExchangeForRun(): void {
     this.privateVsLanePeers.clear();
+    this.privateBiomeBossPeers.clear();
     this.playerCardCompatibilityError = undefined;
     this.enemyPlayerIdentity = undefined;
     if (!this.twoPlayerMode) {
@@ -3504,7 +3510,21 @@ export class BattleScene extends SceneBase {
     return this.twoPlayerVsMode ? modifiers.concat(this.vsEnemyModifiersByPlayer[playerIndex]) : modifiers;
   }
 
-  refreshPlayerModifierBar(hideHeldItems = false, playerIndex: PlayerIndex = this.activePlayerIndex): void {
+  setPrivateBattleModifierBar(active: boolean): void {
+    this.privateModifierBarBattle = active ? this.currentBattle : undefined;
+    this.refreshPlayerModifierBar();
+  }
+
+  private getPlayerModifierBarPlayerIndex(): PlayerIndex {
+    // Presentation only: command resolution must keep its synchronized active player.
+    if (this.twoPlayerMode && this.privateTurnSelection && this.currentBattle
+      && this.privateModifierBarBattle === this.currentBattle && typeof this.twoPlayerLocalInputSeat === "number") {
+      return this.twoPlayerLocalInputSeat;
+    }
+    return this.activePlayerIndex;
+  }
+
+  refreshPlayerModifierBar(hideHeldItems = false, playerIndex: PlayerIndex = this.getPlayerModifierBarPlayerIndex()): void {
     this.modifierBar.updateModifiers(this.getPlayerModifierBarModifiers(playerIndex), hideHeldItems);
   }
 
@@ -6170,6 +6190,8 @@ export class BattleScene extends SceneBase {
         return resolve();
       }
       const difficultyWaveIndex = this.gameMode.getWaveForDifficulty(this.currentBattle.waveIndex);
+      const trainerBattle = this.currentBattle.battleType === BattleType.TRAINER
+        || this.currentBattle.mysteryEncounter?.encounterMode === MysteryEncounterMode.TRAINER_BATTLE;
       const isFinalBoss = this.gameMode.isWaveFinal(this.currentBattle.waveIndex);
       let chances = Math.ceil(difficultyWaveIndex / 10);
       if (isFinalBoss) {
@@ -6202,7 +6224,7 @@ export class BattleScene extends SceneBase {
         } else {
           const isBoss =
             enemyPokemon.isBoss()
-            || (this.currentBattle.battleType === BattleType.TRAINER && !!this.currentBattle.trainer?.config.isBoss);
+            || (trainerBattle && !!this.currentBattle.trainer?.config.isBoss);
           let upgradeChance = 32;
           if (isBoss) {
             upgradeChance /= 2;
@@ -6223,7 +6245,7 @@ export class BattleScene extends SceneBase {
             difficultyWaveIndex,
             count,
             [enemyPokemon],
-            this.currentBattle.battleType === BattleType.TRAINER ? ModifierPoolType.TRAINER : ModifierPoolType.WILD,
+            trainerBattle ? ModifierPoolType.TRAINER : ModifierPoolType.WILD,
             upgradeChance,
           ).map(mt => mt.newModifier(enemyPokemon).add(this.enemyModifiers, false));
         }
@@ -6300,7 +6322,7 @@ export class BattleScene extends SceneBase {
 
     this.updatePartyForModifiers(player ? this.getPlayerParty(playerIndex) : this.getEnemyParty(), instant);
     refreshSoulBondHpForParties();
-    if (!player || !this.twoPlayerMode || playerIndex === this.activePlayerIndex) {
+    if (!player || !this.twoPlayerMode || playerIndex === this.getPlayerModifierBarPlayerIndex()) {
       if (player) {
         this.modifierBar.updateModifiers(this.getPlayerModifierBarModifiers(playerIndex));
       } else {

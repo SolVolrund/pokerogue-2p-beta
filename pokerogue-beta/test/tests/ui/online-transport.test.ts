@@ -81,14 +81,21 @@ describe("Online transport handshake", () => {
     const socket = TestSocket.latest;
     socket.open();
     expect(socket.sent).toEqual([
-      { protocol: ONLINE_PROTOCOL, type: "authenticate", token: "local-test-token", buildId: ONLINE_BUILD_ID, privateTurnV7: true, privateEpFightV1: true, privateTripleFightV1: true, privateTrainerFightV1: true, privateFieldActionsV1: true, privateContestV1: true, privateOpeningSwitchV1: true, privateEventVotesV1: true, privateEventVotesV2: true },
+      { protocol: ONLINE_PROTOCOL, type: "authenticate", token: "local-test-token", buildId: ONLINE_BUILD_ID, privateTurnV7: true, privateEpFightV1: true, privateHordeFightV1: true, privateTowerFightV1: true, privateTripleFightV1: true, privateTrainerFightV1: true, privateSpecialMoveV1: true, privateDeferredMoveV1: true, privateFieldActionsV1: true, privateContestV1: true, privateOpeningSwitchV1: true, privateEventVotesV1: true, privateEventVotesV2: true },
     ]);
     expect(transport.getInputReadinessBlockReason()).toBe("online-lobby-waiting-for-players");
     socket.receive({ protocol: ONLINE_PROTOCOL, type: "authenticated" });
     expect(socket.sent.some(m => m.kind === "profile-snapshot")).toBe(true);
     socket.receive({ protocol: ONLINE_PROTOCOL, type: "status", ready: true, message: "P1: Host · P2: Guest" });
     expect(transport.getInputReadinessBlockReason()).toBeUndefined();
+    expect(transport.privateHordeFightsEnabled).toBe(false);
+    expect(transport.privateTowerFightsEnabled).toBe(false);
+    socket.receive({ protocol: ONLINE_PROTOCOL, type: "status", ready: true, privateTurnV7: true, privateHordeFightV1: true, privateTowerFightV1: true });
+    expect(transport.privateHordeFightsEnabled).toBe(true);
+    expect(transport.privateTowerFightsEnabled).toBe(true);
     socket.close();
+    expect(transport.privateHordeFightsEnabled).toBe(false);
+    expect(transport.privateTowerFightsEnabled).toBe(false);
     expect(transport.getInputReadinessBlockReason()).toBe("online-lobby-waiting-for-players");
     expect(document.getElementById("online-connection-status")?.textContent).toContain("Disconnected");
   });

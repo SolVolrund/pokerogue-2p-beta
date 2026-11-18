@@ -47,6 +47,7 @@ export class TargetSelectUiHandler extends UiHandler {
       defaultTargets?: BattlerIndex[],
       explicitTargets?: BattlerIndex[],
       explicitUser?: Pokemon,
+      pendingTera?: boolean,
     ],
   ): boolean {
     if (args.length < 3) {
@@ -66,7 +67,7 @@ export class TargetSelectUiHandler extends UiHandler {
       this.targets = explicitTargets.filter(target => globalScene.getField()[target]?.isActive(true));
       this.isMultipleTargets = false;
     } else {
-      const moveTargets = getMoveTargets(user, this.move);
+      const moveTargets = getMoveTargets(user, this.move, undefined, args[6]);
       this.targets = moveTargets.targets;
       this.isMultipleTargets = moveTargets.multiple;
     }

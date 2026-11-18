@@ -1096,6 +1096,8 @@ export class MiningPhase extends Phase {
                 }
               });
           },
+          undefined, undefined, undefined, undefined, undefined,
+          { playerIndex: this.playerIndex },
         );
       };
 

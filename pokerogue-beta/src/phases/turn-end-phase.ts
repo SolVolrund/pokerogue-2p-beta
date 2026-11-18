@@ -82,7 +82,7 @@ export class TurnEndPhase extends FieldPhase {
 
     if (!this.upcomingInterlude) {
       this.executeForAll(handlePokemon);
-      this.applyShinyBadgePartyRevives();
+      this.applyPartyBondRevives();
       this.applyShadowyAuraDamage();
 
       globalScene.arena.lapseTags();
@@ -100,15 +100,22 @@ export class TurnEndPhase extends FieldPhase {
     this.end();
   }
 
-  private applyShinyBadgePartyRevives(): void {
+  private applyPartyBondRevives(): void {
     const playerIndexes = globalScene.twoPlayerMode
       ? globalScene.getActivePlayerIndexes()
       : [globalScene.activePlayerIndex];
 
-    for (const playerIndex of playerIndexes) {
-      for (const pokemon of globalScene.getPlayerParty(playerIndex)) {
+    const playerParties = playerIndexes.map(index => globalScene.getPlayerParty(index));
+    const parties: Pokemon[][] = globalScene.twoPlayerVsMode ? playerParties : [playerParties.flat()];
+    parties.push(globalScene.getEnemyParty());
+    for (const party of parties) {
+      // Never bring an already defeated team back into the battle.
+      if (!party.some(pokemon => !pokemon.isFainted())) {
+        continue;
+      }
+      for (const pokemon of party) {
         if (!pokemon.isOnField() && pokemon.isFainted(true)) {
-          globalScene.applyModifiersForPokemon(ShinyBadgeModifier, pokemon, pokemon, "partyRevive");
+          ShinyBadgeModifier.tryPartyBondRevive(pokemon);
         }
       }
     }

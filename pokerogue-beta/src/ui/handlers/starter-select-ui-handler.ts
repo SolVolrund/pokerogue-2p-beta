@@ -3810,6 +3810,21 @@ export class StarterSelectUiHandler extends MessageUiHandler {
             },
           },
           {
+            label: `Mirror: ${item.flipX ? "On" : "Off"}`,
+            handler: () => {
+              this.saveAceOutfitItem(
+                slot,
+                { ...item, flipX: !item.flipX },
+                starterAttributes,
+                originalStarterAttributes,
+                target,
+                side,
+              );
+              this.showAceDressAdjustOptions(slot, starterAttributes, originalStarterAttributes, target, side, 6);
+              return true;
+            },
+          },
+          {
             label: "Remove",
             handler: () => {
               this.saveAceOutfitItem(slot, null, starterAttributes, originalStarterAttributes, target, side);
@@ -4285,7 +4300,7 @@ export class StarterSelectUiHandler extends MessageUiHandler {
       sprite
         .setTexture("pokemon_accessories", frameKey)
         .setCrop()
-        .setScale(scaleX, scaleY)
+        .setScale(item.flipX ? -scaleX : scaleX, scaleY)
         .setOrigin(
           accessory.rect.w ? accessory.pivot.x / accessory.rect.w : 0.5,
           accessory.rect.h ? accessory.pivot.y / accessory.rect.h : 0.5,

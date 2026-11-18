@@ -1,4 +1,7 @@
 import { MoveId } from "#enums/move-id";
+import { BattlerIndex } from "#enums/battler-index";
+import { MoveUseMode } from "#enums/move-use-mode";
+import { TerrainType } from "#data/terrain";
 import { Status } from "#data/status-effect";
 import { StatusEffect } from "#enums/status-effect";
 import { SpeciesId } from "#enums/species-id";
@@ -33,11 +36,53 @@ import { TrainerType } from "#enums/trainer-type";
 import { TrainerVariant } from "#enums/trainer-variant";
 import { TrainerSlot } from "#enums/trainer-slot";
 import * as medicineAi from "#utils/battle-medicine-ai";
-import { BerserkGeneModifier } from "#modifiers/modifier";
-import { beforeAll, expect, it, vi } from "vitest";
+import { BerserkGeneModifier, TerastallizeAccessModifier, ZCrystalModifier, ZMoveAccessModifier } from "#modifiers/modifier";
+import { modifierTypes } from "#data/data-lists";
+import { ZCrystal } from "#enums/z-crystal";
+import { ZCrystalModifierType } from "#modifiers/modifier-type";
+import { beforeAll, expect, it, onTestFinished, vi } from "vitest";
 
 let phaser: Phaser.Game;
 beforeAll(() => { phaser = new Phaser.Game({ type: Phaser.HEADLESS }); });
+
+function setupTowerFloor(scene: GameManager["scene"], floor: number) {
+  const previousInputs = scene.uiInputs;
+  const previousTower = scene.seasonalEncounters.tower;
+  const visits = scene.seasonalEncounters.towerVisits;
+  scene.uiInputs = Object.create(previousInputs ?? null);
+  Object.defineProperty(scene.uiInputs, "privateTowerFightsEnabled", { configurable: true, value: false });
+  scene.seasonalEncounters.towerVisits = 1;
+  scene.seasonalEncounters.tower = { returnWave: 51, floor, boss: false, completed: false };
+  scene.resetSeed(scene.currentBattle.waveIndex);
+  onTestFinished(() => {
+    scene.uiInputs = previousInputs;
+    scene.seasonalEncounters.tower = previousTower;
+    scene.seasonalEncounters.towerVisits = visits;
+  });
+}
+
+it.each([false, true])("keeps the Great Haunt sequential but permits ordinary Tower floors (EP=%s)", async ep => {
+  const game = new GameManager(phaser);
+  await game.runToTitle();
+  const scene = game.scene;
+  scene.configureTwoPlayerMode(true, 6, false, ep ? 1 : 2, undefined, false, ep);
+  scene.newBattle();
+  scene.currentBattle.double = !ep;
+  scene.currentBattle.battleType = BattleType.WILD;
+  scene.privateTurnSelection = true;
+  setupTowerFloor(scene, 1);
+  Object.defineProperty(scene.uiInputs, ep ? "privateEpSeats" : "privateFightSeats", { configurable: true, value: 2 });
+  expect(canPlanPrivateTurn()).toBe(false);
+  Object.defineProperty(scene.uiInputs, "privateTowerFightsEnabled", { configurable: true, value: true });
+  expect(canPlanPrivateTurn()).toBe(true);
+  scene.seasonalEncounters.tower!.boss = true;
+  expect(canPlanPrivateTurn()).toBe(false);
+  scene.seasonalEncounters.tower!.boss = false;
+  for (const stage of ["ghost", "clones", "marowak"] as const) {
+    scene.currentBattle.greatHauntState = { stage, fallen: [], forcedFaintIds: [] };
+    expect(canPlanPrivateTurn()).toBe(false);
+  }
+});
 
 it.each([1, 2, 3] as const)("drafts enemy commands privately opposite %i player seats", async count => {
   const game = new GameManager(phaser);
@@ -229,6 +274,7 @@ it.each([
     return picks;
   });
   phase.start();
+  expect(scene["getPlayerModifierBarPlayerIndex"]()).toBe(local);
   if (cleared) expect(mode).not.toHaveBeenCalledWith(UiMode.COMMAND, local);
   else expect(phase.chooseMove(0)).toBe(true);
   await vi.waitFor(() => expect(done).toHaveBeenCalledOnce());
@@ -237,6 +283,7 @@ it.each([
     const replay = new CommandPhase(i, plans);
     vi.spyOn(replay, "end").mockImplementation(() => {});
     replay.start();
+    expect(scene["getPlayerModifierBarPlayerIndex"]()).toBe(local);
     expect(battle.turnCommands[actors[i].getBattlerIndex()]).toMatchObject(cleared && i === local
       ? { skip: true } : { move: { move: MoveId.TACKLE, targets: [scene.getEnemyBattlerIndex(i)] } });
   }
@@ -247,6 +294,8 @@ it.each([
   [3, MoveId.GROWL, false], [3, MoveId.TAIL_WHIP, false],
   [3, MoveId.GROWL, true], [3, MoveId.TAIL_WHIP, true],
   [3, MoveId.SLEEP_TALK, true],
+  [3, MoveId.COUNTER, false], [3, MoveId.MIRROR_COAT, false], [2, MoveId.METAL_BURST, false], [2, MoveId.COMEUPPANCE, false],
+  [3, MoveId.OUTRAGE, false], [2, MoveId.THRASH, false], [3, MoveId.EXPANDING_FORCE, false], [3, MoveId.TERA_STARSTORM, false],
 ] as const)("checks private move targeting: %i seats, move %i, far foe only: %s", async (count, move, farOnly) => {
   const game = new GameManager(phaser);
   await game.runToTitle();
@@ -257,8 +306,11 @@ it.each([
   scene.twoPlayerLocalInputSeat = 0;
   const seats = scene.getActivePlayerIndexes();
   const positions = [FieldPosition.LEFT, FieldPosition.CENTER, FieldPosition.RIGHT];
+  const counter = [MoveId.COUNTER, MoveId.MIRROR_COAT, MoveId.METAL_BURST, MoveId.COMEUPPANCE].includes(move);
+  const random = move === MoveId.OUTRAGE || move === MoveId.THRASH;
+  const tera = move === MoveId.TERA_STARSTORM;
   const actors = seats.map(i => {
-    const ally = scene.addPlayerPokemon(getPokemonSpecies(SpeciesId.EEVEE), 20);
+    const ally = scene.addPlayerPokemon(getPokemonSpecies(tera ? SpeciesId.TERAPAGOS : SpeciesId.EEVEE), 20);
     scene.getPlayerParty(i).push(ally);
     const enemy = scene.addEnemyPokemon(getPokemonSpecies(SpeciesId.PSYDUCK), 20, 0);
     scene.getEnemyParty().push(enemy);
@@ -279,9 +331,19 @@ it.each([
   vi.spyOn(scene.ui, "showText").mockImplementation(() => {});
   const fallback = vi.spyOn(phase, "confirmNormalMenus").mockImplementation(() => {});
   scene.uiInputs ??= {} as typeof scene.uiInputs;
+  const originalInputs = scene.uiInputs;
+  scene.uiInputs = Object.create(originalInputs);
+  onTestFinished(() => { scene.uiInputs = originalInputs; });
+  Object.defineProperty(scene.uiInputs, "privateDeferredMovesEnabled", { configurable: true, value: !counter });
+  if (tera) {
+    Object.defineProperty(scene.uiInputs, "privateSpecialMovesEnabled", { configurable: true, value: true });
+    scene.getPlayerModifiers(0).push(new TerastallizeAccessModifier(modifierTypes.TERA_ORB()));
+  }
+  if (move === MoveId.EXPANDING_FORCE) vi.spyOn(scene.arena, "terrainType", "get").mockReturnValue(TerrainType.PSYCHIC);
+  const roll = vi.spyOn(actors[0], "randBattleSeedInt").mockReturnValue(0);
   scene.uiInputs.beginPrivateDraft = vi.fn();
   const picks = seats.map(i => i === 0
-    ? { actor: actors[i].id, slot: 1, move, target: null }
+    ? { actor: actors[i].id, slot: 1, move, target: counter ? BattlerIndex.ATTACKER : null, ...(tera && { special: "tera" as const }) }
     : { actor: actors[i].id, slot: 0, move: MoveId.GROWTH, target: scene.getPlayerBattlerIndex(i) });
   scene.uiInputs.submitPrivateFight = vi.fn(async (_key, pick, review) => {
     expect(pick).toEqual(picks[0]);
@@ -290,17 +352,18 @@ it.each([
     return picks;
   });
   phase.start();
-  expect(phase.chooseMove(1)).toBe(true);
+  expect(phase.chooseMove(1, tera ? Command.TERA : Command.FIGHT)).toBe(true);
   expect(fallback).not.toHaveBeenCalled();
-  const targets = farOnly ? [] : [scene.getEnemyBattlerIndex(0), scene.getEnemyBattlerIndex(1)];
-  if (farOnly) expect(mode.mock.calls.some(([m]) => m === UiMode.TARGET_SELECT)).toBe(false);
+  const targets = counter ? [BattlerIndex.ATTACKER] : farOnly || random ? [] : [scene.getEnemyBattlerIndex(0), scene.getEnemyBattlerIndex(1)];
+  if (farOnly || random || counter) expect(mode.mock.calls.some(([m]) => m === UiMode.TARGET_SELECT)).toBe(false);
   else {
     expect(mode.mock.lastCall?.[0]).toBe(UiMode.TARGET_SELECT);
     mode.mock.lastCall![3](targets);
   }
   await vi.waitFor(() => expect(end).toHaveBeenCalledOnce());
-  expect(plans.get(actors[0].id)).toEqual({ cursor: 1, targets });
-  if (!farOnly) {
+  expect(plans.get(actors[0].id)).toEqual({ cursor: 1, targets, ...(random && { randomMove: move }), ...(tera && { command: Command.TERA }) });
+  expect(roll).not.toHaveBeenCalled();
+  if (!farOnly && !random) {
     const stalePlans = new Map<number, PlannedFight>([[actors[0].id, { cursor: 1, targets: [] }]]);
     const staleCommand = new CommandPhase(0, stalePlans);
     current.mockReturnValue(staleCommand);
@@ -313,8 +376,9 @@ it.each([
   vi.spyOn(command, "end").mockImplementation(() => {});
   command.start();
   expect(scene.currentBattle.turnCommands[scene.getPlayerBattlerIndex(0)]).toMatchObject({
-    command: Command.FIGHT, move: { move, targets },
+    command: Command.FIGHT, move: { move, targets: random ? [scene.getEnemyBattlerIndex(0)] : targets },
   });
+  if (random) expect(roll).toHaveBeenCalledOnce();
 });
 
 it("defaults an existing host's settings to sequential and shares a saved private preference", async () => {
@@ -345,8 +409,11 @@ it("defaults an existing host's settings to sequential and shares a saved privat
 });
 
 it.each([
-  [3, undefined, false], [2, TrainerType.BROCK, false], [3, TrainerType.RIVAL_6, false], [3, undefined, true],
-] as const)("plans a %i-human turn from the last seat (trainer: %s, field actions: %s)", async (count, trainerType, fieldActions) => {
+  [3, undefined, false, "route"], [2, TrainerType.BROCK, false, "route"], [3, TrainerType.RIVAL_6, false, "route"],
+  [3, undefined, true, "route"], [2, undefined, false, "tower"], [3, TrainerType.BROCK, false, "tower"],
+  [2, undefined, false, "boss"], [3, undefined, false, "boss"],
+  [2, undefined, false, "tera"], [3, undefined, false, "z"],
+] as const)("plans a %i-human turn from the last seat (trainer: %s, field actions: %s, encounter: %s)", async (count, trainerType, fieldActions, encounter) => {
   const game = new GameManager(phaser);
   await game.runToTitle();
   const scene = game.scene;
@@ -364,6 +431,11 @@ it.each([
   capability(0);
   expect(canPlanPrivateTurn()).toBe(false);
   capability(count);
+  if (encounter === "tower") {
+    setupTowerFloor(scene, 2);
+    expect(canPlanPrivateTurn()).toBe(false);
+    Object.defineProperty(scene.uiInputs, "privateTowerFightsEnabled", { configurable: true, value: true });
+  }
   if (trainer) {
     Object.defineProperty(scene.uiInputs, "privateTrainerFightsEnabled", { configurable: true, value: false });
     expect(canPlanPrivateTurn()).toBe(false);
@@ -372,9 +444,11 @@ it.each([
   expect(canPlanPrivateTurn()).toBe(true);
   const seats = scene.getActivePlayerIndexes();
   const positions = [FieldPosition.LEFT, FieldPosition.CENTER, FieldPosition.RIGHT];
+  if (encounter === "boss") scene.currentBattle.waveIndex = 10;
   const actors = seats.map(i => {
     const ally = scene.addPlayerPokemon(getPokemonSpecies(SpeciesId.EEVEE), 20);
-    const enemy = scene.addEnemyPokemon(getPokemonSpecies(SpeciesId.PSYDUCK), 15, trainer ? TrainerSlot.TRAINER : TrainerSlot.NONE);
+    const enemy = scene.addEnemyPokemon(getPokemonSpecies(SpeciesId.PSYDUCK), 15, trainer ? TrainerSlot.TRAINER : TrainerSlot.NONE,
+      encounter === "boss");
     scene.getPlayerParty(i).push(ally);
     scene.getEnemyParty().push(enemy);
     for (const mon of [ally, enemy]) {
@@ -386,6 +460,21 @@ it.each([
     vi.spyOn(ally, "getMoveset").mockReturnValue([new PokemonMove(MoveId.TACKLE)]);
     return ally;
   });
+  if (encounter === "boss") {
+    expect(scene.getEnemyField().every(p => p.isBoss())).toBe(true);
+    scene.privateBiomeBossPeers.clear();
+    for (const peer of seats.filter(i => i !== local)) {
+      expect(canPlanPrivateTurn()).toBe(false);
+      scene.privateBiomeBossPeers.add(peer);
+    }
+    for (const wave of [9, 200, 210, 220]) {
+      scene.currentBattle.waveIndex = wave;
+      expect(canPlanPrivateTurn()).toBe(false);
+    }
+    scene.currentBattle.waveIndex = 10;
+    expect(canPlanPrivateTurn()).toBe(true);
+    onTestFinished(() => { scene.privateBiomeBossPeers.clear(); });
+  }
   const plans = new Map<number, PlannedFight>();
   const phase = new PrivateFightPhase(plans);
   const current = vi.spyOn(scene.phaseManager, "getCurrentPhase").mockReturnValue(phase);
@@ -395,7 +484,20 @@ it.each([
   vi.spyOn(scene.ui, "showText").mockImplementation(() => {});
   scene.uiInputs.beginPrivateDraft = vi.fn();
   const slots = seats.map(i => scene.getEnemyBattlerIndex(i));
+  const special = encounter === "tera" || encounter === "z" ? encounter : undefined;
+  const specialCommand = special === "z" ? Command.Z_MOVE : special === "tera" ? Command.TERA : Command.FIGHT;
+  const effectiveMove = special === "z" ? MoveId.BREAKNECK_BLITZ__PHYSICAL : MoveId.TACKLE;
+  let crystal: ZCrystalModifier | undefined;
+  if (special) {
+    Object.defineProperty(scene.uiInputs, "privateSpecialMovesEnabled", { configurable: true, value: true });
+    if (special === "tera") scene.getPlayerModifiers(local).push(new TerastallizeAccessModifier(modifierTypes.TERA_ORB()));
+    else {
+      crystal = new ZCrystalModifier(new ZCrystalModifierType("normaliumZ", ZCrystal.NORMALIUM_Z), actors[local].id, ZCrystal.NORMALIUM_Z, false);
+      scene.getPlayerModifiers(local).push(new ZMoveAccessModifier(modifierTypes.Z_RING()), crystal);
+    }
+  }
   const picks: PrivateTurnPick[] = actors.map((actor, i) => {
+    if (i === local && special) return { actor: actor.id, move: effectiveMove, slot: 0, target: slots[i], special };
     if (fieldActions && i === 1) return { actor: actor.id, kind: "pass" };
     if (fieldActions && i === 2) return { actor: actor.id, kind: "reposition", position: FieldPosition.CENTER };
     return { actor: actor.id, move: MoveId.TACKLE, slot: 0, target: slots[i] };
@@ -416,8 +518,18 @@ it.each([
   });
   phase.start();
   expect(mode).toHaveBeenLastCalledWith(UiMode.COMMAND, local);
+  if (encounter === "tower") {
+    const key = vi.mocked(scene.uiInputs.beginPrivateDraft).mock.lastCall![0];
+    expect(JSON.parse(key)[0]).toBe(scene.waveSeed);
+    expect(scene.waveSeed).toContain(":tower:1:2");
+  }
   expect(phase.getPokemon()).toBe(actors[local]);
   if (trainer) {
+    phase.chooseRun();
+    expect(mode.mock.lastCall?.[0]).toBe(UiMode.MESSAGE);
+    expect(menu.mock.calls.some(([m]) => m === UiMode.CONFIRM)).toBe(false);
+    vi.mocked(scene.ui.showText).mock.lastCall![2]!();
+    expect(mode).toHaveBeenLastCalledWith(UiMode.COMMAND, local);
     scene.getPlayerPokeballCounts(local)[PokeballType.POKEBALL] = 2;
     expect(phase.chooseBall(PokeballType.POKEBALL)).toBe(false);
     expect(scene.getPlayerPokeballCounts(local)[PokeballType.POKEBALL]).toBe(2);
@@ -429,6 +541,7 @@ it.each([
     new CommandUiHandler().processInput(Button.ACTION);
     expect(menu.mock.lastCall?.[0]).toBe(UiMode.OPTION_SELECT);
     const options = menu.mock.lastCall![1].options;
+    expect(menu.mock.lastCall![1].noCancel).not.toBe(true);
     expect(options.map((o: { label: string }) => o.label)).toContain("Pass");
     capability(false);
     options.find((o: { label: string }) => o.label === "Pass").handler();
@@ -438,15 +551,38 @@ it.each([
     capability(true);
     options.find((o: { label: string }) => o.label === "Switch").handler();
     const positionsMenu = menu.mock.lastCall![1].options;
+    expect(menu.mock.lastCall![1].noCancel).not.toBe(true);
     expect(positionsMenu.find((o: { label: string }) => o.label === "Switch to Right").disabled).toBe(true);
     positionsMenu.find((o: { label: string }) => o.label === "Switch to Center").handler();
   } else {
-    expect(phase.chooseMove(0)).toBe(true);
+    if (special) {
+      phase.cursors.command = specialCommand;
+      const commandMenu = new CommandUiHandler();
+      Object.defineProperty(scene.uiInputs, "privateSpecialMovesEnabled", { configurable: true, value: false });
+      commandMenu.processInput(Button.ACTION);
+      expect(menu.mock.lastCall?.[0]).toBe(UiMode.CONFIRM);
+      menu.mock.lastCall![2]();
+      Object.defineProperty(scene.uiInputs, "privateSpecialMovesEnabled", { configurable: true, value: true });
+      commandMenu.processInput(Button.ACTION);
+      expect(mode).toHaveBeenLastCalledWith(UiMode.FIGHT, local, specialCommand);
+      vi.spyOn(actors[local], "trySelectMove").mockReturnValueOnce([false, "No PP left"]);
+      expect(phase.chooseMove(0, specialCommand)).toBe(false);
+      const message = vi.mocked(scene.ui.showText).mock.lastCall!;
+      expect(message[0]).toBe("No PP left");
+      message[2]!();
+      expect(mode).toHaveBeenLastCalledWith(UiMode.FIGHT, local, specialCommand);
+      expect(scene.uiInputs.submitPrivateFight).not.toHaveBeenCalled();
+      expect(phase.chooseMove(0, specialCommand)).toBe(true);
+      mode.mock.lastCall![3]([]);
+      expect(mode).toHaveBeenLastCalledWith(UiMode.FIGHT, local, specialCommand);
+    }
+    expect(phase.chooseMove(0, specialCommand)).toBe(true);
     expect(mode.mock.lastCall?.[0]).toBe(UiMode.TARGET_SELECT);
     mode.mock.lastCall![3]([slots[local]]);
   }
   await vi.waitFor(() => expect(done).toHaveBeenCalledOnce());
   expect(plans.size).toBe(count);
+  if (crystal) expect(crystal.active).toBe(false);
   for (const seat of seats) {
     const command = new CommandPhase(seat, plans);
     current.mockReturnValue(command);
@@ -455,7 +591,11 @@ it.each([
     const queued = scene.currentBattle.turnCommands[scene.getPlayerBattlerIndex(seat)];
     if (fieldActions && seat === 1) expect(queued).toMatchObject({ skip: true, move: { move: MoveId.NONE } });
     else if (fieldActions && seat === 2) expect(queued).toMatchObject({ command: Command.REPOSITION, cursor: FieldPosition.CENTER });
-    else expect(queued?.move).toMatchObject({ move: MoveId.TACKLE, targets: [slots[seat]] });
+    else expect(queued?.move).toMatchObject({ move: seat === local ? effectiveMove : MoveId.TACKLE, targets: [slots[seat]] });
+    if (seat === local && special) {
+      expect(scene.currentBattle.preTurnCommands[scene.getPlayerBattlerIndex(seat)]?.command).toBe(specialCommand);
+      if (crystal) expect(queued?.move?.zMove?.sourceMove).toBe(MoveId.TACKLE);
+    }
   }
   if (trainer) {
     const enemy = scene.getEnemyParty()[0];
@@ -485,6 +625,7 @@ it.each([
 
 it.each([[0, "mixed"], [1, "mixed"], [1, "switches"], [0, "fallback"], [1, "fallback"], [0, "bag"], [1, "bag"],
   [0, "shadow"], [1, "gene"], [0, "invalid"], [1, "invalid"], [0, "wild-fights"], [0, "wild-ball-fight"],
+  [0, "private-shadow"], [1, "private-gene"], [1, "private-queue"],
   [1, "wild-ball-fight"], [1, "wild-balls"], [0, "wild-same-target"], [0, "late-rejection"],
   [0, "pause"], [1, "pause"], [1, "host-pause"], [0, "sequential-pause"], [1, "sequential-pause"]] as const)("seat %i chooses through native menus (%s)", async (seat, scenario) => {
   const game = new GameManager(phaser);
@@ -543,7 +684,43 @@ it.each([[0, "mixed"], [1, "mixed"], [1, "switches"], [0, "fallback"], [1, "fall
   const message = vi.spyOn(scene.ui, "showText").mockImplementation(() => {});
   const confirm = vi.spyOn(scene.ui, "setModeWithoutClear").mockResolvedValue();
   vi.spyOn(scene.ui, "playSelect").mockImplementation(() => {});
+  if (scenario.startsWith("private-")) {
+    const originalInputs = scene.uiInputs;
+    scene.uiInputs = Object.create(originalInputs);
+    onTestFinished(() => { scene.uiInputs = originalInputs; });
+    Object.defineProperty(scene.uiInputs, "privateDeferredMovesEnabled", { configurable: true, value: true });
+    const actor = actors[seat];
+    const queued = scenario === "private-queue";
+    if (queued) actor.getMoveQueue().push({ move: MoveId.BLIZZARD, useMode: MoveUseMode.NORMAL, targets: [] },
+      { move: MoveId.NONE, useMode: MoveUseMode.NORMAL, targets: [] });
+    else if (scenario === "private-shadow") vi.spyOn(actor, "isShadowPokemon").mockReturnValue(true);
+    else vi.spyOn(actor, "getActiveHeldItems").mockReturnValue([Object.create(BerserkGeneModifier.prototype)]);
+    const ai = vi.spyOn(actor, "getNextMove").mockReturnValue({ move: MoveId.TACKLE, useMode: MoveUseMode.NORMAL, targets: [1 - seat] });
+    phase.start();
+    if (!queued) {
+      expect(mode).toHaveBeenLastCalledWith(UiMode.COMMAND, seat);
+      phase.chooseFight();
+    } else expect(mode.mock.calls.some(([m]) => m === UiMode.COMMAND)).toBe(false);
+    await vi.waitFor(() => expect(submit).toHaveBeenCalledOnce());
+    const picks: PrivateTurnPick[] = actors.map((p, i) => i === seat ? { kind: "autoFight", actor: p.id }
+      : { actor: p.id, slot: 0, move: MoveId.TACKLE, target: seat });
+    expect(submit.mock.lastCall?.[1]).toEqual(picks[seat]);
+    release(picks);
+    await vi.waitFor(() => expect(end).toHaveBeenCalledOnce());
+    expect(plans.has(actors[1 - seat].id)).toBe(true);
+    expect(ai).not.toHaveBeenCalled();
+    if (queued) expect(actor.getMoveQueue()).toHaveLength(2); // Browsing never prunes the stale move.
+    const replay = new CommandPhase(seat, plans);
+    current.mockReturnValue(replay);
+    vi.spyOn(replay, "end").mockImplementation(() => {});
+    replay.start();
+    expect(scene.currentBattle.turnCommands[seat]?.move?.move).toBe(queued ? MoveId.NONE : MoveId.TACKLE);
+    expect(ai).toHaveBeenCalledTimes(queued ? 0 : 1);
+    targeting.mockRestore();
+    return;
+  }
   if (scenario === "shadow" || scenario === "gene") {
+    expect(scene.uiInputs.privateDeferredMovesEnabled).not.toBe(true);
     if (scenario === "shadow") vi.spyOn(actors[1], "isShadowPokemon").mockReturnValue(true);
     else vi.spyOn(actors[0], "getActiveHeldItems").mockReturnValue([Object.create(BerserkGeneModifier.prototype)]);
     phase.start();
@@ -685,8 +862,15 @@ it.each([[0, "mixed"], [1, "mixed"], [1, "switches"], [0, "fallback"], [1, "fall
   expect(phase.chooseSwitch(actors[seat].id, false)).toBe(false);
   expect(phase.chooseSwitch(reserves[1 - seat].id, false)).toBe(false);
   expect(phase.chooseSwitch(reserves[seat].id, true)).toBe(false);
-  const trapped = vi.spyOn(actors[seat], "isTrapped").mockReturnValue(true);
+  const trapped = vi.spyOn(actors[seat], "isTrapped").mockImplementation(messages => {
+    messages?.push("Trapped by an ability");
+    return true;
+  });
   expect(phase.chooseSwitch(reserves[seat].id, false)).toBe(false);
+  expect(phase.getSwitchBlock(false)).toBe("Trapped by an ability");
+  phase.chooseRun();
+  expect(message.mock.lastCall?.[0]).toBe("Trapped by an ability");
+  expect(submit).not.toHaveBeenCalled();
   trapped.mockRestore();
   phase.cursors.command = Command.BALL;
   commandMenu.processInput(Button.ACTION);

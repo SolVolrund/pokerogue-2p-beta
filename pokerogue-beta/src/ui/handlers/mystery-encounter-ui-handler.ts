@@ -184,18 +184,20 @@ export class MysteryEncounterUiHandler extends UiHandler {
     if (cursor === this.viewPartyIndex) {
       const overrideSettings = this.getReturnSettings();
       const privatePhase = globalScene.phaseManager.getCurrentPhase();
+      const playerIndex = privatePhase?.is("PrivateRegistrationPhase") ? privatePhase.seat : globalScene.activePlayerIndex;
       globalScene.ui.setMode(UiMode.PARTY, PartyUiMode.CHECK, -1, () => {
         if (privatePhase?.is("PrivateRegistrationPhase")) {
           if (privatePhase.pausing || globalScene.phaseManager.getCurrentPhase() !== privatePhase) return;
           globalScene.ui.setMode(UiMode.MYSTERY_ENCOUNTER, overrideSettings);
           return;
         }
+        globalScene.waitForPlayerSideProgressionInput(playerIndex);
         globalScene.ui.setMode(UiMode.MYSTERY_ENCOUNTER, overrideSettings);
         setTimeout(() => {
           this.setCursor(this.viewPartyIndex);
           this.unblockInput();
         }, 300);
-      });
+      }, undefined, undefined, undefined, undefined, undefined, { playerIndex });
       return true;
     }
 

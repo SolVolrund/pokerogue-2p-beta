@@ -720,7 +720,7 @@ export class MysteryEncounterRewardsPhase extends Phase {
   public readonly phaseName = "MysteryEncounterRewardsPhase";
   addHealPhase: boolean;
 
-  constructor(addHealPhase = false) {
+  constructor(addHealPhase = false, private readonly battleWon = false) {
     super();
     this.addHealPhase = addHealPhase;
   }
@@ -739,7 +739,7 @@ export class MysteryEncounterRewardsPhase extends Phase {
     } else {
       globalScene.executeWithSeedOffset(() => {
         if (encounter.onRewards) {
-          encounter.onRewards().then(() => {
+          encounter.onRewards(this.battleWon).then(() => {
             this.doEncounterRewardsAndContinue();
           });
         } else {

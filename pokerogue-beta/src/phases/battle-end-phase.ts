@@ -20,6 +20,7 @@ export class BattleEndPhase extends BattlePhase {
 
   start() {
     super.start();
+    globalScene.setPrivateBattleModifierBar(false);
 
     // cull any extra `BattleEnd` phases from the queue.
     this.isVictory ||= globalScene.phaseManager.hasPhaseOfType(

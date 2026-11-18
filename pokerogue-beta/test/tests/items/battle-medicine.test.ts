@@ -16,7 +16,7 @@ import { CommandPhase } from "#phases/command-phase";
 import { UseBagMedicinePhase } from "#phases/use-bag-medicine-phase";
 import { GameManager } from "#test/framework/game-manager";
 import type { BallUiHandler } from "#ui/ball-ui-handler";
-import { PartyOption } from "#ui/party-ui-handler";
+import { PartyOption, type PartyUiHandler } from "#ui/party-ui-handler";
 import { getAvailableBattleMedicineCount } from "#utils/battle-medicine";
 import { storeRewardInBag } from "#utils/item-bag";
 import { getPokemonSpecies } from "#utils/pokemon-utils";
@@ -191,6 +191,7 @@ describe("Battle medicine commands and UI", () => {
     balls.processInput(Button.ACTION);
     const args = setMode.mock.calls[0];
     expect(args.slice(0, 3)).toEqual([UiMode.PARTY, PartyUiMode.MODIFIER, 2]);
+    expect(args[9]).toEqual({ playerIndex: 2 });
     const selected = args[3] as (slot: number, option: PartyOption) => void;
     const filter = args[4] as (pokemon: Pokemon) => string | null;
     expect(filter(game.scene.getPlayerParty(2)[2])).toBeNull();
@@ -201,6 +202,11 @@ describe("Battle medicine commands and UI", () => {
     expect(game.scene.currentBattle.turnCommands[game.scene.getPlayerBattlerIndex(2)]?.medicine?.targetId).toBe(
       game.scene.getPlayerParty(2)[2].id,
     );
+    game.scene.currentBattle.playerFieldOwners = [2, 1, 0];
+    const partyUi = game.scene.ui.handlers[UiMode.PARTY] as PartyUiHandler;
+    partyUi.show(args.slice(1));
+    expect(partyUi["getParty"]()).toBe(game.scene.getPlayerParty(2));
+    expect(game.scene.inputOwner).toBe(2);
   });
 
   it("returns to Medicine on target cancel, with no action or inventory consumption", async () => {

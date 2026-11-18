@@ -646,8 +646,9 @@ function buildDancingLessonsLearnOption(playerIndex: PlayerIndex): MysteryEncoun
 }
 
 function buildDancingLessonsRecruitOption(playerIndex: PlayerIndex): MysteryEncounterOption {
+  const requirement = new PlayerMoveRequirement(playerIndex);
   return MysteryEncounterOptionBuilder.newOptionWithMode(MysteryEncounterOptionMode.DISABLED_OR_SPECIAL)
-    .withPrimaryPokemonRequirement(new PlayerMoveRequirement(playerIndex))
+    .withPrimaryPokemonRequirement(requirement)
     .withDialogue({
       buttonLabel: `${namespace}:option.3.label`,
       buttonTooltip: `${namespace}:option.3.tooltip`,
@@ -661,7 +662,6 @@ function buildDancingLessonsRecruitOption(playerIndex: PlayerIndex): MysteryEnco
     })
     .withPreOptionPhase(async () => {
       focusDancingLessonsPlayer(playerIndex);
-      const encounter = globalScene.currentBattle.mysteryEncounter!;
       let selectedPokemon: PlayerPokemon | undefined;
       let selectedMove: PokemonMove | undefined;
 
@@ -689,7 +689,7 @@ function buildDancingLessonsRecruitOption(playerIndex: PlayerIndex): MysteryEnco
             }) ?? null
           );
         }
-        const meetsReqs = encounter.options[2].pokemonMeetsPrimaryRequirements(pokemon);
+        const meetsReqs = requirement.queryParty(globalScene.getPlayerParty(playerIndex)).includes(pokemon as PlayerPokemon);
         if (!meetsReqs) {
           return getEncounterText(`${namespace}:invalidSelection`) ?? null;
         }
@@ -697,7 +697,7 @@ function buildDancingLessonsRecruitOption(playerIndex: PlayerIndex): MysteryEnco
         return null;
       };
 
-      const selected = await selectPokemonForOption(onPokemonSelected, undefined, selectableFilter);
+      const selected = await selectPokemonForOption(onPokemonSelected, undefined, selectableFilter, playerIndex);
       if (!selected || !selectedPokemon || !selectedMove) {
         return false;
       }

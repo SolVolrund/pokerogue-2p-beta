@@ -1643,7 +1643,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
       sprite
         .setTexture("pokemon_accessories", frameKey)
         .setCrop()
-        .setScale(scaleX, scaleY)
+        .setScale(item.flipX ? -scaleX : scaleX, scaleY)
         .setOrigin(
           accessory.rect.w ? accessory.pivot.x / accessory.rect.w : 0.5,
           accessory.rect.h ? accessory.pivot.y / accessory.rect.h : 0.5,

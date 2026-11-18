@@ -29,6 +29,8 @@ import { PokemonMove } from "#moves/pokemon-move";
 import { AttemptCapturePhase } from "#phases/attempt-capture-phase";
 import { EncounterPhase } from "#phases/encounter-phase";
 import { EnemyCommandPhase } from "#phases/enemy-command-phase";
+import { PrivateFightPhase, type PlannedFight } from "#phases/private-fight-phase";
+import { canPlanPrivateTurn } from "#phases/turn-init-phase";
 import { TitlePhase } from "#phases/title-phase";
 import { VictoryPhase } from "#phases/victory-phase";
 import { GameManager } from "#test/framework/game-manager";
@@ -39,7 +41,8 @@ import * as Common from "#utils/common";
 import { getRepositionPositions, reformHordePlayers } from "#utils/horde-battle";
 import { getPokemonSpecies } from "#utils/pokemon-utils";
 import Phaser from "phaser";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { MoveUseMode } from "#enums/move-use-mode";
 
 describe("Horde rules", () => {
   it.each([
@@ -130,6 +133,85 @@ describe("Horde battle integration", () => {
     expect(game.scene.getEnemyField().map(p => p.getBattlerIndex())).toEqual([2, 3, 5, 6, 7]);
     expect(game.scene.getField()[BattlerIndex.ENEMY_5]).toBe(game.scene.getEnemyField()[4]);
     expect(new EnemyCommandPhase(4).getPokemon()).toBe(game.scene.getEnemyField()[4]);
+  });
+
+  it.each([[2, false], [3, false], [1, true], [2, true], [3, true]] as const)(
+    "negotiates private horde turns for %i teams, EP=%s", (teams, ep) => {
+      const battle = setup(teams, ep);
+      const scene = game.scene;
+      scene.privateTurnSelection = true;
+      scene.uiInputs ??= {} as typeof scene.uiInputs;
+      for (const [key, value] of Object.entries({ privateEpSeats: ep ? teams + 1 : 0, privateFightSeats: ep ? 0 : teams,
+        privateHordeFightsEnabled: false })) Object.defineProperty(scene.uiInputs, key, { configurable: true, value });
+      expect(canPlanPrivateTurn()).toBe(false);
+      Object.defineProperty(scene.uiInputs, "privateHordeFightsEnabled", { configurable: true, value: true });
+      expect(canPlanPrivateTurn()).toBe(true);
+      scene.privateTurnSelection = false;
+      expect(canPlanPrivateTurn()).toBe(false);
+      if (teams > 1) {
+        scene.privateTurnSelection = true;
+        battle.horde!.playerCount--;
+        expect(canPlanPrivateTurn()).toBe(false);
+      }
+    },
+  );
+
+  it.each([false, true])("reviews all five EP horde commands (deferred moves: %s)", async deferred => {
+    const battle = setup(3, true);
+    const scene = game.scene;
+    scene.twoPlayerLocalInputSeat = "ep";
+    scene.uiInputs ??= {} as typeof scene.uiInputs;
+    const previousInputs = scene.uiInputs;
+    scene.uiInputs = Object.create(previousInputs);
+    onTestFinished(() => { scene.uiInputs = previousInputs; });
+    Object.defineProperty(scene.uiInputs, "privateDeferredMovesEnabled", { configurable: true, value: deferred });
+    const plans = new Map<number, PlannedFight>();
+    const phase = new PrivateFightPhase(plans);
+    const current = vi.spyOn(scene.phaseManager, "getCurrentPhase").mockReturnValue(phase);
+    const end = vi.spyOn(phase, "end").mockImplementation(() => {});
+    vi.spyOn(scene.ui, "setMode").mockResolvedValue();
+    vi.spyOn(scene.ui, "showText").mockImplementation(() => {});
+    const players = scene.getPlayerField().map(p => [{
+      actor: p.id, slot: 0, move: MoveId.TACKLE,
+      target: getMoveTargets(p, MoveId.TACKLE, MoveTarget.NEAR_ENEMY).targets.at(-1)!,
+    }]);
+    const enemies = scene.getEnemyField();
+    enemies.forEach(p => { p.moveset = [new PokemonMove(MoveId.GROWTH)]; });
+    if (deferred) {
+      enemies[0].moveset = [new PokemonMove(MoveId.OUTRAGE)];
+      enemies[1].getMoveQueue().push({ move: MoveId.GROWTH, targets: [enemies[1].getBattlerIndex()], useMode: MoveUseMode.NORMAL });
+    }
+    const roll = vi.spyOn(enemies[0], "randBattleSeedInt").mockReturnValue(0);
+    scene.uiInputs.beginPrivateDraft = vi.fn();
+    scene.uiInputs.submitPrivateEpFight = vi.fn(async (_key, picks, review) => {
+      const batch = [...players, picks!];
+      expect(review([...players, picks!.slice(0, 4)])).toBe(false);
+      expect(review([[{ ...players[0][0], target: BattlerIndex.ENEMY_5 }], ...batch.slice(1)])).toBe(false);
+      expect(review(batch)).toBe(true);
+      if (deferred) expect(picks![1]).toEqual({ kind: "autoFight", actor: enemies[1].id });
+      return batch;
+    });
+    phase.start();
+    for (const enemy of enemies) {
+      if (deferred && enemy === enemies[1]) continue;
+      await vi.waitFor(() => expect(phase.getPokemon()).toBe(enemy));
+      expect(phase.chooseMove(0)).toBe(true);
+    }
+    await vi.waitFor(() => expect(end).toHaveBeenCalledOnce());
+    expect(plans.size).toBe(deferred ? 7 : 8);
+    expect(roll).not.toHaveBeenCalled();
+    enemies.forEach((enemy, i) => {
+      const replay = new EnemyCommandPhase(i, plans);
+      current.mockReturnValue(replay);
+      vi.spyOn(replay, "end").mockImplementation(() => {});
+      replay.start();
+      expect(battle.turnCommands[enemy.getBattlerIndex()]).toMatchObject({
+        command: Command.FIGHT, move: deferred && i === 0
+          ? { move: MoveId.OUTRAGE, targets: [getMoveTargets(enemy, MoveId.OUTRAGE, MoveTarget.NEAR_ENEMY).targets[0]] }
+          : { move: MoveId.GROWTH, targets: [enemy.getBattlerIndex()] },
+      });
+    });
+    if (deferred) expect(roll).toHaveBeenCalledOnce();
   });
 
   it("does not send a second Pokemon for a single team with an EP", () => {

@@ -8,6 +8,7 @@ import { SpeciesId } from "#enums/species-id";
 import { UiMode } from "#enums/ui-mode";
 import { DancingLessonsEncounter } from "#mystery-encounters/dancing-lessons-encounter";
 import * as EncounterPhaseUtils from "#mystery-encounters/encounter-phase-utils";
+import * as EncounterPlayerUtils from "#mystery-encounters/encounter-player-utils";
 import * as MysteryEncounters from "#mystery-encounters/mystery-encounters";
 import type { LearnMovePhase } from "#phases/learn-move-phase";
 import type { MovePhase } from "#phases/move-phase";
@@ -19,7 +20,8 @@ import {
   skipBattleRunMysteryEncounterRewardsPhase,
 } from "#test/utils/encounter-test-utils";
 import { ModifierSelectUiHandler } from "#ui/modifier-select-ui-handler";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { getPokemonSpecies } from "#utils/pokemon-utils";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const namespace = "mysteryEncounters/dancingLessons";
 const defaultParty = [SpeciesId.LAPRAS, SpeciesId.GENGAR, SpeciesId.ABRA];
@@ -51,6 +53,8 @@ describe("Dancing Lessons - Mystery Encounter", () => {
       ]),
     );
   });
+
+  afterEach(() => { scene.configureTwoPlayerMode(false); });
 
   it("should have the correct properties", async () => {
     await game.runToMysteryEncounter(MysteryEncounterType.DANCING_LESSONS, defaultParty);
@@ -172,6 +176,40 @@ describe("Dancing Lessons - Mystery Encounter", () => {
   });
 
   describe("Option 3 - Teach it a Dance", () => {
+    it("checks each guest's own Swords Dance user in the party picker", async () => {
+      await game.runToMysteryEncounter(MysteryEncounterType.DANCING_LESSONS, defaultParty);
+      scene.configureTwoPlayerMode(true, 6, false, 3);
+      for (const pokemon of scene.getPlayerParty(0)) game.move.changeMoveset(pokemon, MoveId.TACKLE);
+      for (const owner of [1, 2] as const) {
+        const pokemon = scene.addPlayerPokemon(getPokemonSpecies(SpeciesId.SCYTHER), 45);
+        scene.getPlayerParty(owner).push(pokemon);
+        game.move.changeMoveset(pokemon, MoveId.SWORDS_DANCE);
+      }
+      const menu = vi.spyOn(EncounterPlayerUtils, "showMysteryEncounterPlayerMenu").mockResolvedValue(false);
+      await scene.currentBattle.mysteryEncounter!.options[0].onPreOptionPhase!();
+      for (const owner of [1, 2] as const) {
+        const option = menu.mock.lastCall![0].overrideOptions![2];
+        expect(option.meetsRequirements()).toBe(true);
+        const pokemon = scene.getPlayerParty(owner)[0];
+        const selection = vi.spyOn(EncounterPhaseUtils, "selectPokemonForOption").mockImplementation(async (onSelected, _cancel, filter, player) => {
+          expect(player).toBe(owner);
+          expect(filter!(pokemon)).toBeNull();
+          expect(filter!(scene.getPlayerParty(0)[0])).not.toBeNull();
+          const choices = onSelected(pokemon);
+          expect(Array.isArray(choices)).toBe(true);
+          if (!Array.isArray(choices)) throw new Error("Expected dance choices");
+          expect(choices).toHaveLength(1);
+          expect(choices[0].label).toBe(pokemon.moveset[0].getName());
+          choices[0].handler();
+          return true;
+        });
+        await option.onPreOptionPhase!();
+        expect(selection).toHaveBeenCalledOnce();
+        selection.mockRestore();
+      }
+      scene.configureTwoPlayerMode(false);
+    });
+
     it("should have the correct properties", () => {
       const option = DancingLessonsEncounter.options[2];
       expect(option.optionMode).toBe(MysteryEncounterOptionMode.DISABLED_OR_SPECIAL);
@@ -221,7 +259,7 @@ describe("Dancing Lessons - Mystery Encounter", () => {
       const partyCountAfter = scene.getPlayerParty().length;
 
       expect(game).toBeAtPhase("MysteryEncounterPhase");
-      expect(scene.ui.playError).not.toHaveBeenCalled(); // No error sfx, option is disabled
+      expect(scene.ui.playError).toHaveBeenCalledOnce(); // Disabled selections play the standard error sound.
       expect(mysteryEncounterPhase.handleOptionSelect).not.toHaveBeenCalled();
       expect(mysteryEncounterPhase.continueEncounter).not.toHaveBeenCalled();
       expect(partyCountBefore).toBe(partyCountAfter);

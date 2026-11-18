@@ -33,19 +33,23 @@ describe("Moves - Metal Burst", () => {
   it("should redirect target if intended target faints", async () => {
     await game.classicMode.startBattle(SpeciesId.FEEBAS, SpeciesId.FEEBAS);
 
-    const [, enemy2] = game.scene.getEnemyField();
+    const [attacker, enemy2] = game.scene.getEnemyField();
 
     game.move.select(MoveId.METAL_BURST);
     game.move.select(MoveId.FISSURE, 1, BattlerIndex.ENEMY);
 
     await game.move.selectEnemyMove(MoveId.TACKLE, BattlerIndex.PLAYER);
-    await game.move.selectEnemyMove(MoveId.TACKLE, BattlerIndex.PLAYER_2);
+    // Enemy command order can differ from execution order. Only ENEMY attacks before Metal Burst.
+    await game.move.selectEnemyMove(MoveId.TACKLE, BattlerIndex.PLAYER);
 
     await game.setTurnOrder([BattlerIndex.ENEMY, BattlerIndex.PLAYER_2, BattlerIndex.PLAYER, BattlerIndex.ENEMY_2]);
 
     await game.phaseInterceptor.to("MoveEndPhase");
     await game.move.forceHit();
     await game.phaseInterceptor.to("MoveEndPhase");
+    expect(game.field.getPlayerPokemon().isFullHp()).toBe(false);
+    expect(attacker.isFainted()).toBe(true);
+    expect(enemy2.isFullHp()).toBe(true);
     await game.phaseInterceptor.to("MoveEndPhase");
 
     expect(enemy2.isFullHp()).toBe(false);

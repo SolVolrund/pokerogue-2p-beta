@@ -188,8 +188,8 @@ function initGreatModifierPool() {
   modifierPool[ModifierTier.GREAT] = [
     new WeightedModifierType(
       modifierTypes.DESTINY_KNOT,
-      (party: Pokemon[]) => (getAvailableThreadColors(party).length > 0 ? 2 : 0),
-      2,
+      (party: Pokemon[]) => (getAvailableThreadColors(party).length > 0 ? 1 : 0),
+      1,
     ),
     new WeightedModifierType(modifierTypes.GREAT_BALL, () => (hasMaximumBalls(PokeballType.GREAT_BALL) ? 0 : 6), 6),
     new WeightedModifierType(modifierTypes.PP_UP, 2),

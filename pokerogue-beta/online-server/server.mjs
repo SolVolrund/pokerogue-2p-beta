@@ -9,10 +9,14 @@ const CONTROL_PROTOCOL = "pokerogue-online-v1";
 const MAX_PAYLOAD = 8 * 1024 * 1024;
 const SEATS = ["p1", "p2", "p3", "ep"];
 const seatIndex = seat => (seat === "ep" ? "ep" : SEATS.indexOf(seat));
-function parsePrivatePick(pick, fieldActions) {
+function parsePrivatePick(pick, fieldActions, specials, deferred) {
   if (!pick || !Number.isSafeInteger(pick.actor)) return;
+  if (pick.special !== undefined && (!specials || pick.kind !== undefined || !["tera", "z"].includes(pick.special))) return;
   const { actor, kind, targetId, typeId, moveIndex, ball, reserve, baton, slot, move, target } = pick;
   switch (kind) {
+    case "autoFight":
+      if (deferred) return { actor, kind };
+      break;
     case "pass":
       if (fieldActions) return { actor, kind };
       break;
@@ -33,7 +37,7 @@ function parsePrivatePick(pick, fieldActions) {
       break;
     case undefined:
       if (Number.isInteger(slot) && slot >= 0 && slot < 4 && Number.isSafeInteger(move) && move > 0
-        && (target === null || Number.isSafeInteger(target))) return { actor, slot, move, target };
+        && (target === null || Number.isSafeInteger(target))) return { actor, slot, move, target, ...(pick.special && { special: pick.special }) };
   }
 }
 const fail = (status, message) => {
@@ -76,7 +80,11 @@ export function createOnlineServer({
     ? requiredSeats(room).length : 0;
   const privateContestSeats = room => !room.setup.enemyPlayer && requiredSeats(room).every(seat => room.members.get(seat)?.privateContestV1)
     ? room.setup.playerCount : 0;
-  const privateFieldActionsEnabled = room => privateTripleFightsEnabled(room)
+  const privateHordeFightsEnabled = room => (privateEpSeats(room) || privateFightsEnabled(room) || privateTripleFightsEnabled(room))
+    && requiredSeats(room).every(seat => room.members.get(seat)?.privateHordeFightV1 === true);
+  const privateSpecialMovesEnabled = room => requiredSeats(room).every(seat => room.members.get(seat)?.privateSpecialMoveV1 === true);
+  const privateDeferredMovesEnabled = room => requiredSeats(room).every(seat => room.members.get(seat)?.privateDeferredMoveV1 === true);
+  const privateFieldActionsEnabled = room => (privateTripleFightsEnabled(room) || (privateFightsEnabled(room) && privateHordeFightsEnabled(room)))
     && requiredSeats(room).every(seat => room.members.get(seat)?.privateFieldActionsV1);
   const privateEventVotesEnabled = room => privateContestSeats(room) > 0
     && requiredSeats(room).every(seat => room.members.get(seat)?.privateEventVotesV1);
@@ -111,6 +119,10 @@ export function createOnlineServer({
         type: "status",
         privateTurnV7: privateFightsEnabled(room),
         privateEpSeats: privateEpSeats(room),
+        privateHordeFightV1: !!privateHordeFightsEnabled(room),
+        privateSpecialMoveV1: privateSpecialMovesEnabled(room),
+        privateDeferredMoveV1: privateDeferredMovesEnabled(room),
+        privateTowerFightV1: requiredSeats(room).every(seat => room.members.get(seat)?.privateTowerFightV1 === true),
         privateTripleFightV1: privateTripleFightsEnabled(room),
         privateFieldActionsV1: privateFieldActionsEnabled(room),
         privateTrainerFightV1: (privateFightsEnabled(room) || privateTripleFightsEnabled(room))
@@ -314,6 +326,10 @@ export function createOnlineServer({
         member = candidate;
         member.privateTurnV7 = msg.privateTurnV7 === true;
         member.privateEpFightV1 = msg.privateEpFightV1 === true;
+        member.privateHordeFightV1 = msg.privateHordeFightV1 === true;
+        member.privateSpecialMoveV1 = msg.privateSpecialMoveV1 === true;
+        member.privateDeferredMoveV1 = msg.privateDeferredMoveV1 === true;
+        member.privateTowerFightV1 = msg.privateTowerFightV1 === true;
         member.privateTripleFightV1 = msg.privateTripleFightV1 === true;
         member.privateFieldActionsV1 = msg.privateFieldActionsV1 === true;
         member.privateTrainerFightV1 = msg.privateTrainerFightV1 === true;
@@ -337,8 +353,9 @@ export function createOnlineServer({
         if (["private-draft", "private-pause", "private-fight"].includes(msg.type)) {
           const contest = typeof msg.key === "string" && msg.key.startsWith("contest:");
           const ep = typeof msg.key === "string" && msg.key.startsWith("ep:");
+          const horde = typeof msg.key === "string" && (msg.key.startsWith("horde:") || msg.key.startsWith("ep:horde:"));
           const enabled = ep ? privateEpSeats(room) : contest ? privateContestSeats(room) : privateFightsEnabled(room) || privateTripleFightsEnabled(room);
-          if (!(room.started || room.resumed) || !room.ready || !enabled) {
+          if (!(room.started || room.resumed) || !room.ready || !enabled || (horde && !privateHordeFightsEnabled(room))) {
             return ws.close(1008, "Private turn unavailable");
           }
           const { key, pick } = msg;
@@ -370,12 +387,13 @@ export function createOnlineServer({
           }
           let action;
           if (ep) {
-            if (Array.isArray(pick) && pick.length >= 1 && pick.length <= 3) {
-              const parsed = pick.map(p => parsePrivatePick(p, true));
+            const maxPicks = horde ? (member.seat === "ep" ? 5 : 1) : 3;
+            if (Array.isArray(pick) && pick.length >= 1 && pick.length <= maxPicks) {
+              const parsed = pick.map(p => parsePrivatePick(p, true, member.seat !== "ep" && privateSpecialMovesEnabled(room), privateDeferredMovesEnabled(room)));
               if (parsed.every(Boolean) && new Set(parsed.map(p => p.actor)).size === parsed.length) action = parsed;
             }
           } else {
-            action = contest ? (Number.isSafeInteger(pick) ? pick : undefined) : parsePrivatePick(pick, privateFieldActionsEnabled(room));
+            action = contest ? (Number.isSafeInteger(pick) ? pick : undefined) : parsePrivatePick(pick, privateFieldActionsEnabled(room), privateSpecialMovesEnabled(room), privateDeferredMovesEnabled(room));
           }
           const valid = pick === null || action !== undefined;
           if (typeof key !== "string" || !key.length || key.length > 256 || !valid) {

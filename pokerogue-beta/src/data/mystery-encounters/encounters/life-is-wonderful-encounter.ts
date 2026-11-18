@@ -353,6 +353,8 @@ function promptReleaseForDuplicate(
                 }
               });
             },
+            undefined, undefined, undefined, undefined, undefined,
+            { playerIndex },
           );
         },
         0,

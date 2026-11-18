@@ -377,12 +377,15 @@ describe("Player Cards", () => {
     });
     expect(game.scene.getRunPlayerAppearances()[1]).toBe("sabrina_back");
     expect(game.scene.privateVsLanePeers.has(1)).toBe(false);
+    expect(game.scene.privateBiomeBossPeers.has(1)).toBe(false);
     expect(game.scene.applyTwoPlayerProfileSnapshot({
-      playerIndex: 1, playerCardVersion: 1, privateVsLanes: true, systemSave: guest.getSystemSaveDataString(),
+      playerIndex: 1, playerCardVersion: 1, privateVsLanes: true, privateBiomeBossTurns: true, systemSave: guest.getSystemSaveDataString(),
     })).toBe(true);
     expect(game.scene.privateVsLanePeers.has(1)).toBe(true);
+    expect(game.scene.privateBiomeBossPeers.has(1)).toBe(true);
     game.scene.resetTwoPlayerProfileExchangeForRun();
     expect(game.scene.privateVsLanePeers.size).toBe(0);
+    expect(game.scene.privateBiomeBossPeers.size).toBe(0);
   });
 
   it("exchanges only EP identity without importing a Dex, and waits for that identity", () => {

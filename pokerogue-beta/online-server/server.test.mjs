@@ -106,14 +106,14 @@ async function fixture(t, options = {}) {
 
 test("private fights wait for both seats and publish one ordered batch without revealing drafts", async t => {
   const f = await fixture(t);
-  const cap = { privateTurnV7: true, privateTrainerFightV1: true };
+  const cap = { privateTurnV7: true, privateTrainerFightV1: true, privateSpecialMoveV1: true, privateDeferredMoveV1: true };
   const { member, client: host } = await f.host(2, false, cap);
   const guest = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: "p2" }), cap);
   guest.title();
   assert.equal((await host.next(m => m.type === "status" && m.ready && m.privateTurnV7)).privateTrainerFightV1, true);
   host.send("input-accepted", { authoritySequence: 1 });
   await guest.next(m => m.kind === "input-accepted");
-  const a = { actor: 12, slot: 0, move: 4, target: 1 };
+  const a = { actor: 12, slot: 0, move: 4, target: 1, special: "z" };
   const b = { kind: "switch", actor: 34, reserve: 78, baton: false };
   const result = m => m.type === "private-fight-result";
   const begin = key => { for (const client of [host, guest]) client.control("private-draft", { key }); };
@@ -128,6 +128,13 @@ test("private fights wait for both seats and publish one ordered batch without r
   assert.deepEqual((await guest.next(result)).picks, [a, b]);
   for (const [client, pick] of [[host, a], [guest, b]]) client.control("private-fight", { key: "turn1:review", pick });
   for (const client of [host, guest]) assert.deepEqual((await client.next(result)).picks, [a, b]);
+  const auto = { kind: "autoFight", actor: 34 };
+  begin("forced");
+  for (const key of ["forced", "forced:review"]) {
+    host.control("private-fight", { key, pick: a });
+    guest.control("private-fight", { key, pick: auto });
+    for (const client of [host, guest]) assert.deepEqual((await client.next(result)).picks, [a, auto]);
+  }
   guest.control("private-pause", { key: "turn1" }); // Already committed.
   host.control("private-fight", { key: "turn1", pick: a });
   begin("turn2");
@@ -165,7 +172,7 @@ test("private fights wait for both seats and publish one ordered batch without r
 
 for (const count of [1, 2, 3]) test(`EP and ${count} player seats exchange grouped commands and EP owns its pause`, async t => {
   const f = await fixture(t);
-  const cap = { privateEpFightV1: true };
+  const cap = { privateEpFightV1: true, privateHordeFightV1: true, privateTowerFightV1: true };
   const { member, client: host } = await f.host(count, true, cap);
   const peers = [host];
   for (const seat of [...["p2", "p3"].slice(0, count - 1), "ep"]) {
@@ -176,6 +183,8 @@ for (const count of [1, 2, 3]) test(`EP and ${count} player seats exchange group
   const ep = peers.at(-1);
   const status = await host.next(m => m.type === "status" && m.ready);
   assert.equal(status.privateEpSeats, peers.length);
+  assert.equal(status.privateTowerFightV1, true);
+  assert.equal(status.privateHordeFightV1, true);
   assert.equal(status.privateTurnV7, false);
   host.send("input-accepted", { authoritySequence: 1 });
   await ep.next(m => m.kind === "input-accepted");
@@ -186,9 +195,29 @@ for (const count of [1, 2, 3]) test(`EP and ${count} player seats exchange group
     for (let i = peers.length - 1; i >= 0; i--) peers[i].control("private-fight", { key, pick: picks[i] });
     for (const peer of peers) assert.deepEqual((await peer.next(m => m.type === "private-fight-result" && m.key === key)).picks, picks);
   }
+  picks.at(-1).push(...[42, 43, 44].map(actor => ({ actor, kind: "pass" })));
+  for (const peer of peers) peer.control("private-draft", { key: "ep:horde:1" });
+  for (const key of ["ep:horde:1", "ep:horde:1:review"]) {
+    for (const [i, peer] of peers.entries()) peer.control("private-fight", { key, pick: picks[i] });
+    for (const peer of peers) assert.deepEqual((await peer.next(m => m.type === "private-fight-result" && m.key === key)).picks, picks);
+  }
   for (const peer of peers) peer.control("private-draft", { key: "ep:2" });
   ep.control("private-pause", { key: "ep:2" });
   for (const peer of peers) assert.equal((await peer.next(m => m.type === "private-paused")).owner, "ep");
+});
+
+for (const supported of [false, true]) test(`2P horde and Tower capabilities are independent, horde guest support=${supported}`, async t => {
+  const f = await fixture(t);
+  const cap = { privateTurnV7: true, privateFieldActionsV1: true, privateHordeFightV1: true, privateTowerFightV1: true };
+  const { member, client: host } = await f.host(2, false, cap);
+  const guest = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: "p2" }),
+    { ...cap, privateHordeFightV1: supported, privateTowerFightV1: !supported });
+  guest.title();
+  const status = await host.next(m => m.type === "status" && m.ready);
+  assert.equal(status.privateTurnV7, true);
+  assert.equal(status.privateHordeFightV1, supported);
+  assert.equal(status.privateTowerFightV1, !supported);
+  assert.equal(status.privateFieldActionsV1, supported);
 });
 
 test("three private battle picks stay hidden until complete and a P3 rejection discards the turn", async t => {
@@ -312,12 +341,14 @@ test("one experimental client cannot enable private fights in a mixed room", asy
 
 test("a wild-only guest keeps trainer turns sequential without disabling private wild turns", async t => {
   const f = await fixture(t);
-  const { member, client: host } = await f.host(2, false, { privateTurnV7: true, privateTrainerFightV1: true });
+  const { member, client: host } = await f.host(2, false, { privateTurnV7: true, privateTrainerFightV1: true, privateSpecialMoveV1: true, privateDeferredMoveV1: true });
   const guest = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: "p2" }), { privateTurnV7: true });
   guest.title();
   const status = await host.next(m => m.type === "status" && m.ready);
   assert.equal(status.privateTurnV7, true);
   assert.equal(status.privateTrainerFightV1, false);
+  assert.equal(status.privateSpecialMoveV1, false);
+  assert.equal(status.privateDeferredMoveV1, false);
 });
 
 test("a three-human room with a doubles-only guest cannot enable private battles", async t => {

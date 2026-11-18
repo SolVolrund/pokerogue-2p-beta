@@ -810,6 +810,11 @@ export class SelectModifierPhase extends BattlePhase {
           }
         },
         PartyUiHandler.FilterItemMaxStacks,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        { playerIndex: this.playerIndex },
       )
       .then(() => {
         if (globalScene.twoPlayerMode) {
@@ -961,9 +966,18 @@ export class SelectModifierPhase extends BattlePhase {
 
   private openCheckTeamParty(playerIndex: PlayerIndex, onComplete: () => void, inputPlayerIndex = playerIndex): void {
     globalScene.ui
-      .setModeWithoutClear(UiMode.PARTY, PartyUiMode.CHECK, this.getFieldSlotForPlayer(playerIndex), () => {
-        onComplete();
-      })
+      .setModeWithoutClear(
+        UiMode.PARTY,
+        PartyUiMode.CHECK,
+        this.getFieldSlotForPlayer(playerIndex),
+        onComplete,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        { playerIndex, inputPlayerIndex },
+      )
       .then(() => {
         if (globalScene.twoPlayerMode) {
           globalScene.waitForPlayerInput(inputPlayerIndex);
@@ -1022,6 +1036,11 @@ export class SelectModifierPhase extends BattlePhase {
             this.getFieldSlotForPlayer(playerIndex),
             callback,
             filterActivePokemon,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            { playerIndex, inputPlayerIndex },
           )
           .then(() => globalScene.waitForPlayerInput(inputPlayerIndex));
       };
@@ -1147,6 +1166,11 @@ export class SelectModifierPhase extends BattlePhase {
             });
           },
           modifierType.selectFilter,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          { playerIndex: targetPlayerIndex, inputPlayerIndex: this.playerIndex },
         )
         .then(() => globalScene.waitForPlayerInput(this.playerIndex));
     };
@@ -1528,6 +1552,7 @@ export class SelectModifierPhase extends BattlePhase {
               });
             }
           : undefined,
+        { playerIndex: this.playerIndex },
       )
       .then(() => {
         if (globalScene.twoPlayerMode) {

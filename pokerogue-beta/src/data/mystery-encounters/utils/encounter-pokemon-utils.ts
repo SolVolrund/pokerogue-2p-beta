@@ -862,6 +862,8 @@ export async function catchPokemon(
                           }
                         });
                       },
+                      undefined, undefined, undefined, undefined, undefined,
+                      { playerIndex },
                     );
                   },
                   () => {

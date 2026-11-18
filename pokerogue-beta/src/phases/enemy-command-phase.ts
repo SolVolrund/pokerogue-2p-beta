@@ -73,7 +73,7 @@ export class EnemyCommandPhase extends FieldPhase {
       if (plan) {
         if ("kind" in plan && plan.kind === "pass" && this.passTurn()) return;
         if ("kind" in plan && plan.kind === "reposition" && this.handleCommand(Command.REPOSITION, plan.position)) return;
-        if ("targets" in plan && this.handleEnemyPlayerFightCommand(enemyPokemon, plan.cursor, MoveUseMode.NORMAL, plan.targets)) return;
+        if ("targets" in plan && this.handleEnemyPlayerFightCommand(enemyPokemon, plan.cursor, MoveUseMode.NORMAL, plan.targets, plan.randomMove)) return;
         if ("kind" in plan && plan.kind === "medicine" && this.handleMedicineCommand(plan.typeId, plan.targetId)) return;
         if ("baton" in plan && !plan.baton && this.getSwitchOptions(enemyPokemon).some(p => p.partyIndex === plan.cursor)) {
           this.queueEnemyPlayerSwitchCommand(plan.cursor);
@@ -394,6 +394,7 @@ export class EnemyCommandPhase extends FieldPhase {
     moveIndex: number,
     useMode: MoveUseMode = MoveUseMode.NORMAL,
     plannedTargets?: BattlerIndex[],
+    randomMove?: MoveId,
   ): boolean {
     const ignorePP = isIgnorePP(useMode);
     const [canUse, reason] = moveIndex === -1 ? [true, ""] : enemyPokemon.trySelectMove(moveIndex, ignorePP);
@@ -409,6 +410,7 @@ export class EnemyCommandPhase extends FieldPhase {
 
     const selectedMove = moveIndex > -1 ? enemyPokemon.getMoveset()[moveIndex] : undefined;
     const moveId = useStruggle ? MoveId.STRUGGLE : (selectedMove?.moveId ?? MoveId.NONE);
+    if (randomMove !== undefined && moveId !== randomMove) return false;
     const turnCommand: TurnCommand = {
       command: Command.FIGHT,
       cursor: moveIndex,
@@ -428,6 +430,7 @@ export class EnemyCommandPhase extends FieldPhase {
 
     const moveTargets = getMoveTargets(enemyPokemon, moveId);
     if (plannedTargets && turnCommand.move) {
+      if (randomMove !== undefined) plannedTargets = moveTargets.targets;
       if (plannedTargets.length !== (moveTargets.multiple ? moveTargets.targets.length : Math.min(moveTargets.targets.length, 1))
         || !plannedTargets.every(t => moveTargets.targets.includes(t))) return false;
       turnCommand.move.targets = plannedTargets;

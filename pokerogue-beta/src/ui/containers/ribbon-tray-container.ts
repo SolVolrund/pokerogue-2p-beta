@@ -104,10 +104,10 @@ export class RibbonTray extends Phaser.GameObjects.Container {
     return changed;
   }
 
-  open(species: PokemonSpecies): boolean {
+  open(species: PokemonSpecies, gameData = globalScene.gameData): boolean {
     const ribbons: RibbonFlag[] = (this.ribbons = []);
 
-    this.ribbonData = globalScene.gameData.dexData[species.speciesId].ribbons;
+    this.ribbonData = gameData.dexData[species.speciesId].ribbons;
 
     this.trayIcons = [];
     let index = 0;
@@ -116,7 +116,7 @@ export class RibbonTray extends Phaser.GameObjects.Container {
     const availableOrderedRibbons = orderedRibbons.filter(r => availableRibbons.includes(r));
 
     // Classic win count (always 0 for evolutions)
-    const classicWinCount = globalScene.gameData.starterData[species.speciesId]?.classicWinCount ?? 0;
+    const classicWinCount = gameData.starterData[species.speciesId]?.classicWinCount ?? 0;
 
     for (const ribbon of availableOrderedRibbons) {
       // TODO: eventually, write a save migrator to fix the ribbon save data and get rid of these two conditions

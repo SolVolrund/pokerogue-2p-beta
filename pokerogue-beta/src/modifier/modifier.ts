@@ -3664,9 +3664,12 @@ export class ShinyBadgeModifier extends PokemonHeldItemModifier {
 
     surviveDamage.value = true;
     globalScene.phaseManager.queueMessage(
-      i18next.t(badgeName === undefined ? "mysteryEncounters/palletExhibition:holdOn" : "modifier:surviveDamageApply", {
+      i18next.t(badgeName === undefined
+        ? pokemon.isEnemy() ? "mysteryEncounters/palletExhibition:holdOn" : "mysteryEncounters/palletExhibition:partnerHoldOn"
+        : "modifier:surviveDamageApply", {
         pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),
         typeName: badgeName,
+        trainerName: pokemon.isEnemy() ? globalScene.currentBattle.trainer?.getName(pokemon.trainerSlot) : undefined,
       }),
     );
     return true;
@@ -3704,10 +3707,7 @@ export class ShinyBadgeModifier extends PokemonHeldItemModifier {
       pokemon.getBattlerIndex(),
       toDmgValue(pokemon.getMaxHp() / 2),
       {
-        message: i18next.t(badgeName === undefined ? "mysteryEncounters/palletExhibition:revive" : "modifier:pokemonInstantReviveApply", {
-          pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),
-          typeName: badgeName,
-        }),
+        message: this.getBondReviveMessage(pokemon, badgeName),
         showFullHpMessage: false,
         revive: true,
       },
@@ -3719,7 +3719,17 @@ export class ShinyBadgeModifier extends PokemonHeldItemModifier {
     return true;
   }
 
-  private applyPartyRevive(pokemon: Pokemon): boolean {
+  private static getBondReviveMessage(pokemon: Pokemon, badgeName?: string): string {
+    return i18next.t(badgeName === undefined
+      ? pokemon.isEnemy() ? "mysteryEncounters/palletExhibition:revive" : "mysteryEncounters/palletExhibition:partnerRevive"
+      : "modifier:pokemonInstantReviveApply", {
+      pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),
+      trainerName: pokemon.isEnemy() ? globalScene.currentBattle.trainer?.getName(pokemon.trainerSlot) : undefined,
+      typeName: badgeName,
+    });
+  }
+
+  private static applyPartyRevive(pokemon: Pokemon, badgeName?: string): boolean {
     if (!pokemon.isFainted(true) || pokemon.isOnField() || pokemon.friendship < 245 || pokemon.randBattleSeedInt(100) >= 5) {
       return false;
     }
@@ -3728,10 +3738,7 @@ export class ShinyBadgeModifier extends PokemonHeldItemModifier {
     pokemon.resetStatus(true, false, false, false);
     pokemon.heal(Math.min(toDmgValue(0.5 * pokemon.getMaxHp()), pokemon.getMaxHp()));
     globalScene.phaseManager.queueMessage(
-      i18next.t("modifier:pokemonInstantReviveApply", {
-        pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),
-        typeName: this.type.name,
-      }),
+      this.getBondReviveMessage(pokemon, badgeName),
       0,
       true,
     );
@@ -3761,19 +3768,28 @@ export class ShinyBadgeModifier extends PokemonHeldItemModifier {
     return true;
   }
 
-  private static hasAshBond(pokemon: Pokemon): boolean {
-    return pokemon.isEnemy() && pokemon.trainerSlot === TrainerSlot.TRAINER
-      && globalScene.currentBattle.trainer?.config.trainerType === TrainerType.ASH_KETCHUM;
+  private static hasInnateBond(pokemon: Pokemon): boolean {
+    return (pokemon.isPlayer() && pokemon.species.speciesId === SpeciesId.PIKACHU && pokemon.getFormKey() === "partner-cap")
+      || (pokemon.isEnemy() && pokemon.trainerSlot !== TrainerSlot.NONE
+        && globalScene.currentBattle.trainer?.config.trainerType === TrainerType.ASH_KETCHUM);
+  }
+
+  static tryPartyBondRevive(pokemon: Pokemon): void {
+    if (this.hasInnateBond(pokemon)) {
+      this.applyPartyRevive(pokemon);
+    } else {
+      globalScene.applyModifiersForPokemon(ShinyBadgeModifier, pokemon, pokemon, "partyRevive");
+    }
   }
 
   static tryBattleBondRevive(pokemon: Pokemon, heldItemsSuppressed: boolean): boolean {
-    return this.hasAshBond(pokemon)
+    return this.hasInnateBond(pokemon)
       ? this.applyRevive(pokemon)
       : !heldItemsSuppressed && !!globalScene.applyModifierForPokemon(ShinyBadgeModifier, pokemon, pokemon, "revive");
   }
 
   static applyBattleBond(pokemon: Pokemon, effect: "crit" | "survive" | "dodge" | "status", value?: BooleanHolder | NumberHolder): void {
-    if (this.hasAshBond(pokemon)) {
+    if (this.hasInnateBond(pokemon)) {
       this.applyBondEffect(pokemon, effect, value);
     } else {
       globalScene.applyModifiersForPokemon(ShinyBadgeModifier, pokemon, pokemon, effect, value);
@@ -3806,7 +3822,7 @@ export class ShinyBadgeModifier extends PokemonHeldItemModifier {
       case "revive":
         return ShinyBadgeModifier.applyRevive(pokemon, this.type.name);
       case "partyRevive":
-        return this.applyPartyRevive(pokemon);
+        return ShinyBadgeModifier.applyPartyRevive(pokemon, this.type.name);
     }
   }
 

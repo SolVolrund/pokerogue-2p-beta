@@ -58,9 +58,9 @@ export function isSpreadMove(move: Move): boolean {
   return false;
 }
 
-export function getMoveTargets(user: Pokemon, move: MoveId, replaceTarget?: MoveTarget): MoveTargetSet {
+export function getMoveTargets(user: Pokemon, move: MoveId, replaceTarget?: MoveTarget, pendingTera = false): MoveTargetSet {
   const variableTarget = new ValueHolder(replaceTarget ?? allMoves[move].moveTarget);
-  getOpponents(user).forEach(p => applyMoveAttrs("VariableTargetAttr", user, p, allMoves[move], variableTarget));
+  getOpponents(user).forEach(p => applyMoveAttrs("VariableTargetAttr", user, p, allMoves[move], variableTarget, pendingTera));
 
   const moveTarget: MoveTarget = variableTarget.value;
   const opponents = filterVsLaneTargets(user, getOpponents(user));

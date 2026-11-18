@@ -116,6 +116,7 @@ export type PokemonMoveSelectFilter = (pokemonMove: PokemonMove) => string | nul
 export class PartyUiHandler extends MessageUiHandler {
   private partyUiMode: PartyUiMode;
   private fieldIndex: number;
+  private playerContext: { playerIndex: PlayerIndex; inputPlayerIndex?: PlayerIndex } | undefined;
 
   private partyBg: Phaser.GameObjects.Image;
   private partyContainer: Phaser.GameObjects.Container;
@@ -202,6 +203,9 @@ export class PartyUiHandler extends MessageUiHandler {
   private static FilterAllMoves = (_pokemonMove: PokemonMove) => null;
 
   private getPlayerIndex(): PlayerIndex {
+    if (this.playerContext) {
+      return this.playerContext.playerIndex;
+    }
     const phase = globalScene.phaseManager.getCurrentPhase();
     if (phase?.is("PrivateRegistrationPhase")) return phase.seat;
     if (globalScene.twoPlayerMode && this.fieldIndex >= 0) {
@@ -468,11 +472,13 @@ export class PartyUiHandler extends MessageUiHandler {
     }
 
     this.fieldIndex = args.length > 1 ? (args[1] as number) : -1;
+    // Reward parties have stable owners even when encounter battle slots are remapped.
+    this.playerContext = args[8];
     this.refreshEnemySwitchPartyIndexes();
     if (this.isEnemyPartyMode()) {
       if (!privateParty) globalScene.waitForEnemyPlayerInput();
     } else if (globalScene.twoPlayerMode && !privateParty) {
-      const playerIndex = this.getPlayerIndex();
+      const playerIndex = this.playerContext?.inputPlayerIndex ?? this.getPlayerIndex();
       globalScene.waitForPlayerInput(playerIndex);
     }
 
@@ -517,7 +523,7 @@ export class PartyUiHandler extends MessageUiHandler {
     const ui = this.getUi();
     ui.playSelect();
     const phase = globalScene.phaseManager.getCurrentPhase();
-    const readOnly = phase?.is("PrivateFightPhase") || phase?.is("PrivateRegistrationPhase");
+    const readOnly = phase?.is("PrivateFightPhase") || phase?.is("PrivateRegistrationPhase") || phase?.is("PrivatePauseMenuPhase");
     ui.setModeWithoutClear(UiMode.SUMMARY, pokemon, readOnly ? SummaryUiMode.READ_ONLY : undefined, undefined, undefined, pokemon.isPlayer()).then(() =>
       this.clearOptions(),
     );
@@ -1176,7 +1182,8 @@ export class PartyUiHandler extends MessageUiHandler {
       const phase = globalScene.phaseManager.getCurrentPhase();
       if (phase.is("PrivateFightPhase")) {
         if (!phase.chooseSwitch(playerPokemon.id, option === PartyOption.PASS_BATON)) {
-          this.showText(i18next.t("partyUiHandler:cantBeUsed", { pokemonName: playerPokemon.getNameToRender() }),
+          this.showText(phase.getSwitchBlock(option === PartyOption.PASS_BATON)
+            || i18next.t("partyUiHandler:cantBeUsed", { pokemonName: playerPokemon.getNameToRender() }),
             undefined, () => this.showText("", 0), undefined, true);
         }
         return true;
@@ -1842,7 +1849,7 @@ export class PartyUiHandler extends MessageUiHandler {
       if (this.partyUiMode === PartyUiMode.SELECT) this.options.push(PartyOption.SELECT);
       if (this.partyUiMode === PartyUiMode.POST_BATTLE_SWITCH && this.cursor >= this.getActivePartySlotCount()
         && pokemon.isAllowedInBattle() && !pokemon.isOnField()) this.options.push(PartyOption.SEND_OUT);
-      this.options.push(PartyOption.SUMMARY);
+      this.options.push(PartyOption.SUMMARY, PartyOption.POKEDEX);
       this.addCancelAndScrollOptions();
       this.updateOptionsWindow();
       this.updatePartyMessageBox();
@@ -1920,7 +1927,7 @@ export class PartyUiHandler extends MessageUiHandler {
             this.options.push(PartyOption.PASS_BATON);
           }
         }
-        if (privateTurn) this.options.push(PartyOption.SUMMARY);
+        if (privateTurn) this.options.push(PartyOption.SUMMARY, PartyOption.POKEDEX);
         else this.addCommonOptions(pokemon);
         break;
       case PartyUiMode.REVIVAL_BLESSING:
@@ -1931,7 +1938,7 @@ export class PartyUiHandler extends MessageUiHandler {
       case PartyUiMode.EVO_ITEM_MODIFIER:
       case PartyUiMode.FORM_CHANGE_ITEM_MODIFIER:
         this.options.push(PartyOption.APPLY);
-        if (privateTurn) this.options.push(PartyOption.SUMMARY);
+        if (privateTurn) this.options.push(PartyOption.SUMMARY, PartyOption.POKEDEX);
         else this.addCommonOptions(pokemon);
         break;
       case PartyUiMode.TM_MODIFIER:
@@ -2417,6 +2424,7 @@ export class PartyUiHandler extends MessageUiHandler {
     }
     this.storeBagCallback = undefined;
     this.blockInput = false;
+    this.playerContext = undefined;
     this.partyStoreBagButton.setVisible(false);
     this.partyStoreBagIcon.setFrame("normal");
     // hide the overlay

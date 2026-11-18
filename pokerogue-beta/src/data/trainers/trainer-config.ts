@@ -5872,7 +5872,9 @@ export const trainerConfigs: TrainerConfigs = {
   [TrainerType.ASH_KETCHUM]: new TrainerConfig(TrainerType.ASH_KETCHUM)
     .setName("Ash Ketchum")
     .setSpriteKey("ash_ketchum")
-    .setPartyTemplates(trainerPartyTemplates.SIX_STRONG)
+    .setPartyTemplates(new TrainerPartyTemplate(6, PartyMemberStrength.STRONGEST))
+    .setAceEvCategory(TrainerAceEvCategory.CHAMPION)
+    .setBoss()
     .setBattleBgm("battle_trainer")
     .setMixedBattleBgm("battle_trainer"),
 

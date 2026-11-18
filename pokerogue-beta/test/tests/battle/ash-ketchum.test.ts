@@ -1,6 +1,8 @@
 import { Battle } from "#app/battle";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { BattleType } from "#enums/battle-type";
+import { Status } from "#data/status-effect";
+import { StatusEffect } from "#enums/status-effect";
 import { AbilityId } from "#enums/ability-id";
 import { modifierTypes } from "#data/data-lists";
 import { SpeciesFormChangeItemTrigger } from "#data/form-change-triggers";
@@ -8,6 +10,7 @@ import { ModifierTier } from "#enums/modifier-tier";
 import { ModifierPoolType } from "#enums/modifier-pool-type";
 import { FormChangeItem } from "#enums/form-change-item";
 import { type CustomModifierSettings, getDowsingItemOptions, getPlayerModifierTypeOptions, regenerateModifierPoolThresholds } from "#modifiers/modifier-type";
+import * as ModifierTypeUtils from "#modifiers/modifier-type";
 import { MysteryEncounterMode } from "#enums/mystery-encounter-mode";
 import { EvolutionItem } from "#balance/pokemon-evolutions";
 import { PLAYER_TRAINER_SPRITE_OPTIONS, PlayerTrainerSprite } from "#enums/player-trainer-sprite";
@@ -15,13 +18,14 @@ import { SpeciesId } from "#enums/species-id";
 import { Pokemon } from "#field/pokemon";
 import { TrainerSlot } from "#enums/trainer-slot";
 import { Trainer } from "#field/trainer";
-import { ShinyBadgeModifier } from "#modifiers/modifier";
+import { PokemonHeldItemModifier, ShinyBadgeModifier } from "#modifiers/modifier";
 import { initBattleWithEnemyConfig } from "#mystery-encounters/encounter-phase-utils";
 import { MysteryEncounter } from "#mystery-encounters/mystery-encounter";
-import { NumberHolder } from "#utils/common";
+import { BooleanHolder, NumberHolder, toDmgValue } from "#utils/common";
 import { createPalletExhibitionParty, PalletExhibitionEncounter } from "#mystery-encounters/pallet-exhibition-encounter";
 import { SelectStarterPhase } from "#phases/select-starter-phase";
 import { PokemonData } from "#system/pokemon-data";
+import { TurnEndPhase } from "#phases/turn-end-phase";
 import { ModifierData } from "#system/modifier-data";
 import { getModifierType } from "#utils/modifier-utils";
 import { GameManager } from "#test/framework/game-manager";
@@ -89,30 +93,44 @@ describe("Ash Ketchum's Partner Cap Pikachu", () => {
     }
   });
 
-  it.each([1, 2, 3] as const)("builds a repeatable exhibition for %i participating trainers", count => {
+  it.each([1, 2, 3] as const)("builds an exhibition using normal trainer generation for %i participants", async count => {
     game.scene.configureTwoPlayerMode(count > 1, 6, false, count === 3 ? 3 : 2);
     game.scene.currentBattle = new Battle(game.scene.gameMode, { waveIndex: 131, battleType: BattleType.MYSTERY_ENCOUNTER, double: false });
     const party = createPalletExhibitionParty();
-    const mons = party.pokemonConfigs!;
+    game.scene.currentBattle.mysteryEncounter = new MysteryEncounter(PalletExhibitionEncounter);
+    vi.spyOn(Trainer.prototype, "initSprite").mockImplementation(() => {});
+    vi.spyOn(Trainer.prototype, "loadAssets").mockResolvedValue();
+    const itemRolls = vi.spyOn(ModifierTypeUtils, "getEnemyModifierTypesForWave");
+    await initBattleWithEnemyConfig(party);
+    const mons = game.scene.getEnemyParty();
     expect(PalletExhibitionEncounter.maxAllowedEncounters).toBe(1);
     expect(PalletExhibitionEncounter.twoPlayerSharedDecision).toBe("unanimousHumanYes");
     expect(party.battlerCountOverride).toBe(count);
-    expect(mons).toHaveLength(6 + (count - 1) * 3);
     const friends = [party.partnerTrainerConfig, party.partnerTrainerConfig2].filter(Boolean);
     expect(new Set(friends.map(f => f!.trainerType)).size).toBe(count - 1);
+    const trainer = game.scene.currentBattle.trainer!;
+    expect(mons).toHaveLength(6 + friends.reduce((total, config) => total + trainer.getPartyTemplate(config).size, 0));
+    expect(mons.length).toBeGreaterThanOrEqual(6 + (count - 1) * 4);
     const ash = mons.filter(mon => mon.trainerSlot === TrainerSlot.TRAINER);
     expect(ash).toHaveLength(6);
     expect(ash.every(mon => mon.friendship === 255 && mon.passive)).toBe(true);
-    expect(mons.filter(mon => mon.trainerSlot !== TrainerSlot.TRAINER).every(mon => mon.friendship == null)).toBe(true);
+    expect(mons.every(mon => mon.friendship === 255)).toBe(true);
     expect(ash[0].species.forms[ash[0].formIndex!].formKey).toBe("partner-cap");
-    expect(ash[0].modifierConfigs).toHaveLength(2);
-    const transformed = ash.slice(1).filter(mon => mon.formIndex !== undefined);
+    expect(ash[0].ace).toBe(true);
+    expect(ash[0].aceEvs.reduce((sum, value) => sum + value, 0)).toBe(508);
+    const items = game.scene.findModifiers(item => item instanceof PokemonHeldItemModifier && item.pokemonId === ash[0].id, false);
+    expect(items.some(item => item.type.id === "EVIOLITE")).toBe(true);
+    expect(items.some(item => item.type.id === "RARE_SPECIES_STAT_BOOSTER")).toBe(true);
+    expect(itemRolls).toHaveBeenCalledTimes(mons.length);
+    expect(itemRolls.mock.calls.every(args => args[1] >= 7 && args[3] === ModifierPoolType.TRAINER)).toBe(true);
+    const transformed = ash.slice(1).filter(mon => mon.getFormKey().startsWith("mega") || mon.getFormKey() === "gigantamax");
     const firstEligibleTier = [ash.slice(1, 4), ash.slice(4, 5), ash.slice(5)].find(tier =>
       tier.some(mon => mon.species.forms.some(form => form.formKey.startsWith("mega") || form.formKey === "gigantamax")));
     expect(transformed).toHaveLength(firstEligibleTier ? 1 : 0);
     if (firstEligibleTier) expect(firstEligibleTier).toContain(transformed[0]);
-    expect(createPalletExhibitionParty().pokemonConfigs!.map(mon => [mon.species.speciesId, mon.formIndex]))
-      .toEqual(mons.map(mon => [mon.species.speciesId, mon.formIndex]));
+    const repeated = createPalletExhibitionParty();
+    expect([repeated.partnerTrainerConfig?.trainerType, repeated.partnerTrainerConfig2?.trainerType])
+      .toEqual([party.partnerTrainerConfig?.trainerType, party.partnerTrainerConfig2?.trainerType]);
   });
 
   it("shows Ash alongside his Partner Cap Pikachu before a battle is accepted", () => {
@@ -168,7 +186,7 @@ describe("Ash Ketchum's Partner Cap Pikachu", () => {
     scene.getPlayerParty(0).push(p);
     p.formIndex = p.species.forms.findIndex(f => f.formKey === original);
     const cap = getModifierType(modifierTypes.PARTNER_CAP).newModifier(p);
-    if (!cap.is("PartnerCapModifier")) throw new Error("Expected Partner Cap");
+    if (!cap?.is("PartnerCapModifier")) throw new Error("Expected Partner Cap");
     const data = new ModifierData(JSON.parse(JSON.stringify(new ModifierData(cap, true))), true);
     const restored = data.toModifier(cap.constructor);
     if (!restored?.is("PartnerCapModifier")) throw new Error("Expected saved Partner Cap");
@@ -182,7 +200,7 @@ describe("Ash Ketchum's Partner Cap Pikachu", () => {
     expect(nextForm()).toBe(original);
   });
 
-  it("fields exactly three trainer lanes and gives only Ash's team the bond crit stage", async () => {
+  it("fields three trainer lanes and gives Ash and his companions the bond crit stage", async () => {
     const scene = game.scene;
     scene.configureTwoPlayerMode(true, 6, false, 3);
     scene.currentBattle = new Battle(scene.gameMode, { waveIndex: 91, battleType: BattleType.MYSTERY_ENCOUNTER, double: false });
@@ -195,14 +213,14 @@ describe("Ash Ketchum's Partner Cap Pikachu", () => {
     await initBattleWithEnemyConfig(createPalletExhibitionParty());
     expect(scene.currentBattle.getBattlerCount()).toBe(3);
     const party = scene.getEnemyParty();
-    expect(party).toHaveLength(12);
+    expect(party.length).toBeGreaterThan(12);
     expect(party.slice(0, 3).map(mon => mon.trainerSlot))
       .toEqual([TrainerSlot.TRAINER, TrainerSlot.TRAINER_PARTNER, TrainerSlot.TRAINER_PARTNER_2]);
     for (const mon of party) {
       expect(mon.passive).toBe(mon.trainerSlot === TrainerSlot.TRAINER);
       const stage = new NumberHolder(0);
       ShinyBadgeModifier.applyBattleBond(mon, "crit", stage);
-      expect(stage.value).toBe(mon.trainerSlot === TrainerSlot.TRAINER ? 1 : 0);
+      expect(stage.value).toBe(1);
     }
     const [pikachu, companion] = party;
     expect(pikachu.getAbility().id).toBe(AbilityId.BATTLE_BOND);
@@ -214,7 +232,71 @@ describe("Ash Ketchum's Partner Cap Pikachu", () => {
     expect(ShinyBadgeModifier.tryBattleBondRevive(pikachu, true)).toBe(true);
     expect(queue).toHaveBeenCalledWith("PokemonHealPhase", pikachu.getBattlerIndex(), expect.any(Number),
       expect.objectContaining({ revive: true }));
-    expect(ShinyBadgeModifier.tryBattleBondRevive(companion, false)).toBe(false);
+    vi.spyOn(companion, "randBattleSeedInt").mockReturnValue(4);
+    expect(ShinyBadgeModifier.tryBattleBondRevive(companion, false)).toBe(true);
+  });
+
+  it("gives player Partner Cap Pikachu friendship effects only while capped, without stacking a badge", () => {
+    const scene = game.scene;
+    scene.newBattle();
+    const pikachu = scene.addPlayerPokemon(getPokemonSpecies(SpeciesId.PIKACHU), 50);
+    scene.getPlayerParty(0).push(pikachu);
+    pikachu.formIndex = pikachu.species.forms.findIndex(form => form.formKey === "partner-cap");
+    pikachu.friendship = 255;
+    const badge = getModifierType(modifierTypes.SHINY_BADGE).newModifier(pikachu) as ShinyBadgeModifier;
+    scene.getPlayerModifiers(0).push(badge);
+    const stage = new NumberHolder(0);
+    ShinyBadgeModifier.applyBattleBond(pikachu, "crit", stage);
+    expect(stage.value).toBe(1);
+    const roll = vi.spyOn(pikachu, "randBattleSeedInt").mockReturnValue(5);
+    expect(ShinyBadgeModifier.tryBattleBondRevive(pikachu, false)).toBe(false);
+    expect(roll).toHaveBeenCalledOnce();
+    const dodged = new BooleanHolder(false);
+    ShinyBadgeModifier.applyBattleBond(pikachu, "dodge", dodged);
+    expect(dodged.value).toBe(true);
+    pikachu.status = new Status(StatusEffect.BURN);
+    vi.spyOn(pikachu, "updateInfo").mockResolvedValue();
+    const queue = vi.spyOn(scene.phaseManager, "unshiftNew");
+    ShinyBadgeModifier.applyBattleBond(pikachu, "status");
+    expect(queue).toHaveBeenCalledWith("ResetStatusPhase", pikachu, false, false);
+    scene.getPlayerModifiers(0).length = 0;
+    pikachu.friendship = 50;
+    const lowFriendship = new NumberHolder(0);
+    ShinyBadgeModifier.applyBattleBond(pikachu, "crit", lowFriendship);
+    expect(lowFriendship.value).toBe(0);
+    pikachu.friendship = 255;
+    pikachu.formIndex = 0;
+    const uncapped = new NumberHolder(0);
+    ShinyBadgeModifier.applyBattleBond(pikachu, "crit", uncapped);
+    expect(uncapped.value).toBe(0);
+  });
+
+  it("revives a fainted reserve at five percent without reviving a defeated team", async () => {
+    const scene = game.scene;
+    scene.currentBattle = new Battle(scene.gameMode, { waveIndex: 91, battleType: BattleType.MYSTERY_ENCOUNTER, double: false });
+    scene.currentBattle.mysteryEncounter = new MysteryEncounter(PalletExhibitionEncounter);
+    vi.spyOn(Trainer.prototype, "initSprite").mockImplementation(() => {});
+    vi.spyOn(Trainer.prototype, "loadAssets").mockResolvedValue();
+    await initBattleWithEnemyConfig(createPalletExhibitionParty());
+    const party = scene.getEnemyParty();
+    const reserve = party.at(-1)!;
+    vi.spyOn(reserve, "isOnField").mockReturnValue(false);
+    const roll = vi.spyOn(reserve, "randBattleSeedInt").mockReturnValue(5);
+    reserve.hp = 0;
+    reserve.status = new Status(StatusEffect.FAINT);
+    ShinyBadgeModifier.tryPartyBondRevive(reserve);
+    expect(reserve.hp).toBe(0);
+    roll.mockReturnValue(4);
+    ShinyBadgeModifier.tryPartyBondRevive(reserve);
+    expect(reserve.hp).toBe(toDmgValue(reserve.getMaxHp() / 2));
+    for (const mon of party) {
+      mon.hp = 0;
+      mon.status = new Status(StatusEffect.FAINT);
+    }
+    roll.mockClear();
+    new TurnEndPhase()["applyPartyBondRevives"]();
+    expect(reserve.hp).toBe(0);
+    expect(roll).not.toHaveBeenCalled();
   });
 
   it("toughs out lethal damage in the exhibition on rolls below 25, but not on 25", async () => {

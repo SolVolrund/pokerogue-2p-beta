@@ -231,12 +231,14 @@ async function runDejaVuChoices(): Promise<boolean> {
     .filter(choice => choice.optionIndex === 2)
     .map(choice => choice.playerIndex);
 
+  if (fightPlayerIndexes.length === 0) {
+    completeDueDejaVuSchedule(globalScene);
+  }
   for (const playerIndex of leavePlayerIndexes) {
     clearDejaVuGhostForPlayer(playerIndex);
   }
 
   if (fightPlayerIndexes.length === 0) {
-    completeDueDejaVuSchedule(globalScene);
     globalScene.setActivePlayerIndex(0);
     updateWindowType(1);
     leaveEncounterWithoutBattle(false);
@@ -245,6 +247,11 @@ async function runDejaVuChoices(): Promise<boolean> {
 
   data.rewardPlayerIndexes = fightPlayerIndexes;
   globalScene.setMysteryEncounterBattlePlayerFieldOwners(fightPlayerIndexes);
+  for (const playerIndex of globalScene.getActivePlayerIndexes()) {
+    if (!fightPlayerIndexes.includes(playerIndex)) {
+      globalScene.getPlayerTrainerBackSprite(playerIndex).setVisible(false);
+    }
+  }
   globalScene.setActivePlayerIndex(fightPlayerIndexes[0]);
   updateWindowType(fightPlayerIndexes[0] + 1);
   await showEncounterText(`${namespace}:battleStart`);
@@ -343,20 +350,21 @@ function getAlternateTrainerConfig(ghost: DejaVuGhostData, partySize: number, pl
   return trainerConfig;
 }
 
-async function applyDejaVuRewards(): Promise<void> {
+async function applyDejaVuRewards(battleWon: boolean): Promise<void> {
   const encounter = globalScene.currentBattle.mysteryEncounter!;
   const data = getDejaVuData();
-  const rewardPlayerIndexes = data.rewardPlayerIndexes.filter(playerIndex => !!getGhostForPlayer(playerIndex));
+  const winners = battleWon
+    ? getGhostContexts().filter(({ playerIndex }) => data.rewardPlayerIndexes.includes(playerIndex))
+    : [];
 
   encounter.onRewards = undefined;
-  for (const playerIndex of rewardPlayerIndexes) {
+  if (data.rewardPlayerIndexes.length > 0) {
+    // Finish this run's appointment even on defeat, without spending the saved ghost.
+    completeDueDejaVuSchedule(globalScene);
+  }
+  for (const { playerIndex, ghost } of winners) {
     globalScene.setActivePlayerIndex(playerIndex);
     updateWindowType(playerIndex + 1);
-    const ghost = getGhostForPlayer(playerIndex);
-    if (!ghost) {
-      continue;
-    }
-
     const selectedEntry = await promptGhostPokemonChoice(playerIndex, ghost);
     if (selectedEntry) {
       await addGhostPokemonReward(playerIndex, selectedEntry);
@@ -367,7 +375,6 @@ async function applyDejaVuRewards(): Promise<void> {
     clearDejaVuGhostForPlayer(playerIndex);
   }
 
-  completeDueDejaVuSchedule(globalScene);
   encounter.dialogue.outro = [
     {
       text: `${namespace}:outro`,
@@ -544,6 +551,8 @@ function promptReleaseForGhostReward(
                 }
               });
             },
+            undefined, undefined, undefined, undefined, undefined,
+            { playerIndex },
           );
         },
         0,

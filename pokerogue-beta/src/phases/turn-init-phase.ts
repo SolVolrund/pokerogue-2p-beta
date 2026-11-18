@@ -10,6 +10,7 @@ import {
 } from "#mystery-encounters/encounter-phase-utils";
 import { FieldPhase } from "#phases/field-phase";
 import type { PlannedFight } from "#phases/private-fight-phase";
+import { isUnownCrystalBossRushWave } from "#utils/classic-final-boss-utils";
 import { reformHordePlayers } from "#utils/horde-battle";
 import i18next from "i18next";
 
@@ -118,23 +119,37 @@ export class TurnInitPhase extends FieldPhase {
 
 export function canPlanPrivateTurn(): boolean {
   const scene = globalScene;
+  const battle = scene.currentBattle;
+  const tower = scene.seasonalEncounters.tower;
+  if (battle.greatHauntState || (tower && (tower.boss || scene.twoPlayerVsMode || !scene.uiInputs?.privateTowerFightsEnabled))) return false;
+  const horde = battle.horde;
+  if (horde && (!scene.uiInputs?.privateHordeFightsEnabled || scene.twoPlayerVsMode
+    || scene.currentBattle.battleType !== BattleType.WILD || scene.currentBattle.isClassicFinalBoss
+    || horde.playerCount !== scene.multiplayerPlayerCount)) return false;
   if (scene.twoPlayerEnemyPlayerMode) {
-    const battle = scene.currentBattle;
     return scene.privateTurnSelection && scene.twoPlayerMode && scene.uiInputs?.privateEpSeats === scene.multiplayerPlayerCount + 1
       && !scene.getActivePlayerIndexes().some(p => scene.isComputerPartnerPlayer(p))
-      && !scene.twoPlayerVsMode && !battle.horde && !battle.mysteryEncounter && !scene.seasonalEncounters.tower
+      && !scene.twoPlayerVsMode && !battle.mysteryEncounter
       && (battle.battleType === BattleType.WILD || (battle.battleType === BattleType.TRAINER && !!battle.trainer));
   }
   if (!scene.privateTurnSelection || !scene.twoPlayerMode
     || scene.uiInputs?.privateFightSeats !== scene.multiplayerPlayerCount) return false;
   const players = scene.getActivePlayerIndexes();
   if (![2, 3].includes(players.length) || players.some(p => scene.isComputerPartnerPlayer(p))) return false;
-  const battle = scene.currentBattle;
   if (battle.mysteryEncounter?.misc?.shinyBadgeDuelActive) return players.length === 2;
   if (scene.twoPlayerVsMode && (!scene.isVsLaneBattle() || players.some(p =>
     p !== scene.twoPlayerLocalInputSeat && !scene.privateVsLanePeers.has(p)))) return false;
-  if (!battle.double || battle.mysteryEncounter || battle.horde
-    || battle.isClassicFinalBoss || scene.seasonalEncounters.tower || battle.getBattlerCount() !== players.length) return false;
+  if (!battle.double || battle.mysteryEncounter || battle.isClassicFinalBoss
+    || (!horde && battle.getBattlerCount() !== players.length)) return false;
   if (battle.battleType === BattleType.TRAINER) return !!battle.trainer && scene.uiInputs.privateTrainerFightsEnabled;
-  return battle.battleType === BattleType.WILD && !scene.getEnemyField().some(p => p?.isBoss());
+  if (battle.battleType !== BattleType.WILD) return false;
+  if (!scene.getEnemyField().some(p => p?.isBoss())) return true;
+
+  // Only regular end-of-biome bosses use the co-op draft; scripted encounters keep their own flow.
+  const { gameMode } = scene;
+  const { waveIndex } = battle;
+  return !scene.twoPlayerVsMode && !tower && !horde && gameMode.isBoss(waveIndex)
+    && !gameMode.isFixedBattle(waveIndex) && !gameMode.isWaveFinal(waveIndex) && !gameMode.isEndlessBoss(waveIndex)
+    && !isUnownCrystalBossRushWave(waveIndex, gameMode.modeId)
+    && players.every(p => p === scene.twoPlayerLocalInputSeat || scene.privateBiomeBossPeers.has(p));
 }

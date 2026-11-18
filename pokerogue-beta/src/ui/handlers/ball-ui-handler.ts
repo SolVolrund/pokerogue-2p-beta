@@ -284,6 +284,8 @@ export class BallUiHandler extends UiHandler {
       isEther ? type.moveSelectFilter : undefined,
       undefined,
       isEther,
+      undefined,
+      { playerIndex: owner },
     );
   }
 
