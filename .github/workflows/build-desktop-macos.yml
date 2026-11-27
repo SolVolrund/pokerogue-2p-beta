@@ -1,0 +1,131 @@
+name: Build PokeRogue 2P macOS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: macOS ${{ matrix.arch }} test build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+          - arch: x64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: pokerogue-beta
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+
+    steps:
+      - name: Checkout repository and pinned assets
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          package_json_file: pokerogue-beta/package.json
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+          cache-dependency-path: pokerogue-beta/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test desktop packaging and window lifecycle
+        run: pnpm test:desktop
+
+      - name: Build game
+        env:
+          VITE_BYPASS_LOGIN: "1"
+          VITE_BYPASS_TUTORIAL: "0"
+          VITE_SERVER_URL: http://localhost:8001
+          VITE_ONLINE_SERVICE_URL: https://lobbies.scooom.cc
+          VITE_I18N_DEBUG: "0"
+        run: pnpm build:app
+
+      - name: Build ad-hoc signed Mac app, ZIP, and DMG
+        run: pnpm build:desktop:mac ${{ matrix.arch }}
+
+      - name: Verify application signature and architecture
+        shell: bash
+        run: |
+          set -euo pipefail
+          app=$(find desktop-release -type d -name 'PokeRogue 2P.app' -print -quit)
+          test -n "$app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          lipo -verify_arch "${{ matrix.arch }}" "$app/Contents/MacOS/PokeRogue 2P"
+          plutil -lint "$app/Contents/Info.plist"
+
+      - name: Smoke test native app startup
+        shell: bash
+        env:
+          POKEROGUE_2P_APP_HOST: 127.0.0.1
+          POKEROGUE_2P_APP_PORT: "18000"
+          POKEROGUE_2P_WS_HOST: 127.0.0.1
+          POKEROGUE_2P_WS_PORT: "18787"
+        run: |
+          set -euo pipefail
+          app=$(find desktop-release -type d -name 'PokeRogue 2P.app' -print -quit)
+          env -u NODE_OPTIONS "$app/Contents/MacOS/PokeRogue 2P" > mac-launch.log 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if ! kill -0 "$app_pid" 2>/dev/null; then
+              cat mac-launch.log
+              exit 1
+            fi
+            if curl -fsS --max-time 2 http://127.0.0.1:18000/ -o "$RUNNER_TEMP/mac-index.html"; then
+              grep -q '<html' "$RUNNER_TEMP/mac-index.html"
+              sleep 5
+              kill -0 "$app_pid"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat mac-launch.log
+          exit 1
+
+      - name: Record checksums and source commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd desktop-release/mac-${{ matrix.arch }}-*
+          shasum -a 256 *.zip *.dmg > SHA256SUMS.txt
+          printf 'Source commit: %s\nArchitecture: %s\nAd-hoc signed test build; not Apple-notarized.\n' "$GITHUB_SHA" "${{ matrix.arch }}" > BUILD-INFO.txt
+
+      - name: Upload test builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: PokeRogue2P-mac-${{ matrix.arch }}-${{ github.run_number }}
+          path: |
+            pokerogue-beta/desktop-release/mac-*/*.zip
+            pokerogue-beta/desktop-release/mac-*/*.dmg
+            pokerogue-beta/desktop-release/mac-*/SHA256SUMS.txt
+            pokerogue-beta/desktop-release/mac-*/BUILD-INFO.txt
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload startup diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-startup-log-${{ matrix.arch }}-${{ github.run_number }}
+          path: pokerogue-beta/mac-launch.log
+          if-no-files-found: ignore
+          retention-days: 14
