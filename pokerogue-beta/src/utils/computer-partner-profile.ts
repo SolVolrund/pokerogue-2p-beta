@@ -75,6 +75,9 @@ export type ComputerPartnerKey =
   | "brock"
   | "acerola"
   | "valerie"
+  | "winona"
+  | "janine"
+  | "misty"
   | "joy"
   | "kris"
   | "red"
@@ -699,6 +702,90 @@ export const COMPUTER_PARTNER_PROFILES: Record<ComputerPartnerKey, ComputerPartn
       { speciesId: SpeciesId.MILCERY },
       { speciesId: SpeciesId.FLABEBE },
       { speciesId: SpeciesId.CLEFFA },
+    ],
+  },
+  winona: {
+    key: "winona",
+    name: "Winona",
+    starterSpeciesId: SpeciesId.SWABLU,
+    starterNature: Nature.ADAMANT,
+    trainerSprite: PlayerTrainerSprite.WINONA,
+    trainerGender: PlayerGender.FEMALE,
+    roles: ["ace", "special", "physical", "bulk", "speed", "balanced"],
+    personalityTypes: [PokemonType.FLYING],
+    monotype: PokemonType.FLYING,
+    requiresUnlock: true,
+    unlockAchievement: "MONO_FLYING",
+    startingStarters: [
+      { speciesId: SpeciesId.SWABLU },
+      { speciesId: SpeciesId.TAILLOW },
+      { speciesId: SpeciesId.WINGULL },
+      { speciesId: SpeciesId.SKARMORY },
+      { speciesId: SpeciesId.TROPIUS },
+      { speciesId: SpeciesId.HOOTHOOT },
+      { speciesId: SpeciesId.MURKROW },
+      { speciesId: SpeciesId.SIGILYPH },
+      { speciesId: SpeciesId.RAYQUAZA },
+    ],
+  },
+  janine: {
+    key: "janine",
+    name: "Janine",
+    starterSpeciesId: SpeciesId.VENONAT,
+    starterNature: Nature.TIMID,
+    trainerSprite: PlayerTrainerSprite.JANINE,
+    trainerGender: PlayerGender.FEMALE,
+    roles: ["ace", "special", "physical", "bulk", "speed", "balanced"],
+    personalityTypes: [PokemonType.POISON],
+    monotype: PokemonType.POISON,
+    requiresUnlock: true,
+    // Roxie's eventual profile should use the same mono-Poison achievement.
+    unlockAchievement: "MONO_POISON",
+    startingStarters: [
+      { speciesId: SpeciesId.VENONAT },
+      { speciesId: SpeciesId.ZUBAT },
+      { speciesId: SpeciesId.KOFFING },
+      { speciesId: SpeciesId.SPINARAK },
+      { speciesId: SpeciesId.CROAGUNK },
+      { speciesId: SpeciesId.SKORUPI },
+      { speciesId: SpeciesId.TENTACOOL },
+      { speciesId: SpeciesId.EKANS },
+      { speciesId: SpeciesId.BUDEW },
+      { speciesId: SpeciesId.NIDORAN_F },
+      { speciesId: SpeciesId.NIDORAN_M },
+    ],
+  },
+  misty: {
+    key: "misty",
+    name: "Misty",
+    starterSpeciesId: SpeciesId.STARYU,
+    starterNature: Nature.TIMID,
+    trainerSprite: PlayerTrainerSprite.MISTY,
+    trainerGender: PlayerGender.FEMALE,
+    roles: ["ace", "special", "physical", "bulk", "speed", "balanced"],
+    personalityTypes: [PokemonType.WATER],
+    monotype: PokemonType.WATER,
+    requiresUnlock: true,
+    // Nessa's eventual profile should use the same mono-Water achievement.
+    unlockAchievement: "MONO_WATER",
+    startingStarters: [
+      { speciesId: SpeciesId.STARYU },
+      { speciesId: SpeciesId.PSYDUCK },
+      { speciesId: SpeciesId.WOOPER },
+      { speciesId: SpeciesId.LAPRAS },
+      { speciesId: SpeciesId.BUIZEL },
+      { speciesId: SpeciesId.FEEBAS },
+      { speciesId: SpeciesId.CHINCHOU },
+      { speciesId: SpeciesId.SLOWPOKE },
+      { speciesId: SpeciesId.SQUIRTLE },
+      { speciesId: SpeciesId.GOLDEEN },
+      { speciesId: SpeciesId.FRILLISH },
+      { speciesId: SpeciesId.DUCKLETT },
+      { speciesId: SpeciesId.TIRTOUGA },
+      { speciesId: SpeciesId.SEEL },
+      { speciesId: SpeciesId.MAGIKARP },
+      { speciesId: SpeciesId.HORSEA },
+      { speciesId: SpeciesId.POLIWAG },
     ],
   },
   red: {

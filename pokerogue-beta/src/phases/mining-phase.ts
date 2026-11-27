@@ -2,6 +2,8 @@ import type { PlayerIndex } from "#app/battle-scene";
 import { audioManager } from "#app/global-audio-manager";
 import { PLAYER_PARTY_MAX_SIZE } from "#app/constants";
 import { globalScene } from "#app/global-scene";
+import type { ThreadColor } from "#utils/soul-bond";
+import { assignSoulLinkThread } from "#utils/soul-link";
 import { Phase } from "#app/phase";
 import { EvolutionItem } from "#balance/pokemon-evolutions";
 import { modifierTypes } from "#data/data-lists";
@@ -915,6 +917,9 @@ export class MiningPhase extends Phase {
     foundRewards: PlacedMiningTemplate[],
     overrideMessage?: string,
   ): Promise<void> {
+    // Clearing the mining handler does not change where dialogue input is routed.
+    await globalScene.ui.setMode(UiMode.MESSAGE);
+
     if (overrideMessage) {
       await this.showMiningText(overrideMessage);
     } else if (cancelled) {
@@ -959,13 +964,14 @@ export class MiningPhase extends Phase {
       return;
     }
 
-    globalScene.phaseManager.pushNew(
+    // Resolve this miner's rewards in order before the next queued mining turn.
+    globalScene.phaseManager.unshiftNew(
       "MessagePhase",
       `You dug up ${this.formatItemLabel(template.itemId ?? "an item")}!`,
       null,
       true,
     );
-    globalScene.phaseManager.pushNew(
+    globalScene.phaseManager.unshiftNew(
       "SelectModifierPhase",
       0,
       undefined,
@@ -1028,7 +1034,7 @@ export class MiningPhase extends Phase {
   }
 
   private async addRewardPokemonToParty(pokemon: PlayerPokemon): Promise<void> {
-    const addToParty = async (slotIndex?: number): Promise<void> => {
+    const addToParty = async (slotIndex?: number, inheritedThread?: ThreadColor): Promise<void> => {
       const newPokemon = globalScene.addPlayerPokemon(
         pokemon.species,
         pokemon.level,
@@ -1051,6 +1057,7 @@ export class MiningPhase extends Phase {
         party.push(newPokemon);
       }
 
+      assignSoulLinkThread(newPokemon, inheritedThread);
       pokemon.destroy();
 
       await newPokemon.loadAssets();
@@ -1072,7 +1079,7 @@ export class MiningPhase extends Phase {
 
   private promptReleaseForRewardPokemon(
     pokemonName: string,
-    addToParty: (slotIndex?: number) => Promise<void>,
+    addToParty: (slotIndex?: number, inheritedThread?: ThreadColor) => Promise<void>,
     declineReward: () => Promise<void>,
   ): Promise<void> {
     return new Promise(resolve => {
@@ -1087,10 +1094,10 @@ export class MiningPhase extends Phase {
           UiMode.PARTY,
             PartyUiMode.RELEASE,
             this.getPartyUiFieldSlotForPlayer(),
-            (slotIndex: number, _option: PartyOption) => {
+            (slotIndex: number, _option: PartyOption, inheritedThread?: ThreadColor) => {
               globalScene.ui.setMode(UiMode.MESSAGE).then(() => {
                 if (slotIndex < PLAYER_PARTY_MAX_SIZE) {
-                  addToParty(slotIndex).then(() => resolve());
+                  addToParty(slotIndex, inheritedThread).then(() => resolve());
                 } else {
                   promptRelease();
                 }

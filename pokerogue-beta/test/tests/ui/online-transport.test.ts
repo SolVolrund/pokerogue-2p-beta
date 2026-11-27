@@ -1,4 +1,5 @@
-import { TwoPlayerInputTransport, type RemoteInputHandler, type TwoPlayerStateCheckpoint } from "#app/two-player-input-transport";
+import { TwoPlayerInputTransport, type RemoteInputHandler, type TwoPlayerStateCheckpoint, type TwoPlayerInputDebugLogger } from "#app/two-player-input-transport";
+import { readRelayDisconnect } from "#utils/online-disconnect";
 import { Button } from "#enums/buttons";
 import { MoveId } from "#enums/move-id";
 import { UiMode } from "#enums/ui-mode";
@@ -25,9 +26,9 @@ class TestSocket extends EventTarget {
   receive(data: unknown): void {
     this.dispatchEvent(new MessageEvent("message", { data: JSON.stringify(data) }));
   }
-  close(): void {
+  close(code = 1000, reason = "", wasClean = true): void {
     this.readyState = 3;
-    this.dispatchEvent(new Event("close"));
+    this.dispatchEvent(new CloseEvent("close", { code, reason, wasClean }));
   }
 }
 
@@ -62,6 +63,7 @@ describe("Online transport handshake", () => {
   const create = (
     onRemoteInput: RemoteInputHandler = () => true,
     getCheckpoint: () => TwoPlayerStateCheckpoint = () => checkpoint,
+    logDebug?: TwoPlayerInputDebugLogger,
   ) =>
     TwoPlayerInputTransport.create(
       0,
@@ -70,7 +72,7 @@ describe("Online transport handshake", () => {
       undefined,
       undefined,
       undefined,
-      undefined,
+      logDebug,
       getCheckpoint,
       undefined,
       () => profile,
@@ -81,7 +83,7 @@ describe("Online transport handshake", () => {
     const socket = TestSocket.latest;
     socket.open();
     expect(socket.sent).toEqual([
-      { protocol: ONLINE_PROTOCOL, type: "authenticate", token: "local-test-token", buildId: ONLINE_BUILD_ID, privateTurnV7: true, privateEpFightV1: true, privateHordeFightV1: true, privateTowerFightV1: true, privateTripleFightV1: true, privateTrainerFightV1: true, privateSpecialMoveV1: true, privateDeferredMoveV1: true, privateFieldActionsV1: true, privateContestV1: true, privateOpeningSwitchV1: true, privateEventVotesV1: true, privateEventVotesV2: true },
+      expect.objectContaining({ protocol: ONLINE_PROTOCOL, type: "authenticate", token: "local-test-token", buildId: ONLINE_BUILD_ID, privateTurnV7: true, privateEpFightV1: true, privateHordeFightV1: true, privateTowerFightV1: true, privateTripleFightV1: true, privateTrainerFightV1: true, privateSpecialMoveV1: true, privateDeferredMoveV1: true, privateFieldActionsV1: true, privateContestV1: true, privateOpeningSwitchV1: true, privateEventVotesV1: true, privateEventVotesV2: true }),
     ]);
     expect(transport.getInputReadinessBlockReason()).toBe("online-lobby-waiting-for-players");
     socket.receive({ protocol: ONLINE_PROTOCOL, type: "authenticated" });
@@ -98,6 +100,103 @@ describe("Online transport handshake", () => {
     expect(transport.privateTowerFightsEnabled).toBe(false);
     expect(transport.getInputReadinessBlockReason()).toBe("online-lobby-waiting-for-players");
     expect(document.getElementById("online-connection-status")?.textContent).toContain("Disconnected");
+  });
+
+  it("negotiates observer support and accepts an EP-owned pause for a player ballot", async () => {
+    const transport = create();
+    const socket = TestSocket.latest;
+    socket.open();
+    expect(socket.sent[0].privateMenuObserversV1).toBe(true);
+    expect(socket.sent[0].privateEpOpeningSwitchV1).toBe(true);
+    socket.receive({ protocol: ONLINE_PROTOCOL, type: "status", ready: true, privateContestSeats: 3,
+      privateMenuObserversV1: true, privateRewardV1: true });
+    expect(transport.privateMenuObserversEnabled).toBe(true);
+    expect(transport.privateRewards.observersEnabled).toBe(true);
+    const pause = vi.fn();
+    const key = "contest:observer";
+    transport.beginPrivateDraft(key, pause);
+    socket.receive({ protocol: ONLINE_PROTOCOL, type: "private-paused", key, owner: "ep", openedAt: 1000 });
+    expect(pause).toHaveBeenCalledWith("ep", 1000);
+    socket.receive({ protocol: ONLINE_PROTOCOL, type: "status", ready: true });
+    expect(transport.privateMenuObserversEnabled).toBe(false);
+    expect(transport.privateRewards.observersEnabled).toBe(false);
+  });
+
+  it.each([
+    ["privateEpTrainerEncounterV1", "privateEpTrainerEncountersEnabled"],
+    ["privateEpWildEncounterV1", "privateEpWildEncountersEnabled"],
+  ] as const)("negotiates %s separately from ordinary EP battles", (capability, property) => {
+    const transport = create();
+    const socket = TestSocket.latest;
+    socket.open();
+    expect(socket.sent[0][capability]).toBe(true);
+    socket.receive({ protocol: ONLINE_PROTOCOL, type: "status", ready: true, privateEpSeats: 4 });
+    expect(transport[property]).toBe(false);
+    socket.receive({ protocol: ONLINE_PROTOCOL, type: "status", ready: true, privateEpSeats: 4, [capability]: true });
+    expect(transport[property]).toBe(true);
+    socket.close();
+    expect(transport[property]).toBe(false);
+  });
+
+  it("reviews player-only ballot results when the EP submits a non-voting sentinel", async () => {
+    const transport = create();
+    const socket = TestSocket.latest;
+    socket.open();
+    socket.receive({ protocol: ONLINE_PROTOCOL, type: "status", ready: true,
+      privateContestSeats: 2, privateMenuObserversV1: true });
+    const key = "contest:observer-choice";
+    const review = vi.fn(() => true);
+    const result = transport.submitPrivateContest(key, -1, review);
+    socket.receive({ protocol: ONLINE_PROTOCOL, type: "private-fight-result", key, picks: [2, 4] });
+    await Promise.resolve();
+    expect(review).toHaveBeenCalledWith([2, 4]);
+    expect(socket.sent).toContainEqual(expect.objectContaining({ type: "private-fight", key: key + ":review", pick: -1 }));
+    socket.receive({ protocol: ONLINE_PROTOCOL, type: "private-fight-result", key: key + ":review", picks: [2, 4] });
+    expect(await result).toEqual([2, 4]);
+  });
+
+  it.each(["p3", "ep"])("retains %s's relay diagnostics after the lobby closes", async seat => {
+    const log = vi.fn();
+    const transport = create(undefined, undefined, log);
+    const socket = TestSocket.latest;
+    socket.open();
+    socket.receive({ protocol: ONLINE_PROTOCOL, type: "authenticated" });
+    transport.privateTurns.enabled = true;
+    const pending = transport.privateTurns.submit("waiting", null, () => {});
+    const interrupted = expect(pending).rejects.toThrow("Private turn interrupted");
+    const reason = `${seat.toUpperCase()} disconnected: Heartbeat timeout.`;
+    socket.receive({ protocol: ONLINE_PROTOCOL, type: "closed", message: reason, disconnect: {
+      seat, reason: "Heartbeat timeout", code: 1006, pendingPingMs: 60000,
+      lastPongAgoMs: 75000, lastMessageAgoMs: 65000, messageType: "private-fight",
+      token: "private-token", systemSave: "private-save",
+    } });
+    socket.close(4000, "Lobby closed");
+    await interrupted;
+    expect(document.getElementById("online-connection-status")?.textContent).toContain(reason);
+    expect(transport.getStatus().lastDisconnect).toEqual({ reason, code: 4000, wasClean: true,
+      relay: { seat, reason: "Heartbeat timeout", code: 1006, pendingPingMs: 60000,
+        lastPongAgoMs: 75000, lastMessageAgoMs: 65000, messageType: "private-fight" } });
+    expect(log).toHaveBeenCalledWith(expect.objectContaining({ action: "disconnected", reason,
+      disconnect: transport.getStatus().lastDisconnect }));
+    expect(JSON.stringify(transport.getStatus())).not.toContain("private-token");
+    expect(JSON.stringify(transport.getStatus())).not.toContain("private-save");
+    vi.advanceTimersByTime(6000);
+    expect(transport.getStatus().lastDisconnect?.relay?.seat).toBe(seat);
+  });
+
+  it("preserves a direct WebSocket rejection even without a lobby notice", () => {
+    const transport = create();
+    const socket = TestSocket.latest;
+    socket.open();
+    socket.close(1008, "Invalid private turn", false);
+    expect(transport.getStatus().lastDisconnect).toEqual({ reason: "Disconnected: Invalid private turn", code: 1008, wasClean: false });
+    expect(document.getElementById("online-connection-status")?.textContent).toContain("Invalid private turn");
+  });
+
+  it("discards malformed diagnostic fields", () => {
+    expect(readRelayDisconnect({ seat: "p99", reason: "x" })).toBeUndefined();
+    expect(readRelayDisconnect({ seat: "p2", reason: "x", code: -1, pendingPingMs: NaN,
+      messageType: "private profile data", bufferedBytes: 0 })).toEqual({ seat: "p2", reason: "x", bufferedBytes: 0 });
   });
 
   it("re-announces the host profile when EP or another player attaches", () => {

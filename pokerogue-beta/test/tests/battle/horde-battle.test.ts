@@ -247,6 +247,16 @@ describe("Horde battle integration", () => {
     expect(getAiRelevantOpponents(player).map(p => p.getBattlerIndex())).toEqual([2, 5, 6]);
   });
 
+  it("gives Yes Earthquake's adjacency for every player and enemy in a horde", () => {
+    setup(3);
+    for (const user of [...game.scene.getPlayerField(), ...game.scene.getEnemyField()]) {
+      const targets = getMoveTargets(user, MoveId.YES);
+      expect(targets).toEqual(getMoveTargets(user, MoveId.EARTHQUAKE));
+      expect(targets.multiple).toBe(true);
+      expect(targets.targets).not.toContain(user.getBattlerIndex());
+    }
+  });
+
   it("reforms eliminated teams while retaining enemy positions and original levels", async () => {
     const battle = setup(3);
     const players = game.scene.getPlayerField();

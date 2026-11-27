@@ -97,7 +97,8 @@ export class MysteryEncounterPhase extends Phase {
 
     // Initiates encounter dialogue window and option select
     if (!this.optionSelectSettings && globalScene.privateTurnSelection
-      && globalScene.twoPlayerMode && !globalScene.twoPlayerEnemyPlayerMode
+      && globalScene.twoPlayerMode
+      && (!globalScene.twoPlayerEnemyPlayerMode || globalScene.uiInputs?.privateMenuObserversEnabled)
       && globalScene.uiInputs?.privateContestSeats === globalScene.multiplayerPlayerCount
       && !globalScene.getComputerPartnerPlayerIndexes().length) {
       if (encounter.queuePrivateRegistration) {
@@ -110,7 +111,7 @@ export class MysteryEncounterPhase extends Phase {
         ? (choices: number[]) => ballot.accept(choices, getMysteryEncounterPlayerIndexes())
         : encounter.acceptPrivateChoices;
       if (globalScene.uiInputs.privateEventVotesEnabled && (encounter.twoPlayerSharedDecision || acceptChoices)
-        && encounter.options.every(option => !option.hasRequirements())) {
+        && (ballot?.partySelection || encounter.options.every(option => !option.hasRequirements()))) {
         const resume = (action: () => void) => {
           this.resumeMenu = action;
           globalScene.phaseManager.unshiftPhase(this);
@@ -119,6 +120,7 @@ export class MysteryEncounterPhase extends Phase {
           name: `event:${encounter.encounterType}`,
           menu: seat => ({ overrideTitle: getMysteryEncounterPlayerTitle(seat), slideInDescription: false, ...ballot?.menu?.(seat) }),
           legal: () => encounter.options.map((_, i) => i),
+          ...ballot?.partySelection,
           queueSequential: () => resume(() => {}),
           ...(encounter.twoPlayerSharedDecision === "unanimousHumanYes" && {
             veto: () => resume(() => this.applySelectedOption(encounter.options[1], 1)),
@@ -126,7 +128,9 @@ export class MysteryEncounterPhase extends Phase {
           queueCommit: choices => resume(() => {
             if (acceptChoices) {
               acceptChoices(choices);
-              this.applySelectedOption(encounter.options[choices[0]], choices[0], true);
+              // Preserve the opening player's option in encounter history, including compound party choices.
+              const index = ballot?.optionIndex?.(choices[0]) ?? choices[0];
+              this.applySelectedOption(encounter.options[index], index, true);
             } else {
               const index = this.resolveSharedChoices(getMysteryEncounterPlayerIndexes(), choices);
               this.applySelectedOption(encounter.options[index], index);

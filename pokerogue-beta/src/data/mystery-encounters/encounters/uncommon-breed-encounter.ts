@@ -2,6 +2,8 @@ import { CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES } from "#app/constants";
 import type { PlayerIndex } from "#app/battle-scene";
 import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
+import { privatePartyBallot } from "#mystery-encounters/private-party-ballot";
+import { getPokemonSpecies } from "#utils/pokemon-utils";
 import { BattlerIndex } from "#enums/battler-index";
 import { BattlerTagType } from "#enums/battler-tag-type";
 import type { MoveId } from "#enums/move-id";
@@ -61,6 +63,7 @@ interface UncommonBreedChoice {
 
 interface UncommonBreedData {
   choices: UncommonBreedChoice[];
+  pokemonNamesByPlayer?: Partial<Record<PlayerIndex, string>>;
   pokemonDataByPlayer: Partial<Record<PlayerIndex, PokemonData>>;
   eggMoveByPlayer: Partial<Record<PlayerIndex, MoveId>>;
   skipSelectedDialogueOnce?: boolean;
@@ -468,6 +471,19 @@ function buildUncommonBreedPlayerOptions(playerIndex: PlayerIndex): MysteryEncou
 export const UncommonBreedEncounter: MysteryEncounter = MysteryEncounterBuilder.withEncounterType(
   MysteryEncounterType.UNCOMMON_BREED,
 )
+  .withPrivateOpeningBallot(privatePartyBallot<UncommonBreedChoice>({
+    options: buildUncommonBreedPlayerOptions,
+    prepareMenu: playerIndex => {
+      const data = getUncommonBreedData();
+      globalScene.currentBattle.mysteryEncounter!.setDialogueToken("enemyPokemon",
+        data.pokemonNamesByPlayer?.[playerIndex] ?? getPokemonSpecies(data.pokemonDataByPlayer[playerIndex]!.species).getName());
+    },
+    choices: playerIndex => ([1, 2, 3] as const).map(optionIndex => ({
+      optionIndex, value: { playerIndex, optionIndex,
+        ...(optionIndex === 3 ? { helperPokemon: new PlayerCharmMoveRequirement(playerIndex).queryParty([])[0] } : {}) },
+    })),
+    accept: choices => Object.assign(getUncommonBreedData(), { choices, skipSelectedDialogueOnce: true }),
+  }))
   .withEncounterTier(MysteryEncounterTier.COMMON)
   .withSceneWaveRangeRequirement(...CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES)
   .withCatchAllowed(true)
@@ -497,6 +513,8 @@ export const UncommonBreedEncounter: MysteryEncounter = MysteryEncounterBuilder.
     const misc: UncommonBreedData & { pokemon: EnemyPokemon; eggMove?: MoveId } = {
       choices: [],
       pokemon: primary.pokemon,
+      pokemonNamesByPlayer: Object.fromEntries(playerIndexes.map((playerIndex, index) =>
+        [playerIndex, generated[index].pokemon.getNameToRender()])),
       pokemonDataByPlayer,
       eggMoveByPlayer,
     };

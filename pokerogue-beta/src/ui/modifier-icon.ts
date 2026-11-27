@@ -3,6 +3,15 @@ import type { PlayerIndex } from "#app/battle-scene";
 import { designBagFrame } from "#data/ball-design";
 
 const STANDALONE_ITEM_ICONS = new Set([
+  "pen_sophie_letter",
+  "pen_oliver_letter",
+  "pen_nora_letter",
+  "pen_leo_letter",
+  "pen_elliot_letter",
+  "pen_mia_letter",
+  "pen_aaron_letter",
+  "pen_emma_letter",
+  "pen_danny_letter",
   "air_balloon",
   "power_herb",
   "blunder_policy",
@@ -56,7 +65,7 @@ export function getModifierIconTexture(iconImage: string, owner?: PlayerIndex): 
     : ["items", iconImage];
 }
 
-export function addModifierIconSprite(x: number, y: number, iconImage: string): Phaser.GameObjects.Sprite {
+export function addModifierIconSprite(x: number, y: number, iconImage: string, owner?: PlayerIndex): Phaser.GameObjects.Sprite {
   if (STANDALONE_ITEM_ICONS.has(iconImage) && globalScene.textures.exists(iconImage)) {
     const sprite = globalScene.add.sprite(x, y, iconImage);
     if (iconImage === "lesser_spirit" || iconImage === "greater_spirit") {
@@ -65,5 +74,5 @@ export function addModifierIconSprite(x: number, y: number, iconImage: string): 
     return sprite;
   }
 
-  return globalScene.add.sprite(x, y, ...getModifierIconTexture(iconImage));
+  return globalScene.add.sprite(x, y, ...getModifierIconTexture(iconImage, owner));
 }

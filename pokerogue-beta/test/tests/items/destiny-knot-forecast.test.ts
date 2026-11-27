@@ -234,13 +234,13 @@ describe("Destiny Knot suppression forecasts", () => {
     equip(partner);
     for (const pokemon of pair) {
       pokemon.setStat(Stat.HP, 200);
-      pokemon.soulBondHpBonus = 30;
-      pokemon.hp = 230;
+      pokemon.soulBondHpBonus = 10;
+      pokemon.hp = 210;
     }
     user.setStat(Stat.SPD, 1000);
     target.setStat(Stat.SPD, 1);
     const targetDamage = target.getAttackDamage.bind(target);
-    vi.spyOn(target, "getAttackDamage").mockImplementation(args => ({ ...targetDamage(args), damage: 215 }));
+    vi.spyOn(target, "getAttackDamage").mockImplementation(args => ({ ...targetDamage(args), damage: 205 }));
     for (const pokemon of game.scene.getField(true).filter(pokemon => pokemon !== target)) {
       const damage = pokemon.getAttackDamage.bind(pokemon);
       vi.spyOn(pokemon, "getAttackDamage").mockImplementation(args => ({ ...damage(args), damage: 0 }));

@@ -1,6 +1,8 @@
 import type { PlayerIndex } from "#app/battle-scene";
 import { PLAYER_PARTY_MAX_SIZE } from "#app/constants";
 import { globalScene } from "#app/global-scene";
+import { getSoulLinkThreadColor, type ThreadColor } from "#utils/soul-bond";
+import { assignSoulLinkThread } from "#utils/soul-link";
 import { getPlayerMessageOptions } from "#utils/player-messages";
 import { audioManager } from "#app/global-audio-manager";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
@@ -500,7 +502,7 @@ export class GameCornerRewardPhase extends Phase {
     slot: GameCornerPokemonRewardSlot,
     cpuReplacementIndex?: number,
   ): Promise<PlayerPokemon | null> {
-    const addToParty = async (partySlotIndex?: number): Promise<PlayerPokemon> => {
+    const addToParty = async (partySlotIndex?: number, inheritedThread?: ThreadColor): Promise<PlayerPokemon> => {
       const dataSource = new PokemonData(slot.pokemon);
       dataSource.player = true;
       dataSource.friendship = 0;
@@ -533,6 +535,7 @@ export class GameCornerRewardPhase extends Phase {
         party.push(newPokemon);
       }
 
+      assignSoulLinkThread(newPokemon, inheritedThread);
       await newPokemon.loadAssets();
       await this.updateCaughtDataForReward(newPokemon);
       this.savePlayerSystemData();
@@ -541,10 +544,11 @@ export class GameCornerRewardPhase extends Phase {
 
     if (globalScene.isComputerPartnerPlayer(this.playerIndex)) {
       if (cpuReplacementIndex !== undefined) {
+        const inheritedThread = getSoulLinkThreadColor(globalScene.getPlayerParty(this.playerIndex)[cpuReplacementIndex]);
         await globalScene.removePartyMemberModifiers(cpuReplacementIndex, this.playerIndex, true);
         const released = globalScene.getPlayerParty(this.playerIndex)[cpuReplacementIndex];
         globalScene.removePokemonFromPlayerParty(released);
-        return addToParty(cpuReplacementIndex);
+        return addToParty(cpuReplacementIndex, inheritedThread);
       }
       return globalScene.isPlayerPartyFull(this.playerIndex) ? null : addToParty();
     }
@@ -557,7 +561,7 @@ export class GameCornerRewardPhase extends Phase {
 
   private promptReleaseForShadowPokemon(
     pokemonName: string,
-    addToParty: (partySlotIndex?: number) => Promise<PlayerPokemon>,
+    addToParty: (partySlotIndex?: number, inheritedThread?: ThreadColor) => Promise<PlayerPokemon>,
   ): Promise<PlayerPokemon | null> {
     return new Promise(resolve => {
       const finishDecline = () => {
@@ -577,10 +581,10 @@ export class GameCornerRewardPhase extends Phase {
           UiMode.PARTY,
           PartyUiMode.RELEASE,
           this.getFieldSlotForPlayer(this.playerIndex),
-          (partySlotIndex: number, _option: PartyOption) => {
+          (partySlotIndex: number, _option: PartyOption, inheritedThread?: ThreadColor) => {
             void globalScene.ui.setMode(UiMode.MESSAGE).then(() => {
               if (partySlotIndex < PLAYER_PARTY_MAX_SIZE) {
-                addToParty(partySlotIndex).then(resolve);
+                addToParty(partySlotIndex, inheritedThread).then(resolve);
               } else {
                 promptRelease();
               }

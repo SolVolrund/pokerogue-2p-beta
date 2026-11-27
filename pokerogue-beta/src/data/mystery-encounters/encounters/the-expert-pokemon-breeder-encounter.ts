@@ -1,6 +1,7 @@
 import { audioManager } from "#app/global-audio-manager";
 import type { PlayerIndex } from "#app/battle-scene";
 import { globalScene } from "#app/global-scene";
+import { privatePartyBallot } from "#mystery-encounters/private-party-ballot";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { modifierTypes } from "#data/data-lists";
 import type { IEggOptions } from "#data/egg";
@@ -463,8 +464,16 @@ async function startBreederBattle(choices: ExpertBreederChoice[], config: EnemyP
 export const TheExpertPokemonBreederEncounter: MysteryEncounter = MysteryEncounterBuilder.withEncounterType(
   MysteryEncounterType.THE_EXPERT_POKEMON_BREEDER,
 )
+  .withPrivateOpeningBallot(privatePartyBallot<ExpertBreederChoice>({
+    options: buildBreederOptions,
+    prepareMenu: setBreederCandidateTokens,
+    choices: playerIndex => [0, 1, 2].map(candidateIndex => ({
+      optionIndex: candidateIndex + 1, value: { playerIndex, candidateIndex, ...getBreederCandidate(playerIndex, candidateIndex) },
+    })),
+    accept: choices => Object.assign(getExpertBreederData(), { choices, skipSelectedDialogueOnce: true }),
+  }))
   .withEncounterTier(MysteryEncounterTier.ULTRA)
-  .withDisallowedChallenges(Challenges.HARDCORE)
+  .withDisallowedChallenges(Challenges.HARDCORE, Challenges.SOUL_LINK)
   .withSceneWaveRangeRequirement(25, 180)
   .withSceneRequirement(new ExpertBreederSpawnRequirement()) // All active players must have at least 4 legal Pokemon
   .withIntroSpriteConfigs([]) // These are set in onInit()

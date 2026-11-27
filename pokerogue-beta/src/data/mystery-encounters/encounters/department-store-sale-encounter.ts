@@ -1,6 +1,7 @@
 import { CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES } from "#app/constants";
 import type { PlayerIndex } from "#app/battle-scene";
 import { globalScene } from "#app/global-scene";
+import { privatePartyBallot, withPrivateChoiceOwner } from "#mystery-encounters/private-party-ballot";
 import { modifierTypes } from "#data/data-lists";
 import { MysteryEncounterOptionMode } from "#enums/mystery-encounter-option-mode";
 import { MysteryEncounterTier } from "#enums/mystery-encounter-tier";
@@ -238,6 +239,7 @@ function runDepartmentStoreSale(): void {
       undefined,
       undefined,
       choice.playerIndex,
+      true,
     );
   }
 
@@ -252,6 +254,15 @@ function runDepartmentStoreSale(): void {
 export const DepartmentStoreSaleEncounter: MysteryEncounter = MysteryEncounterBuilder.withEncounterType(
   MysteryEncounterType.DEPARTMENT_STORE_SALE,
 )
+  .withPrivateOpeningBallot(privatePartyBallot<{ playerIndex: PlayerIndex; optionIndex: DepartmentStoreOptionIndex }>({
+    options: buildDepartmentStorePlayerOptions,
+    choices: playerIndex => ([1, 2, 3, 4] as const).map(optionIndex => ({ optionIndex, value: { playerIndex, optionIndex } })),
+    accept: choices => Object.assign(getDepartmentStoreData(), {
+      choices: choices.map(choice => ({ ...choice, rewardOptions: withPrivateChoiceOwner(choice.playerIndex,
+        () => createDepartmentStoreModifierOptions(choice.optionIndex, choice.playerIndex)) })),
+      skipSelectedDialogueOnce: true,
+    }),
+  }))
   .withEncounterTier(MysteryEncounterTier.COMMON)
   .withSceneWaveRangeRequirement(CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES[0], 100)
   .withIntroSpriteConfigs([

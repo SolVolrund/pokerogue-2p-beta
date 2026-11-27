@@ -2,6 +2,7 @@ import type { PlayerIndex } from "#app/battle-scene";
 import { PLAYER_PARTY_MAX_SIZE } from "#app/constants";
 import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
+import { getSoulLinkThreadColor, type ThreadColor } from "#utils/soul-bond";
 import { getPlayerMessageOptions } from "#utils/player-messages";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { getPokemonNameWithAffix } from "#app/messages";
@@ -14,6 +15,7 @@ import {
   getPokeballTintColor,
 } from "#data/pokeball";
 import { CustomPokemonData } from "#data/pokemon-data";
+import { isRevealedPenPalMew } from "#utils/pen-pal-identity";
 import type { PokemonSpecies } from "#data/pokemon-species";
 import type { AbilityId } from "#enums/ability-id";
 import { ChallengeType } from "#enums/challenge-type";
@@ -685,7 +687,9 @@ export async function catchPokemon(
   globalScene.pokemonInfoContainer.show(pokemon, true);
 
   const capturingPlayerGameData = globalScene.getPlayerGameData(playerIndex);
-  capturingPlayerGameData.updateSpeciesDexIvs(pokemon.species.getRootSpeciesId(true), pokemon.ivs, playerIndex);
+  if (!isRevealedPenPalMew(pokemon)) {
+    capturingPlayerGameData.updateSpeciesDexIvs(pokemon.species.getRootSpeciesId(true), pokemon.ivs, playerIndex);
+  }
 
   return new Promise(resolve => {
     const addStatus = new BooleanHolder(true);
@@ -710,8 +714,8 @@ export async function catchPokemon(
           pokemon.leaveField(false, true, true);
         }
       };
-      const addToParty = (slotIndex?: number) => {
-        const newPokemon = pokemon.addToParty(pokeballType, slotIndex, playerIndex);
+      const addToParty = (slotIndex?: number, inheritedThread?: ThreadColor) => {
+        const newPokemon = pokemon.addToParty(pokeballType, slotIndex, playerIndex, inheritedThread);
         const modifiers = globalScene.findModifiers(
           m => m instanceof PokemonHeldItemModifier && m.pokemonId === pokemon.id,
           false,
@@ -770,6 +774,7 @@ export async function catchPokemon(
             }
 
             const replacementIndex = replacedPokemonIndex;
+            const inheritedThread = getSoulLinkThreadColor(replacedPokemon);
             globalScene.ui.showText(
               `${profile.name} added ${pokemon.getNameToRender()} to their team and released ${replacedPokemon.getNameToRender()}.`,
               null,
@@ -778,7 +783,7 @@ export async function catchPokemon(
                   const party = globalScene.getPlayerParty(playerIndex);
                   const releasedPokemon = party.splice(replacementIndex, 1)[0];
                   releasedPokemon?.destroy();
-                  addToParty(replacementIndex);
+                  addToParty(replacementIndex, inheritedThread);
                 });
               },
               0,
@@ -853,10 +858,10 @@ export async function catchPokemon(
                       UiMode.PARTY,
                       PartyUiMode.RELEASE,
                       getPartyUiFieldSlotForPlayer(playerIndex),
-                      (slotIndex: number, _option: PartyOption) => {
+                      (slotIndex: number, _option: PartyOption, inheritedThread?: ThreadColor) => {
                         globalScene.ui.setMode(UiMode.MESSAGE).then(() => {
                           if (slotIndex < 6) {
-                            addToParty(slotIndex);
+                            addToParty(slotIndex, inheritedThread);
                           } else {
                             promptRelease();
                           }
@@ -1066,6 +1071,7 @@ export async function addPokemonDataToDexAndValidateAchievements(
   pokemon: PlayerPokemon,
   playerIndex: PlayerIndex = globalScene.getPlayerIndexForPokemon(pokemon) ?? globalScene.activePlayerIndex,
 ) {
+  if (isRevealedPenPalMew(pokemon)) return false;
   const speciesForm = pokemon.fusionSpecies ? pokemon.getFusionSpeciesForm() : pokemon.getSpeciesForm();
 
   if (!globalScene.isComputerPartnerPlayer(playerIndex)) {

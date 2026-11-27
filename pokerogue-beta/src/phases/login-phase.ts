@@ -27,7 +27,8 @@ export class LoginPhase extends Phase {
   }
 
   public override async start(): Promise<void> {
-    const { gameData, ui } = globalScene;
+    const { ui } = globalScene;
+    const gameData = globalScene.getLocalPlayerSystemSave();
 
     super.start();
 
@@ -59,7 +60,7 @@ export class LoginPhase extends Phase {
     globalScene.ui.setMode(UiMode.MESSAGE);
 
     this.ensureMultiplayerOnboardingDefaults();
-    if (!globalScene.gameData.gender) {
+    if (!globalScene.getLocalPlayerSystemSave().gender) {
       globalScene.phaseManager.unshiftNew("SelectGenderPhase");
     }
 
@@ -68,11 +69,12 @@ export class LoginPhase extends Phase {
   }
 
   private ensureMultiplayerOnboardingDefaults(): void {
-    if (!globalScene.twoPlayerMode || globalScene.gameData.gender) {
+    const profile = globalScene.getLocalPlayerSystemSave();
+    if (!globalScene.twoPlayerMode || profile.gender) {
       return;
     }
 
-    globalScene.gameData.gender = PlayerGender.MALE;
+    profile.gender = PlayerGender.MALE;
   }
 
   private checkStatus(statusCode: number | null): void {
@@ -123,7 +125,8 @@ export class LoginPhase extends Phase {
   }
 
   public goToLogin(): void {
-    const { gameData, ui, phaseManager } = globalScene;
+    const { ui, phaseManager } = globalScene;
+    const gameData = globalScene.getLocalPlayerSystemSave();
 
     const backButton = () => {
       phaseManager.unshiftNew("LoginPhase", false);

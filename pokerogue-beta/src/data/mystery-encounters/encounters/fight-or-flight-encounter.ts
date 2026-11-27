@@ -1,6 +1,7 @@
 import { CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES } from "#app/constants";
 import type { PlayerIndex } from "#app/battle-scene";
 import { globalScene } from "#app/global-scene";
+import { privatePartyBallot } from "#mystery-encounters/private-party-ballot";
 import { BattlerTagType } from "#enums/battler-tag-type";
 import { ModifierPoolType } from "#enums/modifier-pool-type";
 import { ModifierTier } from "#enums/modifier-tier";
@@ -442,6 +443,14 @@ function buildFightOrFlightFleeOption(playerIndex: PlayerIndex): MysteryEncounte
 export const FightOrFlightEncounter: MysteryEncounter = MysteryEncounterBuilder.withEncounterType(
   MysteryEncounterType.FIGHT_OR_FLIGHT,
 )
+  .withPrivateOpeningBallot(privatePartyBallot<FightOrFlightChoice>({
+    options: buildFightOrFlightPlayerOptions,
+    prepareMenu: setFightOrFlightOfferTokens,
+    choices: playerIndex => ([1, 2, 3] as const).map(optionIndex => ({
+      optionIndex, value: { playerIndex, optionIndex },
+    })),
+    accept: choices => Object.assign(getFightOrFlightData(), { choices, skipSelectedDialogueOnce: true }),
+  }))
   .withEncounterTier(MysteryEncounterTier.COMMON)
   .withSceneWaveRangeRequirement(...CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES)
   .withCatchAllowed(true)

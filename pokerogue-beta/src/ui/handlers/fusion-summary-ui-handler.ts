@@ -18,6 +18,7 @@ import type { PokemonSelectFilter } from "#ui/party-ui-handler";
 import { UiHandler } from "#ui/ui-handler";
 import { getLocalizedSpriteKey } from "#utils/common";
 import i18next from "i18next";
+import Phaser from "phaser";
 
 enum FusionSummaryPage {
   SPRITE,
@@ -80,6 +81,8 @@ export class FusionSummaryUiHandler extends UiHandler {
   private renderRevision = 0;
   private renderingPage = FusionSummaryPage.SPRITE;
   private transitioning = false;
+  private menuRevision = 0;
+  private privateRewardMenu = false;
 
   constructor() {
     super(UiMode.FUSION_SUMMARY);
@@ -118,6 +121,8 @@ export class FusionSummaryUiHandler extends UiHandler {
     args: [party: PlayerPokemon[], selectCallback: FusionSummaryCallback, selectFilter?: PokemonSelectFilter],
   ): boolean {
     super.show(args);
+    this.menuRevision++;
+    this.privateRewardMenu = globalScene.phaseManager.getCurrentPhase().is("PrivateRewardPhase");
 
     this.party = args[0] ?? [];
     this.selectCallback = args[1] ?? null;
@@ -127,7 +132,8 @@ export class FusionSummaryUiHandler extends UiHandler {
       .filter(slotIndex => this.isEligibleSlot(slotIndex));
 
     if (this.eligibleSlotIndexes.length < 2) {
-      globalScene.time.delayedCall(1, () => this.finish(false));
+      const revision = this.menuRevision;
+      globalScene.time.delayedCall(1, () => { if (this.active && revision === this.menuRevision) this.finish(false); });
       return true;
     }
 
@@ -226,6 +232,10 @@ export class FusionSummaryUiHandler extends UiHandler {
 
   override clear(): void {
     super.clear();
+    this.menuRevision++;
+    this.renderRevision++;
+    this.selectCallback = null;
+    globalScene.tweens.killTweensOf([this.pageContainer, this.pageTransitionContainer]);
     this.fusionContainer?.setVisible(false);
     this.pageContainer?.removeAll(true);
     this.pageTransitionContainer?.removeAll(true);
@@ -268,7 +278,7 @@ export class FusionSummaryUiHandler extends UiHandler {
   }
 
   private broadcastTwoPlayerFusionCheckpoint(reason: string): void {
-    if (!globalScene.twoPlayerMode) {
+    if (!globalScene.twoPlayerMode || this.privateRewardMenu) {
       return;
     }
 
@@ -464,6 +474,7 @@ export class FusionSummaryUiHandler extends UiHandler {
   }
 
   private transitionToPage(previousPage: FusionSummaryPage, nextPage: FusionSummaryPage): void {
+    const revision = this.menuRevision;
     const navigationOffset = this.getPageTransitionOffset(previousPage, nextPage);
     const incomingPageContainer = this.pageTransitionContainer;
     const outgoingPageContainer = this.pageContainer;
@@ -487,6 +498,7 @@ export class FusionSummaryUiHandler extends UiHandler {
       duration: transitionDuration,
       ease: "Cubic.easeOut",
       onComplete: () => {
+        if (!this.active || revision !== this.menuRevision) return;
         outgoingPageContainer.removeAll(true);
         outgoingPageContainer.setPosition(0, 0);
         outgoingPageContainer.setVisible(false);
@@ -1179,33 +1191,38 @@ export class FusionSummaryUiHandler extends UiHandler {
   }
 
   private createFusionPreviewPokemon(body: PlayerPokemon, donor: PlayerPokemon): PlayerPokemon {
-    const previewPokemon = globalScene.addPlayerPokemon(
-      body.species,
-      body.level,
-      body.abilityIndex,
-      body.formIndex,
-      body.gender,
-      body.shiny,
-      body.variant,
-      body.ivs,
-      body.getNature(),
-      body,
-      pokemon => {
-        pokemon.fusionSpecies = donor.species;
-        pokemon.fusionFormIndex = donor.formIndex;
-        pokemon.fusionAbilityIndex = donor.abilityIndex;
-        pokemon.fusionShiny = donor.shiny;
-        pokemon.fusionVariant = donor.variant;
-        pokemon.fusionGender = donor.gender;
-        pokemon.fusionLuck = donor.luck;
-        pokemon.fusionCustomPokemonData = donor.customPokemonData;
-        pokemon.fusionTeraType = donor.getTeraType();
-      },
-    );
+    const rng = this.privateRewardMenu ? Phaser.Math.RND.state() : undefined;
+    try {
+      const previewPokemon = globalScene.addPlayerPokemon(
+        body.species,
+        body.level,
+        body.abilityIndex,
+        body.formIndex,
+        body.gender,
+        body.shiny,
+        body.variant,
+        body.ivs,
+        body.getNature(),
+        body,
+        pokemon => {
+          pokemon.fusionSpecies = donor.species;
+          pokemon.fusionFormIndex = donor.formIndex;
+          pokemon.fusionAbilityIndex = donor.abilityIndex;
+          pokemon.fusionShiny = donor.shiny;
+          pokemon.fusionVariant = donor.variant;
+          pokemon.fusionGender = donor.gender;
+          pokemon.fusionLuck = donor.luck;
+          pokemon.fusionCustomPokemonData = donor.customPokemonData;
+          pokemon.fusionTeraType = donor.getTeraType();
+        },
+      );
 
-    previewPokemon.setVisible(false);
-    previewPokemon.getBattleInfo().setVisible(false);
-    return previewPokemon;
+      previewPokemon.setVisible(false);
+      previewPokemon.getBattleInfo().setVisible(false);
+      return previewPokemon;
+    } finally {
+      if (rng !== undefined) Phaser.Math.RND.state(rng);
+    }
   }
 
   private copyFusionPaletteData(sprite: Phaser.GameObjects.Sprite, sourcePokemon: PlayerPokemon): void {
@@ -1517,14 +1534,16 @@ export class FusionSummaryUiHandler extends UiHandler {
 
   private showFinishConfirmation(acceptFusion: boolean): void {
     const ui = this.getUi();
+    const revision = this.menuRevision;
+    const alive = () => this.active && revision === this.menuRevision;
     ui.setOverlayMode(
       UiMode.CONFIRM,
       () => {
-        ui.revertMode().then(() => this.finish(acceptFusion));
+        if (alive()) ui.revertMode().then(() => { if (alive()) this.finish(acceptFusion); });
         return true;
       },
       () => {
-        ui.revertMode();
+        if (alive()) ui.revertMode();
         return true;
       },
     );

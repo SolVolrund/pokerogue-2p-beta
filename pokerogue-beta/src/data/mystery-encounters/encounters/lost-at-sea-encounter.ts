@@ -1,6 +1,7 @@
 import { CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES } from "#app/constants";
 import type { PlayerIndex } from "#app/battle-scene";
 import { globalScene } from "#app/global-scene";
+import { privatePartyBallot } from "#mystery-encounters/private-party-ballot";
 import { BiomeId } from "#enums/biome-id";
 import { MoveId } from "#enums/move-id";
 import { MysteryEncounterOptionMode } from "#enums/mystery-encounter-option-mode";
@@ -468,6 +469,18 @@ function getSecretRouteGuide(playerIndex: PlayerIndex): PlayerPokemon | undefine
 export const LostAtSeaEncounter: MysteryEncounter = MysteryEncounterBuilder.withEncounterType(
   MysteryEncounterType.LOST_AT_SEA,
 )
+  .withPrivateOpeningBallot(privatePartyBallot<LostAtSeaChoice>({
+    options: buildLostAtSeaPlayerOptions,
+    choices: playerIndex => ([1, 2, 3, 4] as const).map(optionIndex => {
+      const guidePokemon = getChoiceGuidePokemon(playerIndex, optionIndex);
+      return { optionIndex, value: { playerIndex, optionIndex, ...(guidePokemon ? { guidePokemon } : {}) } };
+    }),
+    accept: choices => {
+      const data = getLostAtSeaData();
+      Object.assign(data, { choices, skipSelectedDialogueOnce: true });
+      delete data.selectingPlayerIndex;
+    },
+  }))
   .withEncounterTier(MysteryEncounterTier.COMMON)
   .withSceneWaveRangeRequirement(...CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES)
   .withIntroSpriteConfigs([

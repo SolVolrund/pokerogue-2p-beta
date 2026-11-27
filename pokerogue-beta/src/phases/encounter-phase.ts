@@ -49,6 +49,7 @@ import { getGoldenBugNetSpecies } from "#mystery-encounters/encounter-pokemon-ut
 import { BattlePhase } from "#phases/battle-phase";
 import { achvs } from "#system/achv";
 import { PokemonData } from "#system/pokemon-data";
+import { isPenPalBoundItem, queuePenPalReveals } from "#utils/pen-pal-identity";
 import type { OptionSelectConfig, OptionSelectItem } from "#ui/abstract-option-select-ui-handler";
 import { applyClassicFinalBossBulkBonus } from "#utils/classic-final-boss-bulk";
 import {
@@ -173,6 +174,7 @@ export class EncounterPhase extends BattlePhase {
 
   private copyHeldItemsToEnemyClone(sourcePokemon: PlayerPokemon, targetPokemon: EnemyPokemon): void {
     for (const item of sourcePokemon.getHeldItems()) {
+      if (isPenPalBoundItem(item)) continue;
       const clonedItem = item.clone();
       if (clonedItem instanceof PokemonHeldItemModifier) {
         clonedItem.pokemonId = targetPokemon.id;
@@ -184,6 +186,7 @@ export class EncounterPhase extends BattlePhase {
 
   private createMewtwoFinalBossClone(sourcePokemon: PlayerPokemon, trainerSlot: TrainerSlot): EnemyPokemon {
     const dataSource = new PokemonData(sourcePokemon);
+    dataSource.penPal = undefined;
     dataSource.id = randSeedInt(4294967296);
     dataSource.player = false;
     dataSource.level = sourcePokemon.level;
@@ -1407,7 +1410,10 @@ export class EncounterPhase extends BattlePhase {
         }
       }
     }
-    handleTutorial(Tutorial.ACCESS_MENU).then(() => super.end());
+    handleTutorial(Tutorial.ACCESS_MENU).then(() => {
+      queuePenPalReveals();
+      super.end();
+    });
 
     globalScene.uiInputs?.broadcastTwoPlayerCheckpoint("encounter-generated");
     globalScene.phaseManager.pushNew("InitEncounterPhase");

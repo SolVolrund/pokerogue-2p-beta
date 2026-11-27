@@ -44,6 +44,7 @@ import { ThePokemonSalesmanEncounter } from "#mystery-encounters/the-pokemon-sal
 import { TheStrongStuffEncounter } from "#mystery-encounters/the-strong-stuff-encounter";
 import { TheWinstrateChallengeEncounter } from "#mystery-encounters/the-winstrate-challenge-encounter";
 import { TrainingSessionEncounter } from "#mystery-encounters/training-session-encounter";
+import { TyingTheKnotEncounter } from "#mystery-encounters/tying-the-knot-encounter";
 import { TrashToTreasureEncounter } from "#mystery-encounters/trash-to-treasure-encounter";
 import { UncommonBreedEncounter } from "#mystery-encounters/uncommon-breed-encounter";
 import { WeirdDreamEncounter } from "#mystery-encounters/weird-dream-encounter";
@@ -160,11 +161,12 @@ export const allMysteryEncounters: {
 const extremeBiomeEncounters: MysteryEncounterType[] = [];
 
 const nonExtremeBiomeEncounters: MysteryEncounterType[] = [
-  // MysteryEncounterType.FIELD_TRIP, Disabled
+  MysteryEncounterType.FIELD_TRIP,
   MysteryEncounterType.DANCING_LESSONS, // Is also in BADLANDS, DESERT, VOLCANO, WASTELAND, ABYSS
 ];
 
 const humanTransitableBiomeEncounters: MysteryEncounterType[] = [
+  MysteryEncounterType.TYING_THE_KNOT,
   MysteryEncounterType.PALLET_EXHIBITION,
   MysteryEncounterType.CAPTURE_CUSTOMIZER,
   MysteryEncounterType.MYSTERIOUS_CHALLENGERS,
@@ -307,6 +309,7 @@ export function initMysteryEncounters() {
   allMysteryEncounters[MysteryEncounterType.MINING] = MiningEncounter;
   allMysteryEncounters[MysteryEncounterType.LIFE_IS_WONDERFUL] = LifeIsWonderfulEncounter;
   allMysteryEncounters[MysteryEncounterType.PALLET_EXHIBITION] = PalletExhibitionEncounter;
+  allMysteryEncounters[MysteryEncounterType.TYING_THE_KNOT] = TyingTheKnotEncounter;
 
   // Add extreme encounters to biome map
   extremeBiomeEncounters.forEach(encounter => {

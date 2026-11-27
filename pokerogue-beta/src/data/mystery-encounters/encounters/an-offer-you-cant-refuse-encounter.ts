@@ -1,6 +1,8 @@
 import { CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES } from "#app/constants";
 import type { PlayerIndex } from "#app/battle-scene";
 import { globalScene } from "#app/global-scene";
+import { canReleaseSoulLinkPokemon } from "#utils/soul-link";
+import { privatePartyBallot } from "#mystery-encounters/private-party-ballot";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { allAbilities, modifierTypes } from "#data/data-lists";
 import { MysteryEncounterOptionMode } from "#enums/mystery-encounter-option-mode";
@@ -91,7 +93,9 @@ class PlayerOfferSellRequirement extends EncounterSceneRequirement {
   }
 
   override meetsRequirement(): boolean {
-    return getValidOfferPokemonCount(this.playerIndex) >= MIN_VALID_POKEMON_FOR_OFFER;
+    const pokemon = getHighestStatTotalPlayerPokemon(this.playerIndex, true, true);
+    return getValidOfferPokemonCount(this.playerIndex) >= MIN_VALID_POKEMON_FOR_OFFER
+      && !!pokemon && canReleaseSoulLinkPokemon(pokemon);
   }
 
   override getDialogueToken(): [string, string] {
@@ -305,7 +309,7 @@ async function resolveOfferChoice(choice: OfferChoice): Promise<void> {
 
   if (choice.optionIndex === 1) {
     const offeredPokemon = choice.pokemon ?? getOfferPlayerData(choice.playerIndex).strongestPokemon;
-    if (!offeredPokemon) {
+    if (!offeredPokemon || !canReleaseSoulLinkPokemon(offeredPokemon)) {
       return;
     }
     addOfferMoney(choice.price ?? getOfferPlayerData(choice.playerIndex).price, choice.playerIndex);
@@ -345,6 +349,22 @@ async function runOfferChoices(): Promise<boolean> {
 export const AnOfferYouCantRefuseEncounter: MysteryEncounter = MysteryEncounterBuilder.withEncounterType(
   MysteryEncounterType.AN_OFFER_YOU_CANT_REFUSE,
 )
+  .withPrivateOpeningBallot(privatePartyBallot<OfferChoice>({
+    options: buildOfferOptions,
+    prepareMenu: setOfferTokens,
+    choices: playerIndex => {
+      const data = getOfferPlayerData(playerIndex);
+      return ([1, 2, 3] as const).map(optionIndex => ({
+        optionIndex,
+        value: {
+          playerIndex, optionIndex,
+          ...(optionIndex === 1 ? { pokemon: data.strongestPokemon, price: data.price } : {}),
+          ...(optionIndex === 2 ? { pokemon: data.extortionPokemon, price: data.price, moveOrAbility: data.moveOrAbility } : {}),
+        },
+      }));
+    },
+    accept: choices => Object.assign(getOfferData(), { choices, skipSelectedDialogueOnce: true }),
+  }))
   .withEncounterTier(MysteryEncounterTier.GREAT)
   .withSceneWaveRangeRequirement(...CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES)
   .withSceneRequirement(new OfferSpawnRequirement()) // At least one player must have 2+ valid Pokemon

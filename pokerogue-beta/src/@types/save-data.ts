@@ -43,6 +43,7 @@ export interface SystemSaveData {
   achvUnlocks: AchvUnlocks;
   voucherUnlocks: VoucherUnlocks;
   computerPartnerUnlocks?: Partial<Record<ComputerPartnerKey, number>>;
+  defeatedFinalBosses?: SpeciesId[];
   computerPartnerProgress?: Partial<Record<ComputerPartnerKey, ComputerPartnerProgressData>>;
   dejaVuGhosts?: Partial<Record<string, DejaVuGhostData>>;
   voucherCounts: VoucherCounts;
@@ -179,6 +180,7 @@ export interface SessionSaveData {
   mysteryEncounterType: MysteryEncounterType | -1; // Only defined when current wave is ME,
   // TODO: This can be `undefined` - reflect that in the type signature
   mysteryEncounterSaveData: MysteryEncounterSaveData;
+  finalBossPool?: SpeciesId[];
   /**
    * Counts the amount of pokemon fainted in your party during the current arena encounter.
    */

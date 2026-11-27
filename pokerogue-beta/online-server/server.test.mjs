@@ -8,6 +8,802 @@ import { createOnlineServer } from "./server.mjs";
 const protocol = "pokerogue-online-v1";
 const buildId = "test-build";
 
+for (const [capability, prefix] of [["privateEpTrainerEncounterV1", "encounter"], ["privateEpWildEncounterV1", "wild-encounter"]])
+for (const count of [2, 3]) for (const legacy of [undefined, "p2", "ep"]) {
+  test(`EP ${prefix} synchronize absent players (${count} players, legacy=${legacy ?? "none"})`, async t => {
+    const f = await fixture(t);
+    const cap = { privateEpFightV1: true, privateDeferredMoveV1: true, [capability]: true };
+    const { member, client: host } = await f.host(count, true, cap);
+    const peers = [host];
+    for (const seat of [...Array.from({ length: count - 1 }, (_, i) => `p${i + 2}`), "ep"]) {
+      const peer = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat }),
+        { ...cap, [capability]: seat !== legacy });
+      peer.title(); peers.push(peer);
+    }
+    const status = await host.next(m => m.type === "status" && m.ready);
+    assert.equal(status[capability], !legacy);
+    assert.equal(status.privateEpSeats, count + 1);
+    host.send("input-accepted", { authoritySequence: 1 });
+    await peers.at(-1).next(m => m.kind === "input-accepted");
+    const key = `ep:${prefix}:1:1:["seed",20,1,100,200,0]`;
+    if (legacy) {
+      const closed = once(host.socket, "close");
+      host.control("private-draft", { key });
+      assert.equal((await closed)[0], 1008);
+      return;
+    }
+    for (const peer of peers) peer.control("private-draft", { key });
+    const picks = peers.map((_, i) => i === 1 ? [{ actor: 100, slot: 0, move: 33, target: 3 }]
+      : i === count ? [{ actor: 200, slot: 0, move: 33, target: 1 }, { actor: 201, kind: "medicine", typeId: "POTION", targetId: 201 }]
+      : [{ actor: -i - 1, kind: "autoFight" }]);
+    for (const round of [key, key + ":review"]) {
+      // P1 sits out, but its acknowledgement is still required before replay.
+      for (let i = 1; i < peers.length; i++) peers[i].control("private-fight", { key: round, pick: picks[i] });
+      await delay(25);
+      assert.ok(!host.messages.some(m => m.type === "private-fight-result" && m.key === round));
+      host.control("private-fight", { key: round, pick: picks[0] });
+      for (const peer of peers) assert.deepEqual((await peer.next(m => m.type === "private-fight-result" && m.key === round)).picks, picks);
+    }
+    const nextKey = key + ":next";
+    for (const peer of peers) peer.control("private-draft", { key: nextKey });
+    peers.at(-1).control("private-pause", { key: nextKey });
+    for (const peer of peers) assert.equal((await peer.next(m => m.type === "private-paused")).owner, "ep");
+  });
+}
+
+for (const count of [2, 3]) for (const legacy of [undefined, "p2", "ep"]) {
+  test(`EP opening switches negotiate every seat (${count} players, legacy=${legacy ?? "none"})`, async t => {
+    const f = await fixture(t);
+    const cap = { privateContestV1: true, privateMenuObserversV1: true,
+      privateOpeningSwitchV1: true, privateEpOpeningSwitchV1: true };
+    const { member, client: host } = await f.host(count, true, cap);
+    const peers = [host];
+    for (const seat of [...Array.from({ length: count - 1 }, (_, i) => `p${i + 2}`), "ep"]) {
+      const peer = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat }),
+        { ...cap, privateEpOpeningSwitchV1: seat !== legacy });
+      peer.title(); peers.push(peer);
+    }
+    const status = await host.next(m => m.type === "status" && m.ready);
+    assert.equal(status.privateOpeningSwitchV1, !legacy);
+    assert.equal(status.privateContestSeats, count);
+    if (legacy) return;
+    const observer = peers.at(-1), players = peers.slice(0, count);
+    host.send("input-accepted", { authoritySequence: 1 });
+    await observer.next(m => m.kind === "input-accepted");
+    const key = 'contest:["seed",2,"opening-switch",0]';
+    for (const peer of peers) peer.control("private-draft", { key });
+    const picks = players.map((_, i) => i ? 100 + i : -1);
+    for (const round of [key, key + ":review"]) {
+      for (let i = 0; i < players.length; i++) players[i].control("private-fight", { key: round, pick: picks[i] });
+      await delay(25);
+      assert.ok(!host.messages.some(m => m.type === "private-fight-result" && m.key === round));
+      observer.control("private-fight", { key: round, pick: -1 });
+      for (const peer of peers) assert.deepEqual((await peer.next(m => m.type === "private-fight-result" && m.key === round)).picks, picks);
+    }
+    const retry = 'contest:["seed",3,"opening-switch",0]';
+    for (const peer of peers) peer.control("private-draft", { key: retry });
+    observer.control("private-pause", { key: retry });
+    for (const peer of peers) assert.equal((await peer.next(m => m.type === "private-paused")).owner, "ep");
+  });
+}
+
+for (const count of [2, 3]) test(`EP observes ${count}-player rewards and ballots without becoming a chooser`, async t => {
+  const f = await fixture(t);
+  const cap = { privateMenuObserversV1: true, privateRewardV1: true, privateContestV1: true,
+    privateEventVotesV1: true, privateEventVotesV2: true, privateOpeningSwitchV1: true };
+  const { member, client: host } = await f.host(count, true, cap);
+  const peers = [host];
+  for (const seat of [...Array.from({ length: count - 1 }, (_, i) => `p${i + 2}`), "ep"]) {
+    const peer = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat }), cap);
+    peer.title(); peers.push(peer);
+  }
+  const observer = peers.at(-1), players = peers.slice(0, count);
+  const status = await host.next(m => m.type === "status" && m.ready);
+  assert.equal(status.privateMenuObserversV1, true);
+  assert.equal(status.privateRewardV1, true);
+  assert.equal(status.privateContestSeats, count);
+  assert.equal(status.privateEventVotesV2, true);
+  assert.equal(status.privateOpeningSwitchV1, false);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await observer.next(m => m.kind === "input-accepted");
+  const key = "reward:ep-reuse";
+  for (const peer of peers) peer.control("reward-open", { key });
+  for (const peer of peers) await peer.next(m => m.type === "reward-ready");
+  players.at(-1).control("reward-action", { key, playerIndex: 0, action: { kind: "skip", revision: 0 } });
+  for (const peer of peers) {
+    const proposal = await peer.next(m => m.type === "reward-propose");
+    assert.equal(proposal.playerIndex, count - 1);
+    if (peer !== observer) peer.control("reward-review", { key, sequence: 1, accepted: true, digest: "before" });
+  }
+  await delay(30);
+  assert.ok(!host.messages.some(m => m.type === "reward-commit"));
+  observer.control("reward-review", { key, sequence: 1, accepted: true, digest: "before" });
+  for (const peer of peers) {
+    await peer.next(m => m.type === "reward-commit");
+    peer.control("reward-applied", { key, sequence: 1, terminal: true, digest: "after" });
+  }
+  for (const peer of peers) await peer.next(m => m.type === "reward-result");
+
+  const ballot = "contest:ep-reuse";
+  for (const peer of peers) peer.control("private-draft", { key: ballot });
+  const choices = players.map((_, i) => i + 3);
+  for (const round of [ballot, ballot + ":review"]) {
+    for (let i = 0; i < players.length; i++) players[i].control("private-fight", { key: round, pick: choices[i] });
+    await delay(30);
+    assert.ok(!host.messages.some(m => m.type === "private-fight-result" && m.key === round));
+    observer.control("private-fight", { key: round, pick: -1 });
+    for (const peer of peers) assert.deepEqual((await peer.next(m => m.type === "private-fight-result" && m.key === round)).picks, choices);
+  }
+  const paused = ballot + ":pause";
+  for (const peer of peers) peer.control("private-draft", { key: paused });
+  observer.control("private-pause", { key: paused });
+  for (const peer of peers) assert.equal((await peer.next(m => m.type === "private-paused")).owner, "ep");
+});
+
+test("EP menu reuse stays disabled when any member lacks observer support", async t => {
+  const f = await fixture(t);
+  const cap = { privateMenuObserversV1: true, privateRewardV1: true, privateContestV1: true };
+  const { member, client: host } = await f.host(2, true, cap);
+  for (const seat of ["p2", "ep"]) {
+    const peer = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat }),
+      { ...cap, privateMenuObserversV1: seat !== "ep" });
+    peer.title();
+  }
+  const status = await host.next(m => m.type === "status" && m.ready);
+  assert.equal(status.privateMenuObserversV1, false);
+  assert.equal(status.privateRewardV1, false);
+  assert.equal(status.privateContestSeats, 0);
+});
+
+for (const kind of ["reward", "vote"]) test(`EP cannot inject a ${kind} choice into player menus`, async t => {
+  const f = await fixture(t);
+  const cap = { privateMenuObserversV1: true, privateRewardV1: true, privateContestV1: true, privateEventVotesV1: true };
+  const { member, client: host } = await f.host(2, true, cap);
+  const guest = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: "p2" }), cap);
+  const ep = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: "ep" }), cap);
+  guest.title(); ep.title();
+  await host.next(m => m.type === "status" && m.ready);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await ep.next(m => m.kind === "input-accepted");
+  const closed = once(ep.socket, "close");
+  if (kind === "vote") {
+    ep.control("private-fight", { key: "contest:unanimous:ep", pick: 1 });
+  } else {
+    const key = "reward:ep-inject";
+    for (const peer of [host, guest, ep]) peer.control("reward-open", { key });
+    await ep.next(m => m.type === "reward-ready");
+    ep.control("reward-action", { key, action: { kind: "skip", revision: 0 } });
+  }
+  await closed;
+  assert.ok(!host.messages.some(m => m.type === "private-vetoed" || m.type === "reward-propose"));
+});
+
+for (const [count, ep, swap, release] of [[2, false, false], [3, false, false], [3, true, false], [2, false, true], [3, false, true], [3, true, true], [2, false, false, true], [3, false, false, true], [3, true, false, true]]) test(`battle team edits hold turn/pause barriers (${count} players, EP=${ep}, swap=${swap}, release=${!!release})`, async t => {
+  const f = await fixture(t);
+  const cap = { privateTurnV7: true, privateTripleFightV1: true, privateEpFightV1: true, privateBattleTeamEditV1: true, privateMoveEditV1: true, privateBattleHardcoreReleaseV1: true };
+  const { member, client: host } = await f.host(count, ep, cap);
+  const peers = [host];
+  for (const seat of [...Array.from({ length: count - 1 }, (_, i) => `p${i + 2}`), ...(ep ? ["ep"] : [])]) {
+    const peer = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat }), cap);
+    peer.title(); peers.push(peer);
+  }
+  assert.equal((await host.next(m => m.type === "status" && m.ready)).privateBattleTeamEditV1, true);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await peers[1].next(m => m.kind === "input-accepted");
+  const begin = async key => {
+    for (const peer of peers) {
+      peer.control("private-draft", { key });
+      peer.control("battle-team-open", { key });
+    }
+    for (const peer of peers) await peer.next(m => m.type === "battle-team-ready" && m.key === key);
+  };
+  const reviewEdit = async key => {
+    for (const peer of peers) {
+      const p = await peer.next(m => m.type === "battle-team-propose" && m.key === key);
+      assert.equal(p.playerIndex, count - 1);
+      peer.control("battle-team-review", { key, sequence: p.sequence, accepted: true, digest: "before" });
+    }
+    for (const peer of peers) await peer.next(m => m.type === "battle-team-commit" && m.key === key);
+  };
+  const finishEdit = async key => {
+    for (const peer of peers) peer.control("battle-team-applied", { key, sequence: 1, terminal: false, digest: "after" });
+    for (const peer of peers) assert.equal((await peer.next(m => m.type === "battle-team-result" && m.key === key)).accepted, true);
+  };
+  const key = ep ? "ep:team-turn" : "team-turn";
+  await begin(key);
+  const picks = peers.map((_, i) => ({ actor: i + 1, slot: 0, move: 33, target: 1 }));
+  // P1 locks first, but the last human still edits before committing their action.
+  host.control("private-fight", { key, pick: ep ? [picks[0]] : picks[0] });
+  peers[count - 1].control("battle-team-action", { key, playerIndex: 0,
+    action: release ? { kind: "release-fainted", revision: 0, pokemonId: 12 }
+      : swap ? { kind: "swap-moves", revision: 0, pokemonId: 12, movesKey: "100:123", from: 0, to: 1 }
+      : { kind: "rename", revision: 0, pokemonId: 12, nickname: "U3Byb3V0" } });
+  await reviewEdit(key);
+  for (let i = 1; i < peers.length; i++) peers[i].control("private-fight", { key, pick: ep ? [picks[i]] : picks[i] });
+  await delay(30);
+  for (const peer of peers) assert.ok(!peer.messages.some(m => m.type === "private-fight-result"));
+  await finishEdit(key);
+  for (const peer of peers) assert.deepEqual((await peer.next(m => m.type === "private-fight-result")).picks, ep ? picks.map(p => [p]) : picks);
+  for (let i = 0; i < peers.length; i++) peers[i].control("private-fight", { key: key + ":review", pick: ep ? [picks[i]] : picks[i] });
+  for (const peer of peers) await peer.next(m => m.type === "private-fight-result" && m.key.endsWith(":review"));
+  const pausedKey = key + ":pause";
+  await begin(pausedKey);
+  peers[count - 1].control("battle-team-action", { key: pausedKey,
+    action: { kind: "set-evolution-paused", revision: 0, pokemonId: 12, paused: true } });
+  await reviewEdit(pausedKey);
+  host.control("private-pause", { key: pausedKey });
+  await delay(30);
+  for (const peer of peers) assert.ok(!peer.messages.some(m => m.type === "private-paused"));
+  await finishEdit(pausedKey);
+  for (const peer of peers) assert.equal((await peer.next(m => m.type === "private-paused")).owner, 0);
+  peers[count - 1].control("battle-team-action", { key: pausedKey,
+    action: { kind: "rename", revision: 1, pokemonId: 12, nickname: "" } });
+  await begin(key + ":retry");
+  for (const peer of peers) assert.ok(!peer.messages.some(m => m.type === "battle-team-propose"));
+});
+
+test("battle editing remains unavailable in mixed-capability lobbies", async t => {
+  const f = await fixture(t);
+  const { member, client: host } = await f.host(2, false, { privateTurnV7: true, privateBattleTeamEditV1: true });
+  const guest = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: "p2" }), { privateTurnV7: true });
+  guest.title();
+  assert.equal((await host.next(m => m.type === "status" && m.ready)).privateBattleTeamEditV1, false);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await guest.next(m => m.kind === "input-accepted");
+  const closed = once(host.socket, "close");
+  host.control("battle-team-open", { key: "test" });
+  assert.equal((await closed)[0], 1008);
+});
+
+for (const mode of ["mixed", "reward", "ep"]) test(`Hardcore battle release rejects ${mode} actions`, async t => {
+  const f = await fixture(t);
+  const cap = { privateTurnV7: true, privateEpFightV1: true, privateBattleTeamEditV1: true,
+    privateRewardV1: true, privateBattleHardcoreReleaseV1: true };
+  const { member, client: host } = await f.host(2, mode === "ep", cap);
+  const guest = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: "p2" }),
+    { ...cap, privateBattleHardcoreReleaseV1: mode !== "mixed" });
+  guest.title();
+  const peers = [host, guest];
+  if (mode === "ep") {
+    const ep = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: "ep" }), cap);
+    ep.title(); peers.push(ep);
+  }
+  const status = await host.next(m => m.type === "status" && m.ready);
+  assert.equal(status.privateBattleHardcoreReleaseV1, mode !== "mixed");
+  host.send("input-accepted", { authoritySequence: 1 });
+  await guest.next(m => m.kind === "input-accepted");
+  const key = mode === "ep" ? "ep:release" : "reward:release:test";
+  const reward = mode === "reward";
+  for (const peer of peers) {
+    if (!reward) peer.control("private-draft", { key });
+    peer.control(reward ? "reward-open" : "battle-team-open", { key });
+  }
+  for (const peer of peers) await peer.next(m => m.type === (reward ? "reward-ready" : "battle-team-ready"));
+  const sender = mode === "ep" ? peers[2] : host;
+  const closed = once(sender.socket, "close");
+  sender.control(reward ? "reward-action" : "battle-team-action", { key,
+    action: { kind: "release-fainted", revision: 0, pokemonId: 12 } });
+  assert.equal((await closed)[0], 1008);
+});
+
+for (const count of [2, 3]) test(`${count} players negotiate team editing and serialize edits with shopping`, async t => {
+  const f = await fixture(t);
+  const cap = { privateRewardV1: true, privateRewardTeamEditV1: true, privateMoveEditV1: true };
+  const { member, client: host } = await f.host(count, false, cap);
+  const peers = [host];
+  for (let seat = 2; seat <= count; seat++) {
+    const peer = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: `p${seat}` }), cap);
+    peer.title(); peers.push(peer);
+  }
+  assert.equal((await host.next(m => m.type === "status" && m.ready)).privateRewardTeamEditV1, true);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await peers[1].next(m => m.kind === "input-accepted");
+  const key = "reward:team";
+  for (const peer of peers) peer.control("reward-open", { key });
+  for (const peer of peers) await peer.next(m => m.type === "reward-ready");
+  const actions = [
+    { kind: "rename", revision: 0, pokemonId: 123, nickname: Buffer.from("Sprout").toString("base64") },
+    { kind: "set-evolution-paused", revision: 1, pokemonId: 123, paused: true },
+    { kind: "buy", revision: 0, option: 0, bag: true },
+    { kind: "swap-moves", revision: 2, pokemonId: 123, movesKey: "100:123", from: 0, to: 3 },
+    { kind: "delete-move", revision: 3, pokemonId: 123, movesKey: "100:456", from: 1 },
+  ];
+  for (const [index, action] of actions.entries()) {
+    const sender = index === 2 ? 0 : count - 1;
+    peers[sender].control("reward-action", { key, playerIndex: 0, action });
+    for (const peer of peers) {
+      const proposal = await peer.next(m => m.type === "reward-propose");
+      assert.equal(proposal.playerIndex, sender);
+      assert.deepEqual(proposal.action, action);
+      peer.control("reward-review", { key, sequence: proposal.sequence, accepted: true, digest: `before${index}` });
+    }
+    for (const peer of peers) {
+      const commit = await peer.next(m => m.type === "reward-commit");
+      peer.control("reward-applied", { key, sequence: commit.sequence, terminal: false, digest: `after${index}` });
+    }
+    for (const peer of peers) assert.equal((await peer.next(m => m.type === "reward-result")).accepted, true);
+  }
+});
+
+for (const battle of [false, true]) test(`mixed rooms reject move edits without disabling existing team edits (battle=${battle})`, async t => {
+  const f = await fixture(t);
+  const cap = { privateTurnV7: true, privateBattleTeamEditV1: true, privateRewardV1: true, privateRewardTeamEditV1: true };
+  const { member, client: host } = await f.host(2, false, { ...cap, privateMoveEditV1: true });
+  const guest = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: "p2" }), cap);
+  guest.title();
+  const status = await host.next(m => m.type === "status" && m.ready);
+  assert.equal(status.privateMoveEditV1, false);
+  assert.equal(status.privateBattleTeamEditV1, true);
+  assert.equal(status.privateRewardTeamEditV1, true);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await guest.next(m => m.kind === "input-accepted");
+  const key = "reward:move-edit:mixed";
+  for (const peer of [host, guest]) {
+    if (battle) peer.control("private-draft", { key });
+    peer.control(battle ? "battle-team-open" : "reward-open", { key });
+  }
+  for (const peer of [host, guest]) await peer.next(m => m.type === (battle ? "battle-team-ready" : "reward-ready"));
+  const closed = once(host.socket, "close");
+  host.control(battle ? "battle-team-action" : "reward-action", { key,
+    action: { kind: "swap-moves", revision: 0, pokemonId: 123, movesKey: "100:123", from: 0, to: 1 } });
+  assert.equal((await closed)[0], 1008);
+});
+
+test("a mixed room keeps private rewards but rejects unnegotiated team edits", async t => {
+  const f = await fixture(t);
+  const { member, client: host } = await f.host(2, false, { privateRewardV1: true, privateRewardTeamEditV1: true });
+  const guest = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: "p2" }), { privateRewardV1: true });
+  guest.title();
+  const status = await host.next(m => m.type === "status" && m.ready);
+  assert.equal(status.privateRewardV1, true);
+  assert.equal(status.privateRewardTeamEditV1, false);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await guest.next(m => m.kind === "input-accepted");
+  const closed = once(host.socket, "close");
+  host.control("reward-action", { key: "reward:team", action: { kind: "rename", revision: 0, pokemonId: 123, nickname: "" } });
+  assert.equal((await closed)[0], 1008);
+});
+
+for (const count of [2, 3]) test(`${count} players negotiate private reward items and commit seat-owned transactions`, async t => {
+  const f = await fixture(t);
+  const cap = { privateRewardV1: true, privateRewardProgressionV1: true, privateRewardItemsV1: true };
+  const { member, client: host } = await f.host(count, false, cap);
+  const peers = [host];
+  for (let seat = 2; seat <= count; seat++) {
+    const peer = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: `p${seat}` }), cap);
+    peer.title();
+    peers.push(peer);
+  }
+  const status = await host.next(m => m.type === "status" && m.ready && m.privateRewardV1);
+  assert.equal(status.privateRewardProgressionV1, true);
+  assert.equal(status.privateRewardItemsV1, true);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await peers[1].next(m => m.kind === "input-accepted");
+  const key = "reward:wave1";
+  for (const peer of peers) peer.control("reward-open", { key });
+  for (const peer of peers) await peer.next(m => m.type === "reward-ready");
+  peers.at(-1).control("reward-action", { key, playerIndex: 0, action: { kind: "pick", option: 0, revision: 0, pokemonId: 123, rememberMoveId: 500 } });
+  for (const peer of peers) {
+    const proposal = await peer.next(m => m.type === "reward-propose");
+    assert.equal(proposal.playerIndex, count - 1);
+    peer.control("reward-review", { key, sequence: proposal.sequence, accepted: true, digest: "before" });
+  }
+  for (const peer of peers) {
+    const commit = await peer.next(m => m.type === "reward-commit");
+    peer.control("reward-applied", { key, sequence: commit.sequence, terminal: true, digest: "after" });
+  }
+  for (const peer of peers) assert.equal((await peer.next(m => m.type === "reward-result")).accepted, true);
+  for (const peer of peers) peer.control("reward-open", { key: "reward:wave2" });
+  for (const peer of peers) assert.equal((await peer.next(m => m.type === "reward-ready")).key, "reward:wave2");
+});
+
+for (const count of [2, 3]) test(`${count} players negotiate private reward forms and select their own forms`, async t => {
+  const f = await fixture(t);
+  const cap = { privateRewardV1: true, privateRewardProgressionV1: true, privateRewardFormsV1: true };
+  const { member, client: host } = await f.host(count, false, cap);
+  const peers = [host];
+  for (let seat = 2; seat <= count; seat++) {
+    const peer = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: `p${seat}` }), cap);
+    peer.title();
+    peers.push(peer);
+  }
+  assert.equal((await host.next(m => m.type === "status" && m.ready)).privateRewardFormsV1, true);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await peers[1].next(m => m.kind === "input-accepted");
+  const key = "reward:forms";
+  for (const peer of peers) peer.control("reward-open", { key });
+  for (const peer of peers) await peer.next(m => m.type === "reward-ready");
+  peers.at(-1).control("reward-action", { key, playerIndex: 0,
+    action: { kind: "select-form", revision: 0, pokemonId: 123, item: 40, formIndex: 2 } });
+  for (const peer of peers) {
+    const proposal = await peer.next(m => m.type === "reward-propose");
+    assert.equal(proposal.playerIndex, count - 1);
+    peer.control("reward-review", { key, sequence: proposal.sequence, accepted: true, digest: "before" });
+  }
+  for (const peer of peers) {
+    const commit = await peer.next(m => m.type === "reward-commit");
+    peer.control("reward-applied", { key, sequence: commit.sequence, terminal: false, digest: "after" });
+  }
+  for (const peer of peers) assert.equal((await peer.next(m => m.type === "reward-result")).accepted, true);
+});
+
+for (const count of [2, 3]) test(`${count} players negotiate and commit pen-pal switches`, async t => {
+  const f = await fixture(t);
+  const cap = { privateRewardV1: true, privateRewardProgressionV1: true, privateRewardFormsV1: true, privateRewardPenPalFormsV1: true };
+  const { member, client: host } = await f.host(count, false, cap);
+  const peers = [host];
+  for (let seat = 2; seat <= count; seat++) {
+    const peer = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: `p${seat}` }), cap);
+    peer.title();
+    peers.push(peer);
+  }
+  assert.equal((await host.next(m => m.type === "status" && m.ready)).privateRewardPenPalFormsV1, true);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await peers[1].next(m => m.kind === "input-accepted");
+  const key = "reward:pen-pal";
+  for (const peer of peers) peer.control("reward-open", { key });
+  for (const peer of peers) await peer.next(m => m.type === "reward-ready");
+  peers.at(-1).control("reward-action", { key, playerIndex: 0,
+    action: { kind: "pen-pal-form", revision: 0, pokemonId: 123, reveal: true } });
+  for (const peer of peers) {
+    const proposal = await peer.next(m => m.type === "reward-propose");
+    assert.equal(proposal.playerIndex, count - 1);
+    peer.control("reward-review", { key, sequence: proposal.sequence, accepted: true, digest: "before" });
+  }
+  for (const peer of peers) {
+    const commit = await peer.next(m => m.type === "reward-commit");
+    peer.control("reward-applied", { key, sequence: commit.sequence, terminal: false, digest: "after" });
+  }
+  for (const peer of peers) assert.equal((await peer.next(m => m.type === "reward-result")).accepted, true);
+});
+
+test("mixed pen-pal capabilities retain ordinary forms but reject pen-pal switches", async t => {
+  const f = await fixture(t);
+  const cap = { privateRewardV1: true, privateRewardProgressionV1: true, privateRewardFormsV1: true, privateRewardPenPalFormsV1: true };
+  const { member, client: host } = await f.host(2, false, cap);
+  const guest = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: "p2" }), { ...cap, privateRewardPenPalFormsV1: false });
+  guest.title();
+  const status = await host.next(m => m.type === "status" && m.ready);
+  assert.equal(status.privateRewardFormsV1, true);
+  assert.equal(status.privateRewardPenPalFormsV1, false);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await guest.next(m => m.kind === "input-accepted");
+  const closed = once(host.socket, "close");
+  host.control("reward-action", { key: "reward:pen-pal", action: { kind: "pen-pal-form", revision: 0, pokemonId: 123, reveal: true } });
+  assert.equal((await closed)[0], 1008);
+});
+
+test("mixed form capabilities retain private rewards but reject form edits", async t => {
+  const f = await fixture(t);
+  const cap = { privateRewardV1: true, privateRewardProgressionV1: true, privateRewardFormsV1: true };
+  const { member, client: host } = await f.host(2, false, cap);
+  const guest = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: "p2" }),
+    { privateRewardV1: true, privateRewardProgressionV1: true });
+  guest.title();
+  const status = await host.next(m => m.type === "status" && m.ready);
+  assert.equal(status.privateRewardV1, true);
+  assert.equal(status.privateRewardFormsV1, false);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await guest.next(m => m.kind === "input-accepted");
+  const closed = once(host.socket, "close");
+  host.control("reward-action", { key: "reward:forms",
+    action: { kind: "set-form-item", revision: 0, pokemonId: 123, item: 40, active: false } });
+  assert.equal((await closed)[0], 1008);
+});
+
+for (const count of [2, 3]) test(`${count} players negotiate DNA Splicers and commit owned fusion choices`, async t => {
+  const f = await fixture(t);
+  const cap = { privateRewardV1: true, privateRewardProgressionV1: true, privateRewardFusionV1: true };
+  const { member, client: host } = await f.host(count, false, cap);
+  const peers = [host];
+  for (let seat = 2; seat <= count; seat++) {
+    const peer = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: `p${seat}` }), cap);
+    peer.title();
+    peers.push(peer);
+  }
+  assert.equal((await host.next(m => m.type === "status" && m.ready)).privateRewardFusionV1, true);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await peers[1].next(m => m.kind === "input-accepted");
+  const key = "reward:fusion";
+  for (const peer of peers) peer.control("reward-open", { key });
+  for (const peer of peers) await peer.next(m => m.type === "reward-ready");
+  const choices = { statPrimary: "body", bodyTypeSlot: 0, donorTypeSlot: 0, teraSource: "body",
+    abilitySource: "donor", natureMode: "mixed", passiveSource: "donor", moves: [33, 45] };
+  peers.at(-1).control("reward-action", { key, playerIndex: 0,
+    action: { kind: "pick", revision: 0, option: 0, pokemonId: 123, fusion: { donorId: 456, choices } } });
+  for (const peer of peers) {
+    const proposal = await peer.next(m => m.type === "reward-propose");
+    assert.equal(proposal.playerIndex, count - 1);
+    assert.deepEqual(proposal.action.fusion.choices, choices);
+    peer.control("reward-review", { key, sequence: proposal.sequence, accepted: true, digest: "before" });
+  }
+  for (const peer of peers) {
+    const commit = await peer.next(m => m.type === "reward-commit");
+    peer.control("reward-applied", { key, sequence: commit.sequence, terminal: false, digest: "after" });
+  }
+  for (const peer of peers) assert.equal((await peer.next(m => m.type === "reward-result")).accepted, true);
+});
+
+for (const count of [2, 3]) test(`${count} players negotiate unsplice and release and authenticate the owner`, async t => {
+  const f = await fixture(t);
+  const cap = { privateRewardV1: true, privateRewardProgressionV1: true, privateRewardPartyActionsV1: true };
+  const { member, client: host } = await f.host(count, false, cap);
+  const peers = [host];
+  for (let seat = 2; seat <= count; seat++) {
+    const peer = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: `p${seat}` }), cap);
+    peer.title();
+    peers.push(peer);
+  }
+  assert.equal((await host.next(m => m.type === "status" && m.ready)).privateRewardPartyActionsV1, true);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await peers[1].next(m => m.kind === "input-accepted");
+  const key = "reward:party-actions";
+  for (const peer of peers) peer.control("reward-open", { key });
+  for (const peer of peers) await peer.next(m => m.type === "reward-ready");
+  for (const [revision, kind] of ["unsplice", "release"].entries()) {
+    const action = { kind, revision, pokemonId: 123 };
+    peers.at(-1).control("reward-action", { key, playerIndex: 0, action });
+    for (const peer of peers) {
+      const proposal = await peer.next(m => m.type === "reward-propose");
+      assert.equal(proposal.playerIndex, count - 1);
+      assert.deepEqual(proposal.action, action);
+      peer.control("reward-review", { key, sequence: proposal.sequence, accepted: true, digest: `before-${revision}` });
+    }
+    for (const peer of peers) {
+      const commit = await peer.next(m => m.type === "reward-commit");
+      peer.control("reward-applied", { key, sequence: commit.sequence, terminal: false, digest: `after-${revision}` });
+    }
+    for (const peer of peers) assert.equal((await peer.next(m => m.type === "reward-result")).accepted, true);
+  }
+});
+
+for (const kind of ["unsplice", "release"]) test(`mixed party-action rooms reject ${kind}`, async t => {
+  const f = await fixture(t);
+  const { member, client: host } = await f.host(2, false,
+    { privateRewardV1: true, privateRewardProgressionV1: true, privateRewardPartyActionsV1: true });
+  const guest = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: "p2" }),
+    { privateRewardV1: true, privateRewardProgressionV1: true });
+  guest.title();
+  const status = await host.next(m => m.type === "status" && m.ready);
+  assert.equal(status.privateRewardV1, true);
+  assert.equal(status.privateRewardPartyActionsV1, false);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await guest.next(m => m.kind === "input-accepted");
+  const closed = once(host.socket, "close");
+  host.control("reward-action", { key: "reward:party-actions", action: { kind, revision: 0, pokemonId: 123 } });
+  assert.equal((await closed)[0], 1008);
+});
+
+for (const count of [2, 3]) test(`${count} players negotiate trades independently of inventory support`, async t => {
+  const f = await fixture(t);
+  const cap = { privateRewardV1: true, privateRewardProgressionV1: true, privateRewardTradeV1: true };
+  const { member, client: host } = await f.host(count, false, cap);
+  const peers = [host];
+  for (let seat = 2; seat <= count; seat++) {
+    const peer = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: `p${seat}` }), cap);
+    peer.title(); peers.push(peer);
+  }
+  const status = await host.next(m => m.type === "status" && m.ready);
+  assert.equal(status.privateRewardTradeV1, true);
+  assert.equal(status.privateRewardInventoryV1, false);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await peers[1].next(m => m.kind === "input-accepted");
+  const key = "reward:trade";
+  for (const peer of peers) peer.control("reward-open", { key });
+  for (const peer of peers) await peer.next(m => m.type === "reward-ready");
+  for (const [sender, action] of [
+    [count - 1, { kind: "trade-offer", revision: 0, targetOwner: 0, pokemonId: 123, targetId: 456,
+      pokemonKey: "100:1234", targetKey: "100:5678" }],
+    [0, { kind: "trade-answer", revision: 0, offerId: `${count - 1}:0`, accept: true }],
+    [count - 1, { kind: "trade-cancel", revision: 2, offerId: `${count - 1}:1` }],
+  ]) {
+    peers[sender].control("reward-action", { key, playerIndex: (sender + 1) % count, action });
+    for (const peer of peers) {
+      const proposal = await peer.next(m => m.type === "reward-propose");
+      assert.equal(proposal.playerIndex, sender);
+      assert.deepEqual(proposal.action, action);
+      peer.control("reward-review", { key, sequence: proposal.sequence, accepted: true, digest: `before-${action.kind}` });
+    }
+    for (const peer of peers) {
+      const commit = await peer.next(m => m.type === "reward-commit");
+      peer.control("reward-applied", { key, sequence: commit.sequence, terminal: false, digest: `after-${action.kind}` });
+    }
+    for (const peer of peers) assert.equal((await peer.next(m => m.type === "reward-result")).accepted, true);
+  }
+});
+
+for (const action of [
+  { kind: "trade-offer", revision: 0, targetOwner: 1, pokemonId: 1, targetId: 2, pokemonKey: "1:2", targetKey: "1:3" },
+  { kind: "trade-answer", revision: 0, offerId: "0:0", accept: true },
+  { kind: "trade-cancel", revision: 0, offerId: "0:0" },
+]) test(`mixed trade rooms reject ${action.kind}`, async t => {
+  const f = await fixture(t);
+  const { member, client: host } = await f.host(2, false,
+    { privateRewardV1: true, privateRewardProgressionV1: true, privateRewardTradeV1: true });
+  const guest = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: "p2" }),
+    { privateRewardV1: true, privateRewardProgressionV1: true });
+  guest.title();
+  const status = await host.next(m => m.type === "status" && m.ready);
+  assert.equal(status.privateRewardV1, true);
+  assert.equal(status.privateRewardTradeV1, false);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await guest.next(m => m.kind === "input-accepted");
+  const closed = once(host.socket, "close");
+  host.control("reward-action", { key: "reward:trade", action });
+  assert.equal((await closed)[0], 1008);
+});
+
+for (const count of [2, 3]) test(`${count} players negotiate Alph and Dowsing transactions`, async t => {
+  const f = await fixture(t);
+  const cap = { privateRewardV1: true, privateRewardProgressionV1: true, privateRewardAlphDowsingV1: true };
+  const { member, client: host } = await f.host(count, false, cap);
+  const peers = [host];
+  for (let seat = 2; seat <= count; seat++) {
+    const peer = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: `p${seat}` }), cap);
+    peer.title(); peers.push(peer);
+  }
+  assert.equal((await host.next(m => m.type === "status" && m.ready)).privateRewardAlphDowsingV1, true);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await peers[1].next(m => m.kind === "input-accepted");
+  const key = "reward:alph-dowsing";
+  for (const peer of peers) peer.control("reward-open", { key });
+  for (const peer of peers) await peer.next(m => m.type === "reward-ready");
+  for (const action of [
+    { kind: "alph-tile", revision: 0, option: 1 },
+    { kind: "alph-spell", revision: 1, characters: ["H", "E", "A", "L", "T", "H"] },
+    { kind: "dowsing", revision: 2, group: "EVOLUTION_ITEM", item: 3 },
+  ]) {
+    peers.at(-1).control("reward-action", { key, playerIndex: 0, action });
+    for (const peer of peers) {
+      const proposal = await peer.next(m => m.type === "reward-propose");
+      assert.equal(proposal.playerIndex, count - 1);
+      assert.deepEqual(proposal.action, action);
+      peer.control("reward-review", { key, sequence: proposal.sequence, accepted: true, digest: `before-${action.revision}` });
+    }
+    for (const peer of peers) {
+      const commit = await peer.next(m => m.type === "reward-commit");
+      peer.control("reward-applied", { key, sequence: commit.sequence, terminal: false, digest: `after-${action.revision}` });
+    }
+    for (const peer of peers) assert.equal((await peer.next(m => m.type === "reward-result")).accepted, true);
+  }
+});
+
+for (const action of [
+  { kind: "alph-tile", revision: 0, option: 0 },
+  { kind: "alph-spell", revision: 0, characters: ["A"] },
+  { kind: "dowsing", revision: 0, group: "EVOLUTION_ITEM" },
+]) test(`mixed Alph/Dowsing rooms reject ${action.kind}`, async t => {
+  const f = await fixture(t);
+  const { member, client: host } = await f.host(2, false,
+    { privateRewardV1: true, privateRewardProgressionV1: true, privateRewardAlphDowsingV1: true });
+  const guest = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: "p2" }),
+    { privateRewardV1: true, privateRewardProgressionV1: true });
+  guest.title();
+  const status = await host.next(m => m.type === "status" && m.ready);
+  assert.equal(status.privateRewardV1, true);
+  assert.equal(status.privateRewardAlphDowsingV1, false);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await guest.next(m => m.kind === "input-accepted");
+  const closed = once(host.socket, "close");
+  host.control("reward-action", { key: "reward:alph-dowsing", action });
+  assert.equal((await closed)[0], 1008);
+});
+
+for (const count of [2, 3]) test(`${count} players negotiate inventory and partner revival transactions`, async t => {
+  const f = await fixture(t);
+  const cap = { privateRewardV1: true, privateRewardProgressionV1: true, privateRewardInventoryV1: true };
+  const { member, client: host } = await f.host(count, false, cap);
+  const peers = [host];
+  for (let seat = 2; seat <= count; seat++) {
+    const peer = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: `p${seat}` }), cap);
+    peer.title(); peers.push(peer);
+  }
+  assert.equal((await host.next(m => m.type === "status" && m.ready)).privateRewardInventoryV1, true);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await peers[1].next(m => m.kind === "input-accepted");
+  const key = "reward:inventory";
+  for (const peer of peers) peer.control("reward-open", { key });
+  for (const peer of peers) await peer.next(m => m.type === "reward-ready");
+  for (const action of [
+    { kind: "manage-item", revision: 0, operation: "deposit", pokemonId: 123, items: [{ index: 0, key: "30:123", quantity: 1 }] },
+    { kind: "bag-medicine", revision: 1, pokemonId: 123, typeId: "POTION" },
+    { kind: "bag-tm", revision: 2, pokemonId: 123, moveId: 92 },
+    { kind: "buy", revision: 3, option: 0, targetOwner: 0, pokemonId: 456 },
+  ]) {
+    peers.at(-1).control("reward-action", { key, playerIndex: 0, action });
+    for (const peer of peers) {
+      const proposal = await peer.next(m => m.type === "reward-propose");
+      assert.equal(proposal.playerIndex, count - 1);
+      assert.deepEqual(proposal.action, action);
+      peer.control("reward-review", { key, sequence: proposal.sequence, accepted: true, digest: `before-${action.revision}` });
+    }
+    for (const peer of peers) {
+      const commit = await peer.next(m => m.type === "reward-commit");
+      peer.control("reward-applied", { key, sequence: commit.sequence, terminal: false, digest: `after-${action.revision}` });
+    }
+    for (const peer of peers) assert.equal((await peer.next(m => m.type === "reward-result")).accepted, true);
+  }
+});
+
+for (const action of [
+  { kind: "manage-item", revision: 0, operation: "discard", pokemonId: 123, items: [{ index: 0, key: "30:123", quantity: 1 }] },
+  { kind: "buy", revision: 0, option: 0, targetOwner: 1, pokemonId: 456 },
+]) test(`mixed inventory rooms reject ${action.kind}`, async t => {
+  const f = await fixture(t);
+  const { member, client: host } = await f.host(2, false,
+    { privateRewardV1: true, privateRewardProgressionV1: true, privateRewardInventoryV1: true });
+  const guest = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: "p2" }),
+    { privateRewardV1: true, privateRewardProgressionV1: true });
+  guest.title();
+  const status = await host.next(m => m.type === "status" && m.ready);
+  assert.equal(status.privateRewardV1, true);
+  assert.equal(status.privateRewardInventoryV1, false);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await guest.next(m => m.kind === "input-accepted");
+  const closed = once(host.socket, "close");
+  host.control("reward-action", { key: "reward:inventory", action });
+  assert.equal((await closed)[0], 1008);
+});
+
+test("mixed fusion rooms retain ordinary rewards and reject fusion payloads", async t => {
+  const f = await fixture(t);
+  const { member, client: host } = await f.host(2, false,
+    { privateRewardV1: true, privateRewardProgressionV1: true, privateRewardFusionV1: true });
+  const guest = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: "p2" }),
+    { privateRewardV1: true, privateRewardProgressionV1: true });
+  guest.title();
+  const status = await host.next(m => m.type === "status" && m.ready);
+  assert.equal(status.privateRewardV1, true);
+  assert.equal(status.privateRewardFusionV1, false);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await guest.next(m => m.kind === "input-accepted");
+  const closed = once(host.socket, "close");
+  host.control("reward-action", { key: "reward:fusion", action: { kind: "pick", revision: 0, option: 0,
+    pokemonId: 123, fusion: { donorId: 456, choices: {} } } });
+  assert.equal((await closed)[0], 1008);
+});
+
+test("private rewards stay disabled when a peer lacks the capability", async t => {
+  const f = await fixture(t);
+  const { member, client: host } = await f.host(2, false, { privateRewardV1: true });
+  const guest = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: "p2" }));
+  guest.title();
+  assert.equal((await host.next(m => m.type === "status" && m.ready)).privateRewardV1, false);
+});
+
+test("mixed item capabilities retain ordinary private rewards but reject remembered-move payloads", async t => {
+  const f = await fixture(t);
+  const cap = { privateRewardV1: true, privateRewardProgressionV1: true, privateRewardItemsV1: true };
+  const { member, client: host } = await f.host(2, false, cap);
+  const guest = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: "p2" }),
+    { privateRewardV1: true, privateRewardProgressionV1: true });
+  guest.title();
+  const status = await host.next(m => m.type === "status" && m.ready);
+  assert.equal(status.privateRewardV1, true);
+  assert.equal(status.privateRewardItemsV1, false);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await guest.next(m => m.kind === "input-accepted");
+  const closed = once(host.socket, "close");
+  host.control("reward-action", { key: "reward:items", action: { kind: "pick", option: 0, revision: 0, pokemonId: 123, rememberMoveId: 500 } });
+  assert.equal((await closed)[0], 1008);
+});
+
+test("older reward clients can shop but cannot start private progression", async t => {
+  const f = await fixture(t);
+  const { member, client: host } = await f.host(2, false, { privateRewardV1: true, privateRewardProgressionV1: true });
+  const guest = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat: "p2" }), { privateRewardV1: true });
+  guest.title();
+  const status = await host.next(m => m.type === "status" && m.ready);
+  assert.equal(status.privateRewardV1, true);
+  assert.equal(status.privateRewardProgressionV1, false);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await guest.next(m => m.kind === "input-accepted");
+  const closed = once(host.socket, "close");
+  host.control("reward-action", { key: "reward:test", action: { kind: "progress", revision: 1, pokemonId: 123 } });
+  const [code] = await closed;
+  assert.equal(code, 1008);
+});
+
 test("EP can share its Player Card but cannot send a progression profile", async t => {
   const f = await fixture(t);
   const { member, client: host } = await f.host(1, true);
@@ -24,7 +820,7 @@ test("EP can share its Player Card but cannot send a progression profile", async
   assert.equal(code, 1008);
 });
 async function fixture(t, options = {}) {
-  const app = createOnlineServer({ buildId, ...options });
+  const app = createOnlineServer({ buildId, onDisconnect: () => {}, ...options });
   const address = await app.listen(0);
   const base = `http://127.0.0.1:${address.port}`;
   t.after(() => app.close());
@@ -103,6 +899,36 @@ async function fixture(t, options = {}) {
   };
   return { request, create, connect, host };
 }
+
+for (const count of [2, 3]) test(`encounter spectators acknowledge P2's private turn (${count} seats)`, async t => {
+  const f = await fixture(t);
+  const cap = { privateTurnV7: true, privateTripleFightV1: true, privateTrainerFightV1: true, privateDeferredMoveV1: true };
+  const { member, client: host } = await f.host(count, false, cap);
+  const peers = [host];
+  for (const seat of ["p2", "p3"].slice(0, count - 1)) {
+    const peer = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat }), cap);
+    peer.title();
+    peers.push(peer);
+  }
+  await host.next(m => m.type === "status" && m.ready && m.privateTrainerFightV1);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await peers[1].next(m => m.kind === "input-accepted");
+  const key = "encounter:17:1:test-turn";
+  const picks = peers.map((_, i) => i === 1 ? { actor: 123, slot: 0, move: 74, target: 0 }
+    : { kind: "autoFight", actor: -i - 1 });
+  for (const peer of peers) peer.control("private-draft", { key });
+  for (const turnKey of [key, key + ":review"]) {
+    for (let i = 0; i < peers.length; i++) {
+      if (i !== 1) peers[i].control("private-fight", { key: turnKey, pick: picks[i] });
+    }
+    await delay(30);
+    for (const peer of peers) assert.ok(!peer.messages.some(m => m.type === "private-fight-result" && m.key === turnKey));
+    peers[1].control("private-fight", { key: turnKey, pick: picks[1] });
+    for (const peer of peers) {
+      assert.deepEqual((await peer.next(m => m.type === "private-fight-result" && m.key === turnKey)).picks, picks);
+    }
+  }
+});
 
 test("private fights wait for both seats and publish one ordered batch without revealing drafts", async t => {
   const f = await fixture(t);
@@ -489,6 +1315,88 @@ test("abandoned reservations expire, freeing guest seats and removing absent hos
   assert.equal(listing.length, 1);
   assert.equal(listing[0].seats.p2, undefined);
 });
+
+async function disconnectFixture(t, ep, options = {}) {
+  const reports = [];
+  const f = await fixture(t, { onDisconnect: details => reports.push(details), ...options });
+  const capabilities = { privateTurnV7: true, privateTripleFightV1: true, privateEpFightV1: true, privateBattleTeamEditV1: true };
+  const { member, client: host } = await f.host(3, ep, capabilities);
+  const peers = [host];
+  for (const seat of ["p2", "p3", ...(ep ? ["ep"] : [])]) {
+    const peer = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat }), capabilities);
+    peer.title(); peers.push(peer);
+  }
+  await host.next(m => m.type === "status" && m.ready);
+  host.send("input-accepted", { authoritySequence: 1 });
+  await peers[1].next(m => m.kind === "input-accepted");
+  const key = ep ? "ep:disconnect-test" : "disconnect-test";
+  for (const peer of peers) {
+    peer.control("private-draft", { key });
+    peer.control("battle-team-open", { key });
+  }
+  for (const peer of peers) await peer.next(m => m.type === "battle-team-ready");
+  const pick = i => ep ? [{ actor: i + 1, slot: 0, move: 33, target: null }] : { actor: i + 1, slot: 0, move: 33, target: null };
+  host.control("private-fight", { key, pick: pick(0) });
+  return { ...f, reports, peers, host, key, pick, member };
+}
+
+for (const ep of [false, true]) {
+  test(`heartbeat grace tolerates delayed pongs without releasing an incomplete turn (EP=${ep})`, async t => {
+    const f = await disconnectFixture(t, ep, { heartbeatMs: 25, heartbeatTimeoutMs: 400 });
+    const slow = f.peers.at(-1);
+    slow.socket._autoPong = false;
+    for (let i = 0; i < 3; i++) await once(slow.socket, "ping");
+    assert.equal(slow.socket.readyState, WebSocket.OPEN);
+    assert.equal(f.reports.length, 0);
+    assert.ok(f.peers.every(p => !p.messages.some(m => m.type === "private-fight-result")));
+    slow.socket._autoPong = true;
+    await once(slow.socket, "ping");
+    await delay(450);
+    assert.equal(slow.socket.readyState, WebSocket.OPEN);
+    assert.equal(f.reports.length, 0);
+    for (let i = 1; i < f.peers.length; i++) f.peers[i].control("private-fight", { key: f.key, pick: f.pick(i) });
+    for (const peer of f.peers) assert.equal((await peer.next(m => m.type === "private-fight-result")).picks.length, f.peers.length);
+  });
+
+  for (const failure of ["heartbeat", "socket-close", "invalid-pick", "message-burst"]) {
+    test(`disconnect diagnostics preserve first seat and cause: ${failure} (EP=${ep})`, async t => {
+      const f = await disconnectFixture(t, ep, { heartbeatMs: 25, heartbeatTimeoutMs: 250 });
+      const offender = f.peers.at(-1);
+      const closed = once(offender.socket, "close");
+      if (failure === "heartbeat") {
+        offender.socket._autoPong = false;
+        const traffic = setInterval(() => {
+          if (offender.socket.readyState === WebSocket.OPEN) offender.send("state-checkpoint");
+        }, 30);
+        t.after(() => clearInterval(traffic));
+      } else if (failure === "socket-close") offender.socket.close(1000, "private-client-text-not-for-logs");
+      else if (failure === "invalid-pick") offender.control("private-fight", { key: f.key, pick: { actor: 2, slot: 9, move: 33, target: null } });
+      else for (let i = 0; i < 125; i++) offender.send("state-checkpoint", { secret: "private-profile-not-for-logs" });
+      await closed;
+      const notice = await f.host.next(m => m.type === "closed");
+      const reason = { heartbeat: "Heartbeat timeout", "socket-close": "Connection closed",
+        "invalid-pick": "Invalid private turn", "message-burst": "Message limit exceeded" }[failure];
+      assert.equal(notice.message, `${ep ? "EP" : "P3"} disconnected: ${reason}.`);
+      assert.equal(notice.disconnect.seat, ep ? "ep" : "p3");
+      assert.equal(notice.disconnect.reason, reason);
+      assert.equal(f.reports.length, 1);
+      assert.deepEqual(notice.disconnect, f.reports[0]);
+      assert.ok(notice.disconnect.lastPongAgoMs >= 0);
+      assert.ok(notice.disconnect.lastMessageAgoMs >= 0);
+      if (failure === "heartbeat") assert.ok(notice.disconnect.pendingPingMs >= 250);
+      if (failure === "invalid-pick") {
+        assert.equal(notice.disconnect.messageType, "private-fight");
+        assert.equal(notice.disconnect.code, 1008);
+      }
+      if (failure === "message-burst") assert.ok(notice.disconnect.framesInWindow > 120);
+      assert.ok(!JSON.stringify(f.reports).includes("private-profile-not-for-logs"));
+      assert.ok(!JSON.stringify(f.reports).includes("private-client-text-not-for-logs"));
+      assert.ok(!JSON.stringify(f.reports).includes(f.member.token));
+      assert.ok(f.peers.every(p => !p.messages.some(m => m.type === "private-fight-result")));
+      assert.deepEqual((await f.request("/lobbies")).lobbies, []);
+    });
+  }
+}
 
 function savedRun(count = 2, ep = false) {
   return {

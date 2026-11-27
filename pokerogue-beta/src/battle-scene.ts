@@ -135,6 +135,7 @@ import {
   PokemonExpBoosterModifier,
   PokemonFormChangeItemModifier,
   PokemonHeldItemModifier,
+  combinePenPalGiftEffects,
   PokemonHpRestoreModifier,
   PokemonIncrementingStatModifier,
   RememberMoveModifier,
@@ -171,7 +172,7 @@ import { FIRST_RESERVED_ENCOUNTER_WAVE } from "#mystery-encounters/encounter-res
 import { expSpriteKeys } from "#sprites/sprite-keys";
 import { hasExpSprite } from "#sprites/sprite-utils";
 import type { Variant } from "#sprites/variant";
-import { clearVariantData, variantData } from "#sprites/variant";
+import { clearVariantData, variantColorCache, variantData } from "#sprites/variant";
 import type { Achv } from "#system/achv";
 import { achvs, ModifierAchv, MoneyAchv } from "#system/achv";
 import { GameData } from "#system/game-data";
@@ -179,6 +180,8 @@ import { initGameSpeed } from "#system/game-speed";
 import type { PokemonData } from "#system/pokemon-data";
 import { MusicPreference, Setting, SettingType, setSetting } from "#system/settings";
 import { getMysteryEncounterEventSettings, isMysteryEncounterEnabledBySettings } from "#system/settings-events";
+import { getFinalBossSettings } from "#system/settings-bosses";
+import { FINAL_BOSS_SPECIES } from "#utils/final-boss-settings";
 import type { Voucher } from "#system/voucher";
 import { vouchers } from "#system/voucher";
 import { trainerConfigs } from "#trainers/trainer-config";
@@ -260,6 +263,7 @@ import {
   canReceiveThread,
   invalidateThreadInventories,
   isDestinyKnot,
+  isSoulLinkEnabled,
   refreshSoulBondHpForParties,
   withSoulBondStatRefresh,
 } from "#utils/soul-bond";
@@ -764,6 +768,7 @@ export class BattleScene extends SceneBase {
   private twoPlayerTitleStartHandler: ((titleStart: TwoPlayerTitleStart) => void) | undefined;
   /** Session save data that pertains to Mystery Encounters */
   public mysteryEncounterSaveData: MysteryEncounterSaveData = new MysteryEncounterSaveData();
+  public finalBossPool: SpeciesId[] = [...FINAL_BOSS_SPECIES];
   public seasonalEncounters = new SeasonalEncounterState();
   public unownCrystalMollyAppeared = false;
   /** If the previous wave was a MysteryEncounter, tracks the object with this variable. Mostly used for visual object cleanup */
@@ -1198,17 +1203,31 @@ export class BattleScene extends SceneBase {
    * Initialize the variant data.
    * If experimental sprites are enabled, their entries are replaced via this method.
    */
+  private spriteVariantSources?: { consistent: object; experimental: object };
+
   async initVariantData(): Promise<void> {
-    clearVariantData();
-    const otherVariantData = await cachedFetch("./images/pokemon/variant/_masterlist.json").then(r => r.json());
-    for (const k of Object.keys(otherVariantData)) {
-      variantData[k] = otherVariantData[k];
-    }
-    if (!this.experimentalSprites) {
+    const [consistent, experimental] = await Promise.all([
+      cachedFetch("./images/pokemon/variant/_masterlist.json").then(r => r.json()),
+      cachedFetch("./images/pokemon/variant/_exp_masterlist.json").then(r => r.json()),
+      this.initExpSprites(),
+    ]);
+    this.spriteVariantSources = { consistent, experimental };
+    this.refreshSpriteVariantData();
+  }
+
+  public refreshSpriteVariantData(): void {
+    // Preload both sets so synchronized settings never leave a partially rebuilt lookup.
+    if (!this.spriteVariantSources) {
       return;
     }
-    const expVariantData = await cachedFetch("./images/pokemon/variant/_exp_masterlist.json").then(r => r.json());
-    deepMergeSpriteData(variantData, expVariantData);
+    clearVariantData();
+    Object.assign(variantData, deepCopy(this.spriteVariantSources.consistent));
+    if (this.experimentalSprites) {
+      deepMergeSpriteData(variantData, this.spriteVariantSources.experimental);
+    }
+    for (const key of Object.keys(variantColorCache)) {
+      delete variantColorCache[key];
+    }
   }
 
   async initStarterColors(): Promise<void> {
@@ -1381,17 +1400,17 @@ export class BattleScene extends SceneBase {
   }
 
   public markLocalPlayerSystemSaveLoaded(): void {
+    const profile = this.getLocalPlayerSystemSave();
     const handoff = consumePlayerCardHandoff();
     if (handoff) {
-      this.gameData.playerCharacterId = handoff.characterId;
-      this.gameData.playerDisplayName = handoff.name;
+      profile.playerCharacterId = handoff.characterId;
+      profile.playerDisplayName = handoff.name;
     }
-    this.gameData.initializePlayerCard(readLegacyAppearanceSettings());
+    profile.initializePlayerCard(readLegacyAppearanceSettings());
     this.localPlayerSystemSaveLoaded = true;
-    this.localPlayerSystemSave = this.gameData;
     if (handoff) {
       try {
-        this.gameData.saveSystemLocal();
+        profile.saveSystemLocal();
       } catch (error) {
         console.warn("The Player Card is available for this lobby but could not be saved locally.", error);
       }
@@ -1505,6 +1524,7 @@ export class BattleScene extends SceneBase {
         setting => TWO_PLAYER_SYNC_SETTING_TYPES.has(setting.type) && !LEGACY_PLAYER_APPEARANCE_SETTINGS.has(setting.key),
       ).map(setting => setting.key),
       ...getMysteryEncounterEventSettings().map(setting => setting.key),
+      ...getFinalBossSettings().map(setting => setting.key),
     ];
   }
 
@@ -1537,7 +1557,7 @@ export class BattleScene extends SceneBase {
       return baseSetting.options[value] ? value : baseSetting.default;
     }
 
-    const eventSetting = getMysteryEncounterEventSettings().find(setting => setting.key === key);
+    const eventSetting = [...getMysteryEncounterEventSettings(), ...getFinalBossSettings()].find(setting => setting.key === key);
     if (eventSetting) {
       return eventSetting.options[value] ? value : eventSetting.default;
     }
@@ -1549,6 +1569,7 @@ export class BattleScene extends SceneBase {
     return (
       Setting.find(setting => setting.key === key)?.default
       ?? getMysteryEncounterEventSettings().find(setting => setting.key === key)?.default
+      ?? getFinalBossSettings().find(setting => setting.key === key)?.default
       ?? 0
     );
   }
@@ -1797,21 +1818,17 @@ export class BattleScene extends SceneBase {
     this.saveSessionStarterPreferencesLocal(playerIndex, preferences);
   }
 
+  /** Handles non-local saves. Retired profile objects are discarded, including after leaving multiplayer. */
   public tryCacheRemoteTwoPlayerSystemSave(gameData: GameData): boolean {
-    if (!this.twoPlayerMode || !this.systemSaves) {
-      return false;
-    }
-
-    if (gameData === this.localPlayerSystemSave) {
+    if (gameData === this.getLocalPlayerSystemSave()) {
       return false;
     }
 
     const playerIndex = this.getTwoPlayerSystemSavePlayerIndex(gameData);
-    if (playerIndex === undefined || this.isLocalSystemSaveOwner(playerIndex)) {
-      return false;
+    if (this.twoPlayerMode && playerIndex !== undefined && !this.isLocalSystemSaveOwner(playerIndex)) {
+      this.saveSessionSystemSaveLocal(playerIndex, gameData);
     }
-
-    this.saveSessionSystemSaveLocal(playerIndex, gameData);
+    // Only the device owner's current profile may fall through to permanent storage or the account API.
     return true;
   }
 
@@ -2104,7 +2121,8 @@ export class BattleScene extends SceneBase {
 
     const currentPhase = this.phaseManager.getCurrentPhase();
     // Private cursors and waiting screens aren't part of the shared simulation.
-    const privateMenu = currentPhase?.phaseName === "PrivateFightPhase" || currentPhase?.phaseName === "PrivateRegistrationPhase";
+    const privateMenu = currentPhase?.phaseName === "PrivateFightPhase" || currentPhase?.phaseName === "PrivateRegistrationPhase"
+      || currentPhase?.phaseName === "PrivateRewardPhase";
     const uiMode = privateMenu ? UiMode.MESSAGE : this.ui?.getMode() ?? null;
     const inputContext = privateMenu ? undefined : this.getTwoPlayerInputContext(uiMode, currentPhase);
     const contestMoveSelection = uiMode === UiMode.CONTEST_INPUT
@@ -2118,6 +2136,7 @@ export class BattleScene extends SceneBase {
       waveSeed: this.waveSeed ?? null,
       biome: this.arena?.biomeId ?? null,
       seasonalEncounters: { ...this.seasonalEncounters },
+      finalBossPool: [...this.finalBossPool],
       playerDecisionTieBreakPriorities: { ...this.playerDecisionTieBreakPriorities },
       hauntedTrainer: this.currentBattle?.trainer?.haunted ?? false,
       trainerMedicineBags: this.currentBattle?.trainer?.medicineBags,
@@ -3516,6 +3535,9 @@ export class BattleScene extends SceneBase {
   }
 
   private getPlayerModifierBarPlayerIndex(): PlayerIndex {
+    if (this.phaseManager?.getCurrentPhase()?.is("PrivateRewardPhase") && typeof this.twoPlayerLocalInputSeat === "number") {
+      return this.twoPlayerLocalInputSeat;
+    }
     // Presentation only: command resolution must keep its synchronized active player.
     if (this.twoPlayerMode && this.privateTurnSelection && this.currentBattle
       && this.privateModifierBarBattle === this.currentBattle && typeof this.twoPlayerLocalInputSeat === "number") {
@@ -3996,6 +4018,7 @@ export class BattleScene extends SceneBase {
     this.trainerGuest2.setVisible(false);
 
     this.mysteryEncounterSaveData = new MysteryEncounterSaveData();
+    this.finalBossPool = [...FINAL_BOSS_SPECIES];
     this.seasonalEncounters = new SeasonalEncounterState();
     this.unownCrystalMollyAppeared = false;
 
@@ -5323,10 +5346,13 @@ export class BattleScene extends SceneBase {
   }
 
   updateMoneyText(forceVisible = true): void {
-    if (this.money === undefined) {
+    const rewardPhase = this.phaseManager?.getCurrentPhase();
+    const money = rewardPhase?.is("PrivateRewardPhase") && !rewardPhase.observing
+      ? this.getPlayerMoney(rewardPhase.seat) : this.money;
+    if (money === undefined) {
       return;
     }
-    const formattedMoney = formatMoney(this.moneyFormat, this.money);
+    const formattedMoney = formatMoney(this.moneyFormat, money);
     this.moneyText.setText(i18next.t("battleScene:moneyOwned", { formattedMoney }));
     this.fieldUI.moveAbove(this.moneyText, this.luckText);
     if (forceVisible) {
@@ -5361,12 +5387,12 @@ export class BattleScene extends SceneBase {
    * Displays the current luck value.
    * @param duration The time for this label to fade in, if it is not already visible.
    */
-  updateAndShowText(duration: number): void {
+  updateAndShowText(duration: number, playerIndex: PlayerIndex = this.activePlayerIndex): void {
     const labels = [this.luckLabelText, this.luckText];
     for (const label of labels) {
       label.setAlpha(0);
     }
-    const luckValue = getPartyLuckValue(this.getPlayerParty());
+    const luckValue = getPartyLuckValue(this.getPlayerParty(playerIndex));
     this.luckText.setText(getLuckString(luckValue));
     if (luckValue < 14) {
       this.luckText.setTint(getLuckTextTint(luckValue));
@@ -5593,6 +5619,7 @@ export class BattleScene extends SceneBase {
     instant?: boolean,
     cost?: number,
     playerIndex: PlayerIndex = this.activePlayerIndex,
+    onFormChange?: (formChange: SpeciesFormChange) => void,
   ): boolean {
     // We check against modifier.type to stop a bug related to loading in a pokemon that has a form change item, which prior to some patch
     // that changed form change modifiers worked, had previously set the `type` field to null.
@@ -5615,6 +5642,7 @@ export class BattleScene extends SceneBase {
     }
     
     if (isDestinyKnot(modifier)) {
+      if (isSoulLinkEnabled()) modifier.isTransferable = false;
       const pokemon = this.getPokemonById(modifier.pokemonId);
       if (
         !pokemon
@@ -5639,7 +5667,7 @@ export class BattleScene extends SceneBase {
         if (modifier instanceof PokemonFormChangeItemModifier) {
           const pokemon = this.getPokemonById(modifier.pokemonId);
           if (pokemon) {
-            modifier.apply(pokemon, true);
+            modifier.apply(pokemon, true, onFormChange);
           }
         }
         if (modifier instanceof ShinyBadgeModifier) {
@@ -5860,7 +5888,7 @@ export class BattleScene extends SceneBase {
     const sourcePlayerIndex = source?.isPlayer() ? this.getPlayerIndexForPokemon(source) : undefined;
     this.prepareRecoverableHeldItemTransfer(itemModifier, newItemModifier, source, sourcePlayerIndex);
     const matchingModifier = this.findModifier(
-      m => m instanceof PokemonHeldItemModifier && m.matchType(itemModifier) && m.pokemonId === target.id,
+      m => m instanceof PokemonHeldItemModifier && m.match(newItemModifier),
       target.isPlayer(),
       targetPlayerIndex,
     ) as PokemonHeldItemModifier;
@@ -6052,7 +6080,7 @@ export class BattleScene extends SceneBase {
   /** Recovery must not convert an over-cap item into a reward or play acquisition effects. */
   addRecoveredHeldItem(item: PokemonHeldItemModifier, pokemon: Pokemon): boolean {
     const playerIndex = pokemon.isPlayer() ? this.getPlayerIndexForPokemon(pokemon) : undefined;
-    const existing = pokemon.getHeldItems().find(held => held.matchType(item));
+    const existing = pokemon.getHeldItems().find(held => held.match(item));
     if (isLegacyCooldownHeldItem(item) && Number.isSafeInteger(item.stackCount) && item.stackCount > 0) {
       if (existing) existing.stackCount += item.stackCount;
       else this.getModifierList(pokemon.isPlayer(), playerIndex).push(item);
@@ -6072,6 +6100,9 @@ export class BattleScene extends SceneBase {
    * Removing fewer items than requested is still considered a success.
    */
   tryDiscardHeldItemModifier(itemModifier: PokemonHeldItemModifier, discardQuantity = 1): boolean {
+    if (!itemModifier.isTransferable) {
+      return false;
+    }
     const countTaken = Math.min(discardQuantity, itemModifier.stackCount);
     itemModifier.stackCount -= countTaken;
 
@@ -6127,8 +6158,9 @@ export class BattleScene extends SceneBase {
     }
 
     const targetPlayerIndex = target.isPlayer() ? this.getPlayerIndexForPokemon(target) : undefined;
+    mod.pokemonId = target.id;
     const matchingModifier = this.findModifier(
-      m => m instanceof PokemonHeldItemModifier && m.matchType(mod) && m.pokemonId === target.id,
+      m => m instanceof PokemonHeldItemModifier && m.match(mod),
       target.isPlayer(),
       targetPlayerIndex,
     ) as PokemonHeldItemModifier;
@@ -6608,7 +6640,7 @@ export class BattleScene extends SceneBase {
     args: Parameters<T["apply"]>,
   ): T[] {
     const appliedModifiers: T[] = [];
-    for (const modifier of modifiers) {
+    for (const modifier of combinePenPalGiftEffects(modifiers)) {
       if (modifier.apply(...args)) {
         console.log("Applied", modifier.type.name, player ? "" : "(enemy)");
         appliedModifiers.push(modifier);
@@ -6633,7 +6665,7 @@ export class BattleScene extends SceneBase {
     const modifiers = this.getModifierList(player).filter(
       (m): m is T => m instanceof modifierType && m.shouldApply(...args),
     );
-    for (const modifier of modifiers) {
+    for (const modifier of combinePenPalGiftEffects(modifiers)) {
       if (modifier.apply(...args)) {
         console.log("Applied", modifier.type.name, player ? "" : "(enemy)");
         return modifier;
@@ -6663,7 +6695,7 @@ export class BattleScene extends SceneBase {
     const modifiers = this.getEnemyModifierListForLane(playerIndex).filter(
       (m): m is T => m instanceof modifierType && m.shouldApply(...args),
     );
-    for (const modifier of modifiers) {
+    for (const modifier of combinePenPalGiftEffects(modifiers)) {
       if (modifier.apply(...args)) {
         console.log("Applied", modifier.type.name, "(enemy)");
         return modifier;
@@ -6681,7 +6713,7 @@ export class BattleScene extends SceneBase {
     const modifiers = this.getPlayerModifiers(playerIndex).filter(
       (m): m is T => m instanceof modifierType && m.shouldApply(...args),
     );
-    for (const modifier of modifiers) {
+    for (const modifier of combinePenPalGiftEffects(modifiers)) {
       if (modifier.apply(...args)) {
         console.log("Applied", modifier.type.name);
         return modifier;
@@ -6709,6 +6741,7 @@ export class BattleScene extends SceneBase {
     delayed = false,
     modal = false,
     component?: FusionComponent,
+    onFormChange?: (formChange: SpeciesFormChange) => void,
   ): boolean {
     if (
       speciesDataRegistry.hasFormChanges(pokemon.species.speciesId)
@@ -6757,6 +6790,10 @@ export class BattleScene extends SceneBase {
         matchingFormChange = matchingFormChangeOpts[0];
       }
       if (matchingFormChange) {
+        if (onFormChange) {
+          onFormChange(matchingFormChange);
+          return true;
+        }
         let phase: Phase;
         if (pokemon.isPlayer() && !matchingFormChange.quiet) {
           phase = this.phaseManager.create(

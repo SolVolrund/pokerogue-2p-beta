@@ -2,6 +2,7 @@ import { CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES } from "#app/constants";
 import type { PlayerIndex } from "#app/battle-scene";
 import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
+import { privatePartyBallot, withPrivateChoiceOwner, type PrivatePartyChoice } from "#mystery-encounters/private-party-ballot";
 import { modifierTypes } from "#data/data-lists";
 import { getNatureName } from "#data/nature";
 import { MysteryEncounterOptionMode } from "#enums/mystery-encounter-option-mode";
@@ -442,6 +443,24 @@ function buildVitaminDealerPlayerOptions(playerIndex: PlayerIndex): MysteryEncou
 export const ShadyVitaminDealerEncounter: MysteryEncounter = MysteryEncounterBuilder.withEncounterType(
   MysteryEncounterType.SHADY_VITAMIN_DEALER,
 )
+  .withPrivateOpeningBallot(privatePartyBallot<VitaminDealerChoice>({
+    options: buildVitaminDealerPlayerOptions,
+    choices: playerIndex => {
+      const choices: PrivatePartyChoice<VitaminDealerChoice>[] = [{ optionIndex: 3, value: { playerIndex, optionIndex: 3 } }];
+      for (const optionIndex of [1, 2] as const) {
+        for (const pokemon of getVitaminDealerDealCandidates(playerIndex, optionIndex)) choices.push({
+          optionIndex, pokemon,
+          value: { playerIndex, optionIndex, chosenPokemon: pokemon, cost: getVitaminDealerPrice(optionIndex) },
+        });
+      }
+      return choices;
+    },
+    accept: choices => {
+      for (const choice of choices) if (choice.optionIndex !== 3)
+        choice.modifiers = withPrivateChoiceOwner(choice.playerIndex, createVitaminDealerModifiers);
+      Object.assign(getVitaminDealerData(), { choices, skipSelectedDialogueOnce: true });
+    },
+  }))
   .withEncounterTier(MysteryEncounterTier.COMMON)
   .withSceneWaveRangeRequirement(...CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES)
   .withSceneRequirement(new TwoPlayerAnyPlayerMoneyRequirement(0, VITAMIN_DEALER_CHEAP_PRICE_MULTIPLIER)) // Must have the money for at least the cheap deal

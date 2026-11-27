@@ -16,10 +16,14 @@ import {
   bothHoldThreads,
   getSoulBondStatBonus,
   isDestinyKnot,
+  isSoulLinkBattleAllowed,
+  isSoulLinkEnabled,
+  type ThreadColor,
   isSoulBondStatRefreshDeferred,
   refreshSoulBondHp,
   refreshSoulBondHpForParties,
 } from "#utils/soul-bond";
+import { assignSoulLinkThread } from "#utils/soul-link";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { getPokemonNameWithAffix } from "#app/messages";
 import { activeOverrides } from "#app/overrides";
@@ -166,6 +170,7 @@ import {
   PokemonIncrementingStatModifier,
   PokemonMultiHitModifier,
   PokemonNatureWeightModifier,
+  PenPalLetterModifier,
   ShinyBadgeModifier,
   SilphScopeModifier,
   ShinyRateBoosterModifier,
@@ -183,7 +188,7 @@ import { ensureSpindaSpotTexture, getLoadedSpindaSpotTextureKey, getSpindaSpotTe
 import type { Variant } from "#sprites/variant";
 import { populateVariantColors, variantColorCache, variantData } from "#sprites/variant";
 import { achvs } from "#system/achv";
-import type { PokemonData } from "#system/pokemon-data";
+import { PokemonData } from "#system/pokemon-data";
 import { RibbonData } from "#system/ribbons/ribbon-data";
 import { awardRibbonsToSpeciesLine } from "#system/ribbons/ribbon-methods";
 import type { AbAttrMap, AbAttrString, TypeMultiplierAbAttrParams } from "#types/ability-types";
@@ -230,9 +235,10 @@ import { calculateBossSegmentDamage } from "#utils/damage";
 import { getEnumValues } from "#utils/enums";
 import { cachedFetch } from "#utils/fetch-utils";
 import { decodeNickname, getFusedSpeciesName, getPokemonSpecies } from "#utils/pokemon-utils";
+import { canRevealPenPalMew, canTransformPenPalMew, isRevealedPenPalMew, isPenPalBoundItem, readPenPalIdentity, type PenPalIdentity, type PenPalForm } from "#utils/pen-pal-identity";
 import { weightedPick } from "#utils/random";
 import { isHighestStatBoosterActive, refreshSuppressedHeldItemStats } from "#utils/held-item-suppression";
-import { createBattleHeldItem, recordConsumedBerry } from "#utils/battle-held-items";
+import { createBattleHeldItem, recordConsumedBerry, recordConsumedHeldItem } from "#utils/battle-held-items";
 import { inSpeedOrder } from "#utils/speed-order-generator";
 import { ValueHolder } from "#utils/value-holder";
 import { QuantizerCelebi } from "@material/material-color-utilities";
@@ -344,6 +350,9 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
    * @see {@link https://bulbapedia.bulbagarden.net/wiki/Friendship}
    */
   public friendship: number;
+  public penPal: PenPalIdentity | undefined;
+  /** Run-only provenance also retained by copies of a revealed event Mew. */
+  public penPalMewNoDex = false;
   /**
    * The level at which this Pokémon was met
    * @remarks
@@ -514,6 +523,8 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
       this.moveset = dataSource.moveset;
       this.status = dataSource.status!; // TODO: is this bang correct?
       this.friendship = dataSource.friendship ?? this.species.baseFriendship;
+      this.penPal = readPenPalIdentity(dataSource.penPal);
+      this.penPalMewNoDex = dataSource.penPalMewNoDex === true;
       this.metLevel = dataSource.metLevel || 5;
       this.luck = dataSource.luck;
       this.metBiome = dataSource.metBiome;
@@ -776,7 +787,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
    * @returns Whether this Pokemon is allowed to partake in battle.
    */
   public isAllowedInBattle(): boolean {
-    return !this.isFainted() && this.isAllowedInChallenge();
+    return !this.isFainted() && this.isAllowedInChallenge() && isSoulLinkBattleAllowed(this);
   }
 
   /**
@@ -801,6 +812,11 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
       return false;
     }
     return this.isAllowedInBattle() && (!onField || this.isOnField());
+  }
+
+  /** Reduce battle friendship on either side without affecting candy progress. */
+  public loseFriendship(amount: number): void {
+    this.friendship = Math.max(this.friendship - Math.max(amount, 0), 0);
   }
 
   public getDexAttr(): bigint {
@@ -5742,7 +5758,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
    * @param formChange - The form to change to
    * @returns A Promise that resolves once the form change has completed.
    */
-  public async changeForm(formChange: SpeciesFormChange): Promise<void> {
+  public async changeForm(formChange: SpeciesFormChange, onFormChange?: (formChange: SpeciesFormChange) => void): Promise<void> {
     const bioHpRatio = this.isBioInstabilityEevee() ? this.hp / this.getMaxHp() : undefined;
     const isFusionFormChange = this.isFusionFormChange(formChange);
     const previousFormKey = isFusionFormChange ? (this.getFusionFormKey() ?? "") : this.getFormKey();
@@ -5752,7 +5768,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
     } else {
       this.formIndex = formIndex;
     }
-    this.resetTeraOnMajorFormChange();
+    this.resetTeraOnMajorFormChange(undefined, onFormChange);
     if (!isFusionFormChange && isCosplayPikachuSpeciesForm(this.species, this.formIndex)) {
       this.gender = Gender.FEMALE;
     }
@@ -6521,9 +6537,9 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
   }
 
   /** Major transformations cannot retain an earlier Terastallization. */
-  public resetTeraOnMajorFormChange(formKey?: string): void {
+  public resetTeraOnMajorFormChange(formKey?: string, onFormChange?: (formChange: SpeciesFormChange) => void): void {
     if (this.isTerastallized && (this.isMega(formKey) || this.isMax(formKey))) {
-      this.resetTera();
+      this.resetTera(onFormChange);
     }
   }
 
@@ -6537,13 +6553,13 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
    * - Updating the Pokémon's terastallization-dependent form
    * - Adjusting the sprite pipeline to remove the Tera effect
    */
-  resetTera(): void {
+  resetTera(onFormChange?: (formChange: SpeciesFormChange) => void): void {
     const wasTerastallized = this.isTerastallized;
     this.isTerastallized = false;
     this.stellarTypesBoosted = [];
     if (wasTerastallized) {
       this.updateSpritePipelineData();
-      globalScene.triggerPokemonFormChange(this, SpeciesFormChangeLapseTeraTrigger);
+      globalScene.triggerPokemonFormChange(this, SpeciesFormChangeLapseTeraTrigger, false, false, undefined, onFormChange);
     }
   }
 
@@ -7091,6 +7107,8 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
    * @returns Whether the item was removed successfully.
    */
   public loseHeldItem(heldItem: PokemonHeldItemModifier, forBattle = true): boolean {
+    if (isSoulLinkEnabled() && isDestinyKnot(heldItem)) return false;
+    if (heldItem instanceof PenPalLetterModifier) return false;
     // TODO: What does a -1 pokemon id mean?
     if (heldItem.pokemonId !== -1 && heldItem.pokemonId !== this.id) {
       return false;
@@ -7118,10 +7136,11 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
    * @param berryType - The type of berry being eaten.
    * @param updateHarvest - Whether to track the berry for harvest; default `true`.
    */
-  public recordEatenBerry(berryType: BerryType, updateHarvest = true) {
+  public recordEatenBerry(berryType: BerryType, updateHarvest = true, source?: BerryModifier) {
     this.battleData.hasEatenBerry = true;
     if (updateHarvest) {
-      recordConsumedBerry(this, berryType);
+      if (source) recordConsumedHeldItem(this, source);
+      else recordConsumedBerry(this, berryType);
       // Only track for harvest if we actually consumed the berry
       this.battleData.berriesEaten.push(berryType);
     }
@@ -7268,11 +7287,8 @@ export class PlayerPokemon extends Pokemon {
     if (this.fusionSpecies) {
       this.fusionSpecies.getTms(this.getFusionFormKey() ?? undefined).forEach(tm => tms.add(tm));
     }
-    // This reward is exclusive to a real Mew, not Transform or a fusion's secondary species.
-    if (this.species.speciesId === SpeciesId.MEW) {
-      tms.add(MoveId.YES);
-    }
     applyChallenges(ChallengeType.PLAYER_TM_COMPATIBILITY, this, tms);
+    // Yes stays exclusive to a real Mew, even when fusion or challenges expand TM compatibility.
     if (this.species.speciesId !== SpeciesId.MEW) {
       tms.delete(MoveId.YES);
     }
@@ -7344,7 +7360,7 @@ export class PlayerPokemon extends Pokemon {
   public addFriendship(friendship: number, capped = false): void {
     // Short-circuit friendship loss, which doesn't impact candy friendship
     if (friendship <= 0) {
-      this.friendship = Math.max(this.friendship + friendship, 0);
+      this.loseFriendship(-friendship);
       return;
     }
 
@@ -7471,14 +7487,85 @@ export class PlayerPokemon extends Pokemon {
     });
   }
 
+  private capturePenPalForm(): PenPalForm {
+    const custom = this.customPokemonData;
+    return { speciesId: this.species.speciesId,
+      formIndex: this.getFormKey().includes(SpeciesFormKey.MEGA) ? 0 : this.formIndex,
+      abilityIndex: this.abilityIndex, passiveIndex: this.passiveIndex, gender: this.gender,
+      custom: { ability: custom.ability, passive: custom.passive, types: [...custom.types],
+        spriteScale: custom.spriteScale, eventVariant: custom.eventVariant } };
+  }
+
+  private getPenPalTarget(reveal: boolean): PenPalForm {
+    return reveal ? this.penPal!.mew ?? {
+      speciesId: SpeciesId.MEW, formIndex: 0, abilityIndex: 0, passiveIndex: 0, gender: Gender.GENDERLESS,
+      custom: { ability: -1, passive: -1, types: [], spriteScale: -1, eventVariant: undefined },
+    } : this.penPal!.disguise!;
+  }
+
+  private applyPenPalForm(form: PenPalForm): void {
+    this.species = getPokemonSpecies(form.speciesId);
+    this.formIndex = form.formIndex;
+    this.abilityIndex = form.abilityIndex;
+    this.passiveIndex = form.passiveIndex;
+    this.gender = form.gender;
+    Object.assign(this.customPokemonData, form.custom, { types: [...form.custom.types] });
+    this.isTerastallized = false;
+    this.stellarTypesBoosted = [];
+    this.resetSummonData();
+    this.generateName();
+  }
+
+  /** An independent animation model: never mutate the original while loading the preview. */
+  public async getPossiblePenPalForm(reveal: boolean): Promise<PlayerPokemon> {
+    const target = this.getPenPalTarget(reveal);
+    const data = new PokemonData(this);
+    data.stats = [...this.stats];
+    const preview = globalScene.addPlayerPokemon(getPokemonSpecies(target.speciesId), this.level,
+      target.abilityIndex, target.formIndex, target.gender, this.shiny, this.variant, this.ivs, this.nature, data);
+    preview.applyPenPalForm(target);
+    await preview.loadAssets();
+    return preview;
+  }
+
+  public revealPenPalMew(): Promise<boolean> {
+    return this.changePenPalForm(true);
+  }
+
+  /** Switch identity without evolution/Dex hooks or replacing moves, items, status or earned upgrades. */
+  public async changePenPalForm(reveal: boolean): Promise<boolean> {
+    if (!(reveal ? canRevealPenPalMew(this) : canTransformPenPalMew(this))) return false;
+    const hpRatio = this.hp / this.getMaxHp();
+    const levelStart = getLevelTotalExp(this.level, this.species.growthRate);
+    const expRatio = this.levelExp / Math.max(1, getLevelTotalExp(this.level + 1, this.species.growthRate) - levelStart);
+    const target = this.getPenPalTarget(reveal);
+    this.penPal![reveal ? "disguise" : "mew"] = this.capturePenPalForm();
+    this.penPal!.revealed = true;
+    this.penPalMewNoDex = true;
+    // Returning to the ordinary disguise leaves its stones held, but ready to activate again.
+    for (const item of this.getHeldItems()) {
+      if (item instanceof PokemonFormChangeItemModifier) item.active = false;
+    }
+    this.applyPenPalForm(target);
+    const newStart = getLevelTotalExp(this.level, this.species.growthRate);
+    const newRange = getLevelTotalExp(this.level + 1, this.species.growthRate) - newStart;
+    this.exp = newStart + Math.max(0, Math.min(newRange - 1, Math.floor(expRatio * newRange)));
+    await this.loadAssets();
+    this.calculateStats();
+    this.hp = hpRatio === 0 ? 0 : Math.max(1, Math.floor(this.getMaxHp() * hpRatio));
+    this.setScale(this.getSpriteScale());
+    await this.updateInfo(true);
+    return true;
+  }
+
   evolve(evolution: SpeciesFormEvolution | null, preEvolution: PokemonSpeciesForm): Promise<void> {
-    if (!evolution) {
+    if (!evolution || isRevealedPenPalMew(this)) {
       return new Promise(resolve => resolve());
     }
     return new Promise(resolve => {
       this.pauseEvolutions = false;
       // Handles Nincada evolving into Ninjask + Shedinja
-      this.handleSpecialEvolutions(evolution);
+      const specialEvolution = this.handleSpecialEvolutions(evolution);
       const isFusion = evolution instanceof FusionSpeciesFormEvolution;
       if (isFusion) {
         this.fusionSpecies = getPokemonSpecies(evolution.speciesId);
@@ -7532,13 +7619,13 @@ export class PlayerPokemon extends Pokemon {
       const updateAndResolve = () => {
         this.loadAssets().then(() => {
           this.calculateStats();
-          this.updateInfo(true).then(() => resolve());
+          this.updateInfo(true).then(() => specialEvolution).then(() => resolve());
         });
       };
       if (preEvolution.speciesId === SpeciesId.GIMMIGHOUL) {
         const evotracker = this.getHeldItems().find(m => m instanceof EvoTrackerModifier) ?? null;
         if (evotracker) {
-          globalScene.removeModifier(evotracker);
+          globalScene.removeModifier(evotracker, false, globalScene.getPlayerIndexForPokemon(this));
         }
       }
       if (!globalScene.gameMode.isDaily || this.metBiome > -1) {
@@ -7553,7 +7640,7 @@ export class PlayerPokemon extends Pokemon {
     });
   }
 
-  private handleSpecialEvolutions(evolution: SpeciesFormEvolution) {
+  private handleSpecialEvolutions(evolution: SpeciesFormEvolution): Promise<void> | undefined {
     const isFusion = evolution instanceof FusionSpeciesFormEvolution;
 
     const evoSpecies = isFusion ? this.fusionSpecies : this.species;
@@ -7594,17 +7681,20 @@ export class PlayerPokemon extends Pokemon {
 
         const playerIndex = globalScene.getPlayerIndexForPokemon(this) ?? globalScene.activePlayerIndex;
         globalScene.getPlayerParty(playerIndex).push(newPokemon);
-        newPokemon.evolve(isFusion ? new FusionSpeciesFormEvolution(this.id, newEvolution) : newEvolution, evoSpecies);
+        assignSoulLinkThread(newPokemon);
+        const evolved = newPokemon.evolve(isFusion ? new FusionSpeciesFormEvolution(this.id, newEvolution) : newEvolution, evoSpecies);
         const modifiers = globalScene.findModifiersForPlayer(
-          m => m instanceof PokemonHeldItemModifier && m.pokemonId === this.id,
+          m => m instanceof PokemonHeldItemModifier && m.pokemonId === this.id && !isPenPalBoundItem(m),
           playerIndex,
         ) as PokemonHeldItemModifier[];
         modifiers.forEach(m => {
+          if (isSoulLinkEnabled() && isDestinyKnot(m)) return;
           const clonedModifier = m.clone() as PokemonHeldItemModifier;
           clonedModifier.pokemonId = newPokemon.id;
           globalScene.addModifier(clonedModifier, true, undefined, undefined, undefined, undefined, playerIndex);
         });
         globalScene.updateModifiers(true, undefined, playerIndex);
+        return evolved;
       }
     }
   }
@@ -7634,7 +7724,8 @@ export class PlayerPokemon extends Pokemon {
     });
   }
 
-  changeForm(formChange: SpeciesFormChange): Promise<void> {
+  changeForm(formChange: SpeciesFormChange, onFormChange?: (formChange: SpeciesFormChange) => void): Promise<void> {
+    const playerIndex = globalScene.getPlayerIndexForPokemon(this) ?? globalScene.activePlayerIndex;
     const bioHpRatio = this.isBioInstabilityEevee() ? this.hp / this.getMaxHp() : undefined;
     return new Promise(resolve => {
       const isFusionFormChange = this.isFusionFormChange(formChange);
@@ -7645,7 +7736,7 @@ export class PlayerPokemon extends Pokemon {
       } else {
         this.formIndex = formIndex;
       }
-      this.resetTeraOnMajorFormChange();
+      this.resetTeraOnMajorFormChange(undefined, onFormChange);
       if (!isFusionFormChange && isCosplayPikachuSpeciesForm(this.species, this.formIndex)) {
         this.gender = Gender.FEMALE;
       }
@@ -7671,13 +7762,14 @@ export class PlayerPokemon extends Pokemon {
           }
           this.calculateStats();
           this.restoreBioInstabilityHpRatio(bioHpRatio);
-          globalScene.updateModifiers(true, true);
+          globalScene.updateModifiers(true, true, playerIndex);
           this.updateInfo(true).then(() => resolve());
         });
       };
       if (!globalScene.gameMode.isDaily || this.metBiome > -1) {
-        globalScene.gameData.setPokemonSeen(this, false);
-        globalScene.gameData.setPokemonCaught(this, false).then(() => updateAndResolve());
+        const gameData = globalScene.getPlayerGameData(playerIndex);
+        gameData.setPokemonSeen(this, false);
+        gameData.setPokemonCaught(this, false).then(() => updateAndResolve());
       } else {
         updateAndResolve();
       }
@@ -7692,7 +7784,9 @@ export class PlayerPokemon extends Pokemon {
    * Fuse another PlayerPokemon into this one
    * @param pokemon - The PlayerPokemon to fuse to this one
    */
-  fuse(pokemon: PlayerPokemon, fusionOptions?: FusionOptions): void {
+  fuse(pokemon: PlayerPokemon, fusionOptions?: FusionOptions, onLearnMove?: (moveId: MoveId) => void): void {
+    if (isSoulLinkEnabled()) return;
+    if (this.penPal || pokemon.penPal || this.penPalMewNoDex || pokemon.penPalMewNoDex) return;
     if (bothHoldThreads(this, pokemon)) {
       // The primary keeps its Thread; the donor's Thread is deliberately discarded, not stacked.
       const owner = globalScene.getPlayerIndexForPokemon(pokemon);
@@ -7777,7 +7871,7 @@ export class PlayerPokemon extends Pokemon {
       const newPartyMemberIndex = party.indexOf(this);
       pokemon
         .getMoveset(true)
-        .map((m: PokemonMove) =>
+        .map((m: PokemonMove) => onLearnMove ? onLearnMove(m.getMove().id) :
           globalScene.phaseManager.unshiftNew(
             "LearnMovePhase",
             newPartyMemberIndex,
@@ -8610,7 +8704,7 @@ export class EnemyPokemon extends Pokemon {
    * @param slotIndex - An optional index to place the pokemon in the party
    * @returns The pokemon that was added or null if the pokemon could not be added
    */
-  public addToParty(pokeballType: PokeballType, slotIndex = -1, playerIndex: PlayerIndex = 0) {
+  public addToParty(pokeballType: PokeballType, slotIndex = -1, playerIndex: PlayerIndex = 0, inheritedThread?: ThreadColor) {
     const party = globalScene.getPlayerParty(playerIndex);
     const partyLimit = globalScene.getPlayerPartyLimit(playerIndex);
     let ret: PlayerPokemon | null = null;
@@ -8650,6 +8744,8 @@ export class EnemyPokemon extends Pokemon {
       } else {
         party.push(newPokemon);
       }
+
+      assignSoulLinkThread(newPokemon, inheritedThread);
 
       // Hide the Pokemon since it is not on the field
       newPokemon.setVisible(false);

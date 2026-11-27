@@ -1,10 +1,12 @@
 import type { InputOwner, InputSeat, LocalInputSeat, PlayerIndex } from "#app/battle-scene";
 import { Button } from "#enums/buttons";
+import { FINAL_BOSS_SPECIES } from "#utils/final-boss-settings";
 import type { MysteryEncounterType } from "#enums/mystery-encounter-type";
 import { isReservableEncounter } from "#mystery-encounters/encounter-reservation";
 import type { ContestMoveSelection } from "#data/contests/contest-state";
 import type { PlayerCardIdentity } from "#utils/player-card";
 import { onlineSaveSession, type OnlineSaveControl } from "#utils/online-save-session";
+import { readRelayDisconnect, type OnlineDisconnectReport } from "#utils/online-disconnect";
 import type { ComputerPartnerKey, ComputerPartnerRolePreferences } from "#utils/computer-partner-profile";
 import {
   getOnlineMembership,
@@ -15,6 +17,7 @@ import {
 } from "#utils/online-lobby-client";
 
 import { isPrivateSeatPicks, PrivateChoiceExchange, PrivateTurnExchange, type PrivateTurnPick, type ReviewPrivateTurn } from "#utils/private-turn";
+import { PrivateRewardExchange } from "#utils/private-rewards";
 
 const LOCAL_INPUT_PROTOCOL = "pokerogue-2p-local-input";
 const LOCAL_INPUT_PROTOCOL_VERSION = 1;
@@ -53,6 +56,7 @@ export interface TwoPlayerRunBootstrap {
 
 export interface TwoPlayerTitleStart {
   action: "new-run" | "load-session";
+  finalBossPool?: number[];
   mysteryEncounterFrequency?: number;
   scheduledEncounter?: MysteryEncounterType;
   hauntingSeasonActive?: boolean;
@@ -111,6 +115,7 @@ interface TwoPlayerInputMessage {
 type RawTwoPlayerInputMessage = Omit<TwoPlayerInputMessage, "kind"> & { kind?: TwoPlayerInputMessageKind };
 
 export interface TwoPlayerInputTransportStatus {
+  lastDisconnect?: OnlineDisconnectReport;
   enabled: boolean;
   mode?: "local" | "websocket";
   networkRole: TwoPlayerNetworkRole;
@@ -149,6 +154,7 @@ export type TwoPlayerInputDebugAction =
   | "desync";
 
 export interface TwoPlayerInputDebugEvent {
+  disconnect?: OnlineDisconnectReport;
   at: string;
   action: TwoPlayerInputDebugAction;
   source: "local" | "remote" | "transport";
@@ -290,6 +296,9 @@ function isValidTitleStart(titleStart: unknown): titleStart is TwoPlayerTitleSta
 
   const data = titleStart as Partial<TwoPlayerTitleStart>;
   return (data.action === "new-run" || data.action === "load-session")
+    && (data.finalBossPool === undefined || (Array.isArray(data.finalBossPool)
+      && data.finalBossPool.length > 0 && data.finalBossPool.length <= FINAL_BOSS_SPECIES.length
+      && data.finalBossPool.every(species => FINAL_BOSS_SPECIES.includes(species))))
     && (data.hauntingSeasonActive === undefined || typeof data.hauntingSeasonActive === "boolean")
     && (data.scheduledEncounter === undefined || isReservableEncounter(data.scheduledEncounter))
     && (data.mysteryEncounterFrequency === undefined
@@ -422,12 +431,23 @@ function parseTwoPlayerInputMessage(value: unknown): TwoPlayerInputMessage | und
 }
 
 export class TwoPlayerInputTransport {
+  readonly privateRewards = new PrivateRewardExchange(message => {
+    if (this.webSocket?.readyState !== WebSocket.OPEN) throw new Error("Relay not connected");
+    this.webSocket.send(JSON.stringify({ protocol: ONLINE_PROTOCOL, ...message }));
+  });
   readonly privateTurns = new PrivateTurnExchange();
+  readonly battleTeamEdits = new PrivateRewardExchange(message => {
+    if (this.webSocket?.readyState !== WebSocket.OPEN) throw new Error("Relay not connected");
+    this.webSocket.send(JSON.stringify({ protocol: ONLINE_PROTOCOL, ...message,
+      type: String(message.type).replace("reward-", "battle-team-") }));
+  });
   readonly privateEpTurns = new PrivateChoiceExchange<PrivateTurnPick[], PrivateTurnPick[][]>(isPrivateSeatPicks);
   private exchangeFor(key: string) {
     return key.startsWith("ep:") ? this.privateEpTurns : key.startsWith("contest:") ? this.privateContests : this.privateTurns;
   }
   privateTrainerFightsEnabled = false;
+  privateEpTrainerEncountersEnabled = false;
+  privateEpWildEncountersEnabled = false;
   privateFieldActionsEnabled = false;
   privateHordeFightsEnabled = false;
   privateTowerFightsEnabled = false;
@@ -435,6 +455,7 @@ export class TwoPlayerInputTransport {
   privateDeferredMovesEnabled = false;
   readonly privateContests = new PrivateChoiceExchange<number, number[]>(Number.isSafeInteger);
   privateEventVotesEnabled = false;
+  privateMenuObserversEnabled = false;
   privateEventVotesV2Enabled = false;
   privateOpeningSwitchEnabled = false;
   private draft: { key: string; pause: (owner: PlayerIndex | "ep", openedAt: number) => void; veto: (() => void) | undefined } | undefined;
@@ -511,6 +532,7 @@ export class TwoPlayerInputTransport {
   private webSocket: WebSocket | undefined;
   private readonly onlineSession = isOnlineSession();
   private onlineAuthenticated = false;
+  private lastDisconnect: OnlineDisconnectReport | undefined;
   private onlineReady = false;
   private sequence = 0;
   private authoritySequence = 0;
@@ -1084,6 +1106,7 @@ export class TwoPlayerInputTransport {
 
   public getStatus(): TwoPlayerInputTransportStatus {
     return {
+      ...(this.lastDisconnect ? { lastDisconnect: this.lastDisconnect } : {}),
       enabled: !!this.channel || this.webSocket?.readyState === WebSocket.OPEN,
       mode: this.mode,
       networkRole: this.networkRole,
@@ -1150,7 +1173,24 @@ export class TwoPlayerInputTransport {
             protocol: ONLINE_PROTOCOL,
             type: "authenticate",
             privateTurnV7: true,
+            privateRewardV1: true,
+            privateMenuObserversV1: true,
+            privateRewardProgressionV1: true,
+            privateRewardItemsV1: true,
+            privateRewardFormsV1: true,
+            privateRewardPenPalFormsV1: true,
+            privateRewardFusionV1: true,
+            privateRewardPartyActionsV1: true,
+            privateRewardInventoryV1: true,
+            privateRewardAlphDowsingV1: true,
+            privateRewardTradeV1: true,
+            privateRewardTeamEditV1: true,
+            privateBattleTeamEditV1: true,
+            privateBattleHardcoreReleaseV1: true,
+            privateMoveEditV1: true,
             privateEpFightV1: true,
+            privateEpTrainerEncounterV1: true,
+            privateEpWildEncounterV1: true,
             privateHordeFightV1: true,
             privateTowerFightV1: true,
             privateSpecialMoveV1: true,
@@ -1160,6 +1200,7 @@ export class TwoPlayerInputTransport {
             privateFieldActionsV1: true,
             privateContestV1: true,
             privateOpeningSwitchV1: true,
+            privateEpOpeningSwitchV1: true,
             privateEventVotesV1: true,
             privateEventVotesV2: true,
             token: member.token,
@@ -1190,6 +1231,14 @@ export class TwoPlayerInputTransport {
           /* Normal transport validation handles malformed frames. */
         }
         if (control?.protocol === ONLINE_PROTOCOL && typeof control.type === "string") {
+          if (control.type.startsWith("battle-team-")) {
+            void this.battleTeamEdits.receive({ ...control, type: control.type.replace("battle-team-", "reward-") });
+            return;
+          }
+          if (control.type.startsWith("reward-")) {
+            void this.privateRewards.receive(control as unknown as Record<string, unknown>);
+            return;
+          }
           if (control.type === "private-vetoed") {
             const draft = this.draft;
             if (draft?.veto && control.key === draft.key) {
@@ -1201,9 +1250,10 @@ export class TwoPlayerInputTransport {
           }
           if (control.type === "private-paused") {
             const draft = this.draft;
-            if (draft && control.key === draft.key && "owner" in control && (control.owner === 0 || control.owner === 1 || control.owner === 2 || (control.owner === "ep" && draft.key.startsWith("ep:")))
+            if (draft && control.key === draft.key && "owner" in control && (control.owner === 0 || control.owner === 1 || control.owner === 2 || (control.owner === "ep" && (draft.key.startsWith("ep:") || (draft.key.startsWith("contest:") && this.privateMenuObserversEnabled))))
               && "openedAt" in control && typeof control.openedAt === "number" && Number.isSafeInteger(control.openedAt)) {
               this.draft = undefined;
+              this.battleTeamEdits.discard();
               draft.pause(control.owner, control.openedAt);
               const exchange = this.exchangeFor(draft.key);
               exchange.receive(draft.key, null);
@@ -1232,9 +1282,30 @@ export class TwoPlayerInputTransport {
             this.sendCheckpoint("online-connected");
           }
           if (control.type === "status") {
+            this.privateMenuObserversEnabled = "privateMenuObserversV1" in control && control.privateMenuObserversV1 === true;
+            this.privateRewards.observersEnabled = this.privateMenuObserversEnabled;
+            this.battleTeamEdits.enabled = "privateBattleTeamEditV1" in control && control.privateBattleTeamEditV1 === true;
+            this.battleTeamEdits.hardcoreReleaseEnabled = this.battleTeamEdits.enabled && "privateBattleHardcoreReleaseV1" in control && control.privateBattleHardcoreReleaseV1 === true;
+            this.battleTeamEdits.moveEditEnabled = this.battleTeamEdits.enabled && "privateMoveEditV1" in control && control.privateMoveEditV1 === true;
+            this.privateRewards.enabled = "privateRewardV1" in control && control.privateRewardV1 === true;
+            this.privateRewards.progressionEnabled = "privateRewardProgressionV1" in control && control.privateRewardProgressionV1 === true;
+            this.privateRewards.itemsEnabled = "privateRewardItemsV1" in control && control.privateRewardItemsV1 === true;
+            this.privateRewards.formsEnabled = "privateRewardFormsV1" in control && control.privateRewardFormsV1 === true;
+            this.privateRewards.penPalFormsEnabled = "privateRewardPenPalFormsV1" in control && control.privateRewardPenPalFormsV1 === true;
+            this.privateRewards.fusionEnabled = "privateRewardFusionV1" in control && control.privateRewardFusionV1 === true;
+            this.privateRewards.partyActionsEnabled = "privateRewardPartyActionsV1" in control && control.privateRewardPartyActionsV1 === true;
+            this.privateRewards.inventoryEnabled = "privateRewardInventoryV1" in control && control.privateRewardInventoryV1 === true;
+            this.privateRewards.alphDowsingEnabled = "privateRewardAlphDowsingV1" in control && control.privateRewardAlphDowsingV1 === true;
+            this.privateRewards.tradeEnabled = "privateRewardTradeV1" in control && control.privateRewardTradeV1 === true;
+            this.privateRewards.teamEditEnabled = "privateRewardTeamEditV1" in control && control.privateRewardTeamEditV1 === true;
+            this.privateRewards.moveEditEnabled = this.privateRewards.teamEditEnabled && "privateMoveEditV1" in control && control.privateMoveEditV1 === true;
             const epSeats = "privateEpSeats" in control ? Number(control.privateEpSeats) : 0;
             this.privateEpTurns.seats = epSeats;
             this.privateEpTurns.enabled = [2, 3, 4].includes(epSeats);
+            this.privateEpTrainerEncountersEnabled = this.privateEpTurns.enabled
+              && "privateEpTrainerEncounterV1" in control && control.privateEpTrainerEncounterV1 === true;
+            this.privateEpWildEncountersEnabled = this.privateEpTurns.enabled
+              && "privateEpWildEncounterV1" in control && control.privateEpWildEncounterV1 === true;
             this.privateTurns.seats = control.privateTripleFightV1 === true ? 3 : 2;
             this.privateTurns.enabled = control.privateTripleFightV1 === true || control.privateTurnV7 === true;
             this.privateTrainerFightsEnabled = this.privateTurns.enabled && control.privateTrainerFightV1 === true;
@@ -1253,6 +1324,8 @@ export class TwoPlayerInputTransport {
           } else if (control.type === "closed") {
             this.onlineReady = false;
             onlineCloseReason = control.message || "Lobby closed.";
+            const relay = readRelayDisconnect("disconnect" in control ? control.disconnect : undefined);
+            this.lastDisconnect = { reason: onlineCloseReason, ...(relay ? { relay } : {}) };
             onlineSaveSession.receive?.({ type: "load-abort", message: onlineCloseReason });
             showOnlineConnectionStatus(onlineCloseReason);
           }
@@ -1261,10 +1334,17 @@ export class TwoPlayerInputTransport {
       }
       this.onMessageData(event.data);
     });
-    this.webSocket.addEventListener("close", () => {
+    this.webSocket.addEventListener("close", event => {
+      const reason = onlineCloseReason || (event.reason
+        ? `Disconnected: ${event.reason}` : "Disconnected. Leave this lobby and create or join a new one.");
+      this.lastDisconnect = { ...this.lastDisconnect, reason, code: event.code, wasClean: event.wasClean };
+      this.battleTeamEdits.close(onlineCloseReason || event.reason || undefined);
+      this.privateRewards.close(onlineCloseReason || event.reason || undefined);
       this.privateTurns.close();
       this.privateEpTurns.close();
       this.privateTrainerFightsEnabled = false;
+      this.privateEpTrainerEncountersEnabled = false;
+      this.privateEpWildEncountersEnabled = false;
       this.privateFieldActionsEnabled = false;
       this.privateHordeFightsEnabled = false;
       this.privateTowerFightsEnabled = false;
@@ -1272,6 +1352,7 @@ export class TwoPlayerInputTransport {
       this.privateDeferredMovesEnabled = false;
       this.privateContests.close();
       this.privateEventVotesEnabled = false;
+      this.privateMenuObserversEnabled = false;
       this.privateEventVotesV2Enabled = false;
       this.privateOpeningSwitchEnabled = false;
       this.draft = undefined;
@@ -1284,7 +1365,7 @@ export class TwoPlayerInputTransport {
           type: "load-abort",
           message: "Disconnected while loading. Leave this lobby and try again.",
         });
-        showOnlineConnectionStatus(onlineCloseReason || "Disconnected. Leave this lobby and create or join a new one.");
+        showOnlineConnectionStatus(reason);
       }
       this.latestRemoteCheckpoint = undefined;
       this.latestHostCheckpoint = undefined;
@@ -1292,6 +1373,8 @@ export class TwoPlayerInputTransport {
       this.latestHostCheckpointEntry = undefined;
       this.logDebug?.({
         action: "disconnected",
+        reason,
+        disconnect: this.lastDisconnect,
         source: "transport",
         sessionId: this.sessionId,
         webSocketUrl: this.webSocketUrl,

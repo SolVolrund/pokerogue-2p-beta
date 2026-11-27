@@ -1,4 +1,6 @@
 import { globalScene } from "#app/global-scene";
+import { ALPH_STAT_SPELLS, ALPH_LEGENDARY_HELPER_SPELLS, ALPH_UNOWN_SCHOOLING_SPELLS,
+  getAlphMoveId, getAlphAbilityId } from "#data/alph/alph-spells";
 import { getPokemonNameWithAffix } from "#app/messages";
 import {
   ALPH_TILE_CHARACTERS,
@@ -26,7 +28,7 @@ import { AbilityId } from "#enums/ability-id";
 import { Button } from "#enums/buttons";
 import { MoveId } from "#enums/move-id";
 import { SpeciesId } from "#enums/species-id";
-import { type PermanentStat, Stat } from "#enums/stat";
+import type { PermanentStat } from "#enums/stat";
 import { TextStyle } from "#enums/text-style";
 import { UiMode } from "#enums/ui-mode";
 import { PlayerPokemon } from "#field/pokemon";
@@ -56,22 +58,6 @@ interface AlphWallInteractive extends AlphWallObject {
 const WALL_SCALE = 1;
 const WALL_X = 0;
 const WALL_Y = -180;
-const DENIED_ALPH_MOVE_IDS = new Set<MoveId>([MoveId.NONE]);
-const DENIED_ALPH_ABILITY_IDS = new Set<AbilityId>([AbilityId.NONE, AbilityId.WONDER_GUARD]);
-const ALPH_STAT_SPELLS: Partial<Record<string, { stat: PermanentStat; label: string }>> = {
-  HEALTH: { stat: Stat.HP, label: "HP" },
-  PHATK: { stat: Stat.ATK, label: "Attack" },
-  PHDEF: { stat: Stat.DEF, label: "Defense" },
-  SPATK: { stat: Stat.SPATK, label: "Sp. Atk" },
-  SPDEF: { stat: Stat.SPDEF, label: "Sp. Def" },
-  SPEED: { stat: Stat.SPD, label: "Speed" },
-};
-const ALPH_LEGENDARY_HELPER_SPELLS: Partial<Record<string, AlphLegendaryHelperId>> = {
-  "PAPA!?": "papa",
-  "MAMA!?": "mama",
-  "UNCLE?": "uncle",
-};
-const ALPH_UNOWN_SCHOOLING_SPELLS = new Set(["DEUSEXARCA", "DEUS_EX_ARCA"]);
 const SELECTOR_LAYOUT: [AlphTileCharacter, number, number, number, number][] = [
   ["A", 69, 8, 71, 22],
   ["B", 81, 8, 83, 22],
@@ -181,7 +167,7 @@ export class AlphWallUiHandler extends UiHandler {
   }
 
   processInput(button: Button): boolean {
-    if (!this.config) {
+    if (!this.config || this.config.isCurrent?.() === false) {
       return false;
     }
 
@@ -510,13 +496,13 @@ export class AlphWallUiHandler extends UiHandler {
       return;
     }
 
-    const moveId = this.getMoveIdForSpell(word);
+    const moveId = getAlphMoveId(word);
     if (moveId !== undefined) {
       this.learnMoveSpell(unown, moveId);
       return;
     }
 
-    const abilityId = this.getAbilityIdForSpell(word);
+    const abilityId = getAlphAbilityId(word);
     if (abilityId !== undefined) {
       this.openAbilitySlotSelect(unown, abilityId);
       return;
@@ -531,31 +517,12 @@ export class AlphWallUiHandler extends UiHandler {
     );
   }
 
-  private getMoveIdForSpell(word: string): MoveId | undefined {
-    const moveId = MoveId[word as keyof typeof MoveId];
-    if (typeof moveId !== "number" || DENIED_ALPH_MOVE_IDS.has(moveId) || !allMoves[moveId]) {
-      return;
-    }
-
-    if (allMoves[moveId].name.endsWith(" (N)")) {
-      return;
-    }
-
-    return moveId;
-  }
-
-  private getAbilityIdForSpell(word: string): AbilityId | undefined {
-    const abilityId = AbilityId[word as keyof typeof AbilityId];
-    if (
-      typeof abilityId !== "number"
-      || DENIED_ALPH_ABILITY_IDS.has(abilityId)
-      || word.startsWith("ABILITY_")
-      || !allAbilities[abilityId]
-    ) {
-      return;
-    }
-
-    return abilityId;
+  private submitPrivateSpell(passive?: boolean): boolean {
+    if (!this.config) return true;
+    if (this.config.isCurrent?.() === false) return true;
+    if (!this.config.onSpell) return false;
+    if (!this.config.onSpell(this.inputCharacters.slice(), passive)) this.getUi().playError();
+    return true;
   }
 
   private getUnownBoxHolder(): PlayerPokemon | undefined {
@@ -595,17 +562,20 @@ export class AlphWallUiHandler extends UiHandler {
     }
 
     const config = this.config!;
+    if (this.submitPrivateSpell()) return;
     this.commitWorkingCounts();
     globalScene.ui.clearText();
     globalScene.ui.setMode(UiMode.MESSAGE).then(() => config.onMoveSpell(partyMemberIndex, moveId));
   }
 
   private openAbilitySlotSelect(unown: PlayerPokemon, abilityId: AbilityId): void {
+    const wallConfig = this.config;
+    const alive = () => !!wallConfig && this.config === wallConfig && wallConfig.isCurrent?.() !== false;
     const options: OptionSelectItem[] = [
       {
         label: "Ability",
         handler: () => {
-          globalScene.ui.revertMode().then(() => this.applyAbilitySpell(unown, abilityId, false));
+          if (alive()) globalScene.ui.revertMode().then(() => { if (alive()) this.applyAbilitySpell(unown, abilityId, false); });
           return true;
         },
         keepOpen: true,
@@ -613,7 +583,7 @@ export class AlphWallUiHandler extends UiHandler {
       {
         label: "Passive",
         handler: () => {
-          globalScene.ui.revertMode().then(() => this.applyAbilitySpell(unown, abilityId, true));
+          if (alive()) globalScene.ui.revertMode().then(() => { if (alive()) this.applyAbilitySpell(unown, abilityId, true); });
           return true;
         },
         keepOpen: true,
@@ -621,7 +591,7 @@ export class AlphWallUiHandler extends UiHandler {
       {
         label: "Cancel",
         handler: () => {
-          globalScene.ui.revertMode().then(() => this.showSelectionText());
+          if (alive()) globalScene.ui.revertMode().then(() => { if (alive()) this.showSelectionText(); });
           return true;
         },
         keepOpen: true,
@@ -651,6 +621,7 @@ export class AlphWallUiHandler extends UiHandler {
       return;
     }
 
+    if (this.submitPrivateSpell(passive)) return;
     if (passive) {
       unown.customPokemonData.passive = abilityId;
     } else if (unown.isFusion()) {
@@ -673,6 +644,7 @@ export class AlphWallUiHandler extends UiHandler {
   }
 
   private applyStatSpell(unown: PlayerPokemon, stat: PermanentStat, label: string): void {
+    if (this.submitPrivateSpell()) return;
     const boosts = (unown.customPokemonData.alphBaseStatBoosts ??= {});
     boosts[stat] = (boosts[stat] ?? 0) + 10;
     unown.calculateStats();
@@ -710,6 +682,7 @@ export class AlphWallUiHandler extends UiHandler {
       return;
     }
 
+    if (this.submitPrivateSpell()) return;
     const modifierType = modifierTypes.GLASS_BALL().withIdFromFunc(modifierTypes.GLASS_BALL);
     const modifier = modifierType.newModifier(helperId);
     if (!globalScene.addModifier(modifier, false, true, false, true, undefined, playerIndex)) {
@@ -755,6 +728,7 @@ export class AlphWallUiHandler extends UiHandler {
       return;
     }
 
+    if (this.submitPrivateSpell()) return;
     const formChange = new SpeciesFormChange({
       speciesId: SpeciesId.UNOWN,
       preFormKey: unown.getFormKey(),
@@ -797,7 +771,7 @@ export class AlphWallUiHandler extends UiHandler {
   }
 
   private showSelectionText(): void {
-    if (globalScene.ui.getMode() !== UiMode.ALPH_WALL) {
+    if (!this.config || this.config.isCurrent?.() === false || globalScene.ui.getMode() !== UiMode.ALPH_WALL) {
       return;
     }
 

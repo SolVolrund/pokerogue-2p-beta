@@ -19,7 +19,7 @@ import {
   UnownBoxModifier,
 } from "#modifiers/modifier";
 import type { ModifierTypeOption } from "#modifiers/modifier-type";
-import { getPlayerShopModifierTypeOptionsForWave, TmModifierType } from "#modifiers/modifier-type";
+import { AddPokeballModifierType, getPlayerShopModifierTypeOptionsForWave, TmModifierType } from "#modifiers/modifier-type";
 import type { AlphTileRewardOption, ModifierSelectCallback } from "#phases/select-modifier-phase";
 import { AwaitableUiHandler } from "#ui/awaitable-ui-handler";
 import { addModifierIconSprite } from "#ui/modifier-icon";
@@ -71,6 +71,7 @@ export class ModifierSelectUiHandler extends AwaitableUiHandler {
   private healingShopTypeOptions: ModifierTypeOption[] = [];
   private tokenShopTypeOptions: ModifierTypeOption[] = [];
   private playerIndex: PlayerIndex = 0;
+  private presentation = 0;
 
   public options: ModifierOption[];
   public alphTileOptions: AlphTileOption[];
@@ -240,6 +241,8 @@ export class ModifierSelectUiHandler extends AwaitableUiHandler {
     }
 
     super.show(args);
+    const presentation = ++this.presentation;
+    const isCurrent = () => this.active && this.presentation === presentation;
 
     this.getUi().clearText();
 
@@ -321,7 +324,7 @@ export class ModifierSelectUiHandler extends AwaitableUiHandler {
 
     for (let m = 0; m < typeOptions.length; m++) {
       const sliceWidth = globalScene.scaledCanvas.width / (typeOptions.length + 2);
-      const option = new ModifierOption(sliceWidth * (m + 1) + sliceWidth * 0.5, rewardRowY, typeOptions[m]);
+      const option = new ModifierOption(sliceWidth * (m + 1) + sliceWidth * 0.5, rewardRowY, typeOptions[m], this.playerIndex);
       option.setScale(0.5);
       globalScene.add.existing(option);
       this.modifierContainer.add(option);
@@ -351,11 +354,11 @@ export class ModifierSelectUiHandler extends AwaitableUiHandler {
     const maxUpgradeCount = typeOptions.map(to => to.upgradeCount).reduce((max, current) => Math.max(current, max), 0);
 
     /* Force updateModifiers without pokemonSpecificModifiers */
-    globalScene.refreshPlayerModifierBar(true);
+    globalScene.refreshPlayerModifierBar(true, this.playerIndex);
 
     /* Multiplies the appearance duration by the speed parameter so that it is always constant, and avoids "flashbangs" at game speed x5 */
     globalScene.showShopOverlay(750 * globalScene.gameSpeed);
-    globalScene.updateAndShowText(750);
+    globalScene.updateAndShowText(750, this.playerIndex);
     globalScene.updateBiomeWaveText();
     globalScene.updateMoneyText();
 
@@ -385,6 +388,7 @@ export class ModifierSelectUiHandler extends AwaitableUiHandler {
       ease: "Sine.easeIn",
       duration: 1250,
       onUpdate: t => {
+        if (!isCurrent()) return;
         // The bang here is safe, as `getValue()` only returns null if the tween has been destroyed (which obviously isn't the case inside onUpdate)
         const value = t.getValue()!;
         const index = Math.floor(value * typeOptions.length);
@@ -411,6 +415,7 @@ export class ModifierSelectUiHandler extends AwaitableUiHandler {
     const shopAnimPromises: Promise<void>[] = [];
     const alphTileAnimPromises: Promise<void>[] = [];
     globalScene.time.delayedCall(1000 + maxUpgradeCount * 2000, () => {
+      if (!isCurrent()) return;
       for (const alphTileOption of this.alphTileOptions) {
         alphTileOption.show(alphTileAnimPromises);
       }
@@ -423,7 +428,9 @@ export class ModifierSelectUiHandler extends AwaitableUiHandler {
     });
 
     tweenPromise.then(() => {
+      if (!isCurrent()) return;
       globalScene.time.delayedCall(500, () => {
+        if (!isCurrent()) return;
         if (partyHasHeldItem) {
           this.transferButtonContainer.setAlpha(0);
           this.transferButtonContainer.setVisible(true);
@@ -478,6 +485,7 @@ export class ModifierSelectUiHandler extends AwaitableUiHandler {
           ...shopAnimPromises,
           ...rewardAnimAllSettledPromises,
         ]).then(() => {
+          if (!isCurrent()) return;
           const updateCursorTarget = () => {
             if (globalScene.shopCursorTarget === ShopCursorTarget.CHECK_TEAM) {
               this.setRowCursor(0);
@@ -505,6 +513,7 @@ export class ModifierSelectUiHandler extends AwaitableUiHandler {
           updateCursorTarget();
 
           handleTutorial(Tutorial.SELECT_ITEM).then(res => {
+            if (!isCurrent()) return;
             if (res) {
               updateCursorTarget();
             }
@@ -655,17 +664,18 @@ export class ModifierSelectUiHandler extends AwaitableUiHandler {
       const type = selectedOption.modifierTypeOption.type;
       if (type) {
         const messageHandler = ui.getMessageHandler();
-        ui.showText(type.getDescription());
+        const name = type instanceof AddPokeballModifierType ? type.getName(this.playerIndex) : type.name;
+        ui.showText(type instanceof AddPokeballModifierType ? type.getDescription(this.playerIndex) : type.getDescription());
 
         const cost = selectedOption.modifierTypeOption.cost ?? 0;
         if (cost > 0) {
           const formattedMoney = formatMoney(globalScene.moneyFormat, cost);
           const costStyleName = cost <= globalScene.getPlayerMoney(this.playerIndex) ? "MONEY" : "PARTY_RED";
           const costText = i18next.t("modifierSelectUiHandler:itemCost", { formattedMoney });
-          const nameWithCost = `${type.name}\u00A0\u00A0\u00A0@[${costStyleName}]{${costText}}`;
-          messageHandler.showNameText(getTextWithColors(nameWithCost, TextStyle.MESSAGE, true), type.iconImage);
+          const nameWithCost = `${name}\u00A0\u00A0\u00A0@[${costStyleName}]{${costText}}`;
+          messageHandler.showNameText(getTextWithColors(nameWithCost, TextStyle.MESSAGE, true), type.iconImage, this.playerIndex);
         } else {
-          messageHandler.showNameText(type.name, type.iconImage);
+          messageHandler.showNameText(name, type.iconImage, this.playerIndex);
         }
 
         if (type instanceof TmModifierType) {
@@ -933,6 +943,7 @@ export class ModifierSelectUiHandler extends AwaitableUiHandler {
         sliceWidth * (col + 1) + sliceWidth * 0.5,
         -globalScene.scaledCanvas.height / 2 - globalScene.game.canvas.height / 32 - (42 - (28 * row - 1)),
         shopTypeOptions[m],
+        this.playerIndex,
       );
       option.setScale(0.375);
       if (showImmediately) {
@@ -1016,7 +1027,7 @@ export class ModifierSelectUiHandler extends AwaitableUiHandler {
       return;
     }
     this.rerollCostText.setVisible(true);
-    const canReroll = globalScene.money >= this.rerollCost;
+    const canReroll = globalScene.getPlayerMoney(this.playerIndex) >= this.rerollCost;
 
     const formattedMoney = formatMoney(globalScene.moneyFormat, this.rerollCost);
 
@@ -1084,12 +1095,15 @@ export class ModifierSelectUiHandler extends AwaitableUiHandler {
   }
 
   updateLockRaritiesText(): void {
-    const textStyle = globalScene.lockModifierTiers ? TextStyle.SUMMARY_BLUE : TextStyle.PARTY;
+    const phase = globalScene.phaseManager.getCurrentPhase();
+    const locked = phase?.is("PrivateRewardPhase") ? phase.rarityLocked : globalScene.lockModifierTiers;
+    const textStyle = locked ? TextStyle.SUMMARY_BLUE : TextStyle.PARTY;
     this.lockRarityButtonText.setColor(getTextColor(textStyle));
     this.lockRarityButtonText.setShadowColor(getTextColor(textStyle, true));
   }
 
   clear() {
+    this.presentation++;
     super.clear();
 
     this.moveInfoOverlay.clear();
@@ -1237,7 +1251,7 @@ class ModifierOption extends Phaser.GameObjects.Container {
   private itemText: Phaser.GameObjects.Text;
   private itemCostText: Phaser.GameObjects.Text;
 
-  constructor(x: number, y: number, modifierTypeOption: ModifierTypeOption) {
+  constructor(x: number, y: number, modifierTypeOption: ModifierTypeOption, private readonly playerIndex: PlayerIndex) {
     super(globalScene, x, y);
 
     this.modifierTypeOption = modifierTypeOption;
@@ -1267,7 +1281,7 @@ class ModifierOption extends Phaser.GameObjects.Container {
     this.add(this.itemContainer);
 
     const getItem = () => {
-      const item = addModifierIconSprite(0, 0, this.modifierTypeOption.type?.iconImage!);
+      const item = addModifierIconSprite(0, 0, this.modifierTypeOption.type?.iconImage!, this.playerIndex);
       return item;
     };
 
@@ -1280,7 +1294,9 @@ class ModifierOption extends Phaser.GameObjects.Container {
       this.itemContainer.add(this.itemTint);
     }
 
-    this.itemText = addTextObject(0, 35, this.modifierTypeOption.type?.name!, TextStyle.PARTY, { align: "center" }); // TODO: is this bang correct?
+    const type = this.modifierTypeOption.type;
+    const name = type instanceof AddPokeballModifierType ? type.getName(this.playerIndex) : type?.name!;
+    this.itemText = addTextObject(0, 35, name, TextStyle.PARTY, { align: "center" });
     this.itemText.setOrigin(0.5, 0);
     this.itemText.setAlpha(0);
     this.itemText.setTint(
@@ -1326,6 +1342,7 @@ class ModifierOption extends Phaser.GameObjects.Container {
     promiseHolder: Promise<void>[],
     isReward = true,
   ): Promise<void> {
+    if (!this.scene) return;
     /** Promises for the pokeball and upgrade animations */
     const animPromises: Promise<void>[] = [];
     if (isReward) {
@@ -1351,7 +1368,7 @@ class ModifierOption extends Phaser.GameObjects.Container {
         duration: 1250,
         ease: "Bounce.Out",
         onUpdate: t => {
-          if (!globalScene) {
+          if (!globalScene || !this.scene) {
             return;
           }
           const value = t.getValue()!;
@@ -1377,6 +1394,7 @@ class ModifierOption extends Phaser.GameObjects.Container {
             {
               delay: remainingDuration - 2000 * (this.modifierTypeOption.upgradeCount - (u + 1 + upgradeCountOffset)),
               onStart: () => {
+                if (!this.scene || !this.pbTint.scene) return;
                 audioManager.playSound("se/upgrade", {
                   rate: 1 + 0.25 * u,
                 });
@@ -1387,7 +1405,7 @@ class ModifierOption extends Phaser.GameObjects.Container {
               duration: 1000,
               ease: "Sine.easeIn",
               onComplete: () => {
-                this.pb.setTexture("pb", this.getPbAtlasKey(-this.modifierTypeOption.upgradeCount + (u + 1)));
+                if (this.pb.scene) this.pb.setTexture("pb", this.getPbAtlasKey(-this.modifierTypeOption.upgradeCount + (u + 1)));
               },
             },
             {
@@ -1396,7 +1414,7 @@ class ModifierOption extends Phaser.GameObjects.Container {
               duration: 750,
               ease: "Sine.easeOut",
               onComplete: () => {
-                this.pbTint.setVisible(false);
+                if (this.pbTint.scene) this.pbTint.setVisible(false);
                 resolve();
               },
             },
@@ -1407,7 +1425,9 @@ class ModifierOption extends Phaser.GameObjects.Container {
     }
 
     const finalPromises: Promise<void>[] = [];
+    const { promise: revealPromise, resolve: resolveReveal } = Promise.withResolvers<void>();
     globalScene.time.delayedCall(remainingDuration + 2000, () => {
+      if (!this.scene) { resolveReveal(); return; }
       if (isReward) {
         this.pb.setTexture("pb", `${this.getPbAtlasKey(0)}_open`);
         audioManager.playSound("se/pb_rel");
@@ -1485,9 +1505,10 @@ class ModifierOption extends Phaser.GameObjects.Container {
         });
         finalPromises.push(itemCostPromise);
       }
+      Promise.allSettled(finalPromises).then(() => resolveReveal());
     });
     // The `.then` suppresses the return type for the Promise.allSettled so that it returns void.
-    promiseHolder.push(Promise.allSettled([...animPromises, ...finalPromises]).then());
+    promiseHolder.push(Promise.allSettled([...animPromises, revealPromise]).then(() => {}));
 
     await Promise.allSettled(animPromises);
   }
@@ -1510,7 +1531,7 @@ class ModifierOption extends Phaser.GameObjects.Container {
 
   updateCostText(): void {
     const cost = activeOverrides.WAIVE_ROLL_FEE_OVERRIDE ? 0 : this.modifierTypeOption.cost;
-    const textStyle = cost <= globalScene.money ? TextStyle.MONEY : TextStyle.PARTY_RED;
+    const textStyle = cost <= globalScene.getPlayerMoney(this.playerIndex) ? TextStyle.MONEY : TextStyle.PARTY_RED;
 
     const formattedMoney = formatMoney(globalScene.moneyFormat, cost);
 

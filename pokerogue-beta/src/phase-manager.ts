@@ -81,6 +81,7 @@ import { NextEncounterPhase } from "#phases/next-encounter-phase";
 import { ObtainStatusEffectPhase } from "#phases/obtain-status-effect-phase";
 import { PartyExpPhase } from "#phases/party-exp-phase";
 import { PartyHealPhase } from "#phases/party-heal-phase";
+import { PenPalRevealPhase } from "#phases/pen-pal-reveal-phase";
 import { PokemonAnimPhase } from "#phases/pokemon-anim-phase";
 import { PokemonHealPhase } from "#phases/pokemon-heal-phase";
 import { PokemonTransformPhase } from "#phases/pokemon-transform-phase";
@@ -120,6 +121,7 @@ import { TurnEndPhase } from "#phases/turn-end-phase";
 import { SoulBondPhase } from "#phases/soul-bond-phase";
 import { TurnInitPhase } from "#phases/turn-init-phase";
 import { PrivateFightPhase, PrivatePauseMenuPhase } from "#phases/private-fight-phase";
+import { PrivateRewardPhase } from "#phases/private-reward-phase";
 import { PrivateRegistrationPhase } from "#phases/private-registration-phase";
 import { TurnStartPhase } from "#phases/turn-start-phase";
 import { UnavailablePhase } from "#phases/unavailable-phase";
@@ -234,6 +236,7 @@ const PHASES = Object.freeze({
   ObtainStatusEffectPhase,
   PartyExpPhase,
   PartyHealPhase,
+  PenPalRevealPhase,
   PokemonAnimPhase,
   PokemonHealPhase,
   PokemonTransformPhase,
@@ -273,6 +276,7 @@ const PHASES = Object.freeze({
   SoulBondPhase,
   TurnInitPhase,
   PrivateFightPhase,
+  PrivateRewardPhase,
   PrivatePauseMenuPhase,
   PrivateRegistrationPhase,
   TurnStartPhase,

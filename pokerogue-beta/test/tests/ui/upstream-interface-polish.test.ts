@@ -326,6 +326,7 @@ describe("UI - Upstream interface polish", () => {
       undefined,
       false,
       undefined,
+      { playerIndex: 0 },
     );
     expect(mode).not.toBe(PartyUiMode.ENEMY_SWITCH);
     expect(PartyUiMode.ENEMY_SWITCH).toBe(14);

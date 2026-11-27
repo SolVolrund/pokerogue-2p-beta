@@ -30,6 +30,9 @@ import type { Variant } from "#sprites/variant";
 import { getVariantTint } from "#sprites/variant";
 import { achvs } from "#system/achv";
 import type { OptionSelectItem } from "#ui/base-option-select-ui-handler";
+import { PartyUiMode, type PartyUiHandler } from "#ui/party-ui-handler";
+import { moveEditKey } from "#utils/private-move-edits";
+import type { PrivateMoveEditAction } from "#utils/private-rewards";
 import { addBBCodeTextObject, addTextObject, getBBCodeFrag, getTextColor, updateCandyCountTextStyle } from "#ui/text";
 import { UiHandler } from "#ui/ui-handler";
 import { argbFromRgba, rgbHexToRgba } from "#utils/color-utils";
@@ -71,6 +74,7 @@ interface AbilityContainer {
 
 export class SummaryUiHandler extends UiHandler {
   private summaryUiMode: SummaryUiMode;
+  private selectedMoveKey: string | undefined;
 
   private summaryContainer: Phaser.GameObjects.Container;
   private summaryContainerDexNoLabel: Phaser.GameObjects.Image;
@@ -566,7 +570,7 @@ export class SummaryUiHandler extends UiHandler {
     if (this.moveSelect) {
       if (button === Button.ACTION) {
         if (this.pokemon && this.moveCursor < this.pokemon.moveset.length) {
-          if (this.summaryUiMode === SummaryUiMode.READ_ONLY
+          if ((this.summaryUiMode === SummaryUiMode.READ_ONLY && !this.getPrivateMoveEditor())
             || (!this.pokemon.isPlayer() && this.summaryUiMode !== SummaryUiMode.LEARN_MOVE)) {
             error = true;
           } else if (this.summaryUiMode === SummaryUiMode.LEARN_MOVE) {
@@ -577,6 +581,15 @@ export class SummaryUiHandler extends UiHandler {
               return true;
             }
           } else {
+            const editor = this.getPrivateMoveEditor();
+            if (editor) {
+              const action: PrivateMoveEditAction = { kind: "swap-moves", revision: editor.is("PrivateRewardPhase")
+                ? editor.rewardRevision : editor.teamEditRevision, pokemonId: this.pokemon.id,
+                movesKey: this.selectedMoveKey ?? "", from: this.selectedMoveIndex, to: this.moveCursor };
+              if (this.selectedMoveIndex === this.moveCursor) this.refreshPrivateMoves(this.moveCursor);
+              else if (!editor.editMoves(action)) { ui.playError(); this.refreshPrivateMoves(this.moveCursor); }
+              return true;
+            }
             if (this.selectedMoveIndex !== this.moveCursor) {
               const tempMove = this.pokemon?.moveset[this.selectedMoveIndex];
               this.pokemon.moveset[this.selectedMoveIndex] = this.pokemon.moveset[this.moveCursor];
@@ -727,7 +740,28 @@ export class SummaryUiHandler extends UiHandler {
     return success || error;
   }
 
+  private getPrivateMoveEditor() {
+    if (!this.pokemon || !this.playerParty || this.summaryUiMode !== SummaryUiMode.READ_ONLY) return;
+    const phase = globalScene.phaseManager.getCurrentPhase();
+    if (!phase.is("PrivateRewardPhase") && !phase.is("PrivateFightPhase")) return;
+    if (phase.is("PrivateRewardPhase")
+      && (globalScene.ui.handlers[UiMode.PARTY] as PartyUiHandler).getPartyUiMode() !== PartyUiMode.CHECK) return;
+    return phase.canEditMoves(this.pokemon.id) ? phase : undefined;
+  }
+
+  refreshPrivateMoves(cursor: number): void {
+    this.selectedMoveIndex = -1;
+    this.selectedMoveKey = undefined;
+    this.selectedMoveCursorObj?.destroy();
+    this.selectedMoveCursorObj = null;
+    this.populateMoveRows();
+    if (!this.moveSelect) this.showMoveSelect();
+    this.setCursor(Math.max(0, Math.min(cursor, this.pokemon!.moveset.length - 1)));
+  }
+
   private canDeleteMove(pokemon: Pokemon): boolean {
+    const editor = this.getPrivateMoveEditor();
+    if (editor) return editor.is("PrivateRewardPhase") && this.pokemon === pokemon && pokemon.moveset.length > 1;
     const owner = globalScene.getPlayerIndexForPokemon(pokemon);
     return (
       this.pokemon === pokemon
@@ -753,11 +787,13 @@ export class SummaryUiHandler extends UiHandler {
     }
 
     const ui = this.getUi();
+    const movesKey = moveEditKey(pokemon);
     const options: OptionSelectItem[] = [
       {
         label: i18next.t("pokemonSummary:swapMove"),
         handler: () => {
           this.selectedMoveIndex = moveIndex;
+          this.selectedMoveKey = movesKey;
           this.setCursor(moveIndex);
           ui.revertMode();
           return true;
@@ -772,6 +808,13 @@ export class SummaryUiHandler extends UiHandler {
           ui.setOverlayMode(
             UiMode.CONFIRM,
             () => {
+              const editor = this.getPrivateMoveEditor();
+              if (editor) {
+                ui.revertMode();
+                if (!this.canDeleteMove(pokemon) || !editor.editMoves({ kind: "delete-move", revision: editor.is("PrivateRewardPhase")
+                  ? editor.rewardRevision : editor.teamEditRevision, pokemonId: pokemon.id, movesKey, from: moveIndex })) ui.playError();
+                return;
+              }
               // Recheck the owner, phase and move after the confirmation prompt.
               if (this.canDeleteMove(pokemon) && pokemon.moveset[moveIndex] === move) {
                 pokemon.moveset.splice(moveIndex, 1);
@@ -808,6 +851,13 @@ export class SummaryUiHandler extends UiHandler {
       }
       const spriteKey = pokemon.getSpriteKey(true);
       try {
+        const animation = globalScene.anims.get(spriteKey);
+        if (!animation?.frames.length) {
+          this.pokemonSprite.stop();
+          this.pokemonSprite.setVisible(false);
+          console.warn(`Missing or empty summary animation for ${spriteKey}`);
+          return;
+        }
         this.pokemonSprite.setPipelineData("spriteKey", pokemon.getSpriteKey());
         this.pokemonSprite.play(spriteKey);
         this.pokemonSprite.setVisible(true);
@@ -822,9 +872,13 @@ export class SummaryUiHandler extends UiHandler {
     this.pokemonSprite.setVisible(false);
     const spriteKey = pokemon.getSpriteKey(true);
     const needsGeneratedSprite = pokemon.canGenerateCustomFrontSpriteKey(true) && !spriteKey.includes("__spots__");
-    if (globalScene.anims.exists(spriteKey) && !needsGeneratedSprite) {
+    const animation = globalScene.anims.get(spriteKey);
+    if (animation?.frames.length && !needsGeneratedSprite) {
       playSprite();
       return;
+    }
+    if (animation && !animation.frames.length) {
+      globalScene.anims.remove(spriteKey);
     }
 
     void pokemon

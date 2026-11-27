@@ -3,7 +3,7 @@ import type { PlayerIndex } from "#app/battle-scene";
 import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
 import { getPokemonNameWithAffix } from "#app/messages";
-import { FRIENDSHIP_LOSS_FROM_FAINT } from "#balance/starters";
+import { BOND_REVIVE_MIN_FRIENDSHIP, FRIENDSHIP_LOSS_FROM_FAINT } from "#balance/starters";
 import { allMoves, modifierTypes } from "#data/data-lists";
 import { getClassicFinalBossDialogue, getUnownRealFinalBossDialogue } from "#data/dialogue";
 import { SpeciesFormChangeActiveTrigger, SpeciesFormChangeManualTrigger } from "#data/form-change-triggers";
@@ -274,7 +274,8 @@ export class FaintPhase extends PokemonPhase {
       !forcedByHaunt
       && globalScene.findModifierForPokemon(m => m instanceof ShinyBadgeModifier && m.shouldApply(pokemon), pokemon);
     const chance = Math.min(Math.max(Math.floor(pokemon.friendship / 51), 0), 5);
-    const badgeRevives = badge && chance > 0 && pokemon.randBattleSeedInt(100) < chance;
+    const badgeRevives = badge && pokemon.friendship >= BOND_REVIVE_MIN_FRIENDSHIP
+      && chance > 0 && pokemon.randBattleSeedInt(100) < chance;
     const seed =
       !badgeRevives
       && !this.preventInstantRevive
@@ -287,6 +288,9 @@ export class FaintPhase extends PokemonPhase {
       return false;
     }
 
+    if (badgeRevives) {
+      pokemon.loseFriendship(FRIENDSHIP_LOSS_FROM_FAINT);
+    }
     // The item apply methods address a field slot. A reserve must be revived by identity.
     pokemon.resetStatus(true, false, false, false);
     pokemon.resetTurnData();
@@ -433,8 +437,8 @@ export class FaintPhase extends PokemonPhase {
       pokemon.doSetStatus(StatusEffect.FAINT);
       pokemon.destroySubstitute();
       pokemon.resetTurnData();
+      pokemon.loseFriendship(FRIENDSHIP_LOSS_FROM_FAINT);
       if (pokemon.isPlayer()) {
-        pokemon.addFriendship(-FRIENDSHIP_LOSS_FROM_FAINT);
         globalScene.currentBattle.removeFaintedParticipant(pokemon as PlayerPokemon);
       }
       void pokemon.updateInfo();
@@ -461,9 +465,7 @@ export class FaintPhase extends PokemonPhase {
     }
 
     pokemon.faintCry(() => {
-      if (pokemon.isPlayer()) {
-        pokemon.addFriendship(-FRIENDSHIP_LOSS_FROM_FAINT);
-      }
+      pokemon.loseFriendship(FRIENDSHIP_LOSS_FROM_FAINT);
       pokemon.hideInfo();
       audioManager.playSound("se/faint");
       globalScene.tweens.add({

@@ -32,6 +32,7 @@ import { CommonAnim } from "#enums/move-anims-common";
 import type { MoveId } from "#enums/move-id";
 import { PokemonType } from "#enums/pokemon-type";
 import { SpeciesId } from "#enums/species-id";
+import { isFinalBossCompatible, normalizeFinalBossPool } from "#utils/final-boss-settings";
 import { TimeOfDay } from "#enums/time-of-day";
 import { TrainerType } from "#enums/trainer-type";
 import { WeatherType } from "#enums/weather-type";
@@ -76,10 +77,6 @@ const vsLaneScopedArenaTags = new Set<ArenaTagType>([
   ArenaTagType.TOXIC_SPIKES,
   ArenaTagType.STEALTH_ROCK,
   ArenaTagType.STICKY_WEB,
-]);
-
-const vsModeIncompatibleFinalBossSpecies = new Set<SpeciesId>([
-  SpeciesId.UNOWN,
 ]);
 
 export class Arena {
@@ -801,14 +798,17 @@ export class Arena {
       tier--;
     }
 
-    const tierPool = this.pokemonPool[tier];
+    const tierPool = this.biomeId === BiomeId.END && globalScene.gameMode.isClassic
+      && globalScene.gameMode.isWaveFinal(waveIndex)
+      ? normalizeFinalBossPool(globalScene.finalBossPool, globalScene.twoPlayerVsMode)
+      : this.pokemonPool[tier];
     let species: PokemonSpecies;
     if (tierPool.length === 0) {
       species = globalScene.randomSpecies(waveIndex, level);
     } else {
       const filteredTierPool =
         globalScene.twoPlayerVsMode && globalScene.gameMode.isWaveFinal(waveIndex)
-          ? tierPool.filter(speciesId => !vsModeIncompatibleFinalBossSpecies.has(speciesId))
+          ? tierPool.filter(speciesId => isFinalBossCompatible(speciesId, true))
           : tierPool;
       species = getPokemonSpecies(filteredTierPool.length > 0 ? randSeedItem(filteredTierPool) : SpeciesId.ETERNATUS);
     }

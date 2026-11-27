@@ -2,8 +2,8 @@ import { applyAbAttrs } from "#abilities/apply-ab-attrs";
 import { globalScene } from "#app/global-scene";
 import { getPokemonNameWithAffix } from "#app/messages";
 import type { BerryUseContext } from "#data/berry";
-import { CommonAnim } from "#enums/move-anims-common";
 import type { BerryType } from "#enums/berry-type";
+import { CommonAnim } from "#enums/move-anims-common";
 import { BerryUsedEvent } from "#events/battle-scene";
 import type { Pokemon } from "#field/pokemon";
 import { BerryModifier, PreserveBerryModifier } from "#modifiers/modifier";
@@ -69,7 +69,7 @@ export function consumeBerryModifier(
   }
 
   applyAbAttrs("PostItemLostAbAttr", { pokemon });
-  pokemon.recordEatenBerry(berryModifier.berryType, consumed);
+  pokemon.recordEatenBerry(berryModifier.berryType, consumed, berryModifier);
 
   if (consumed) {
     applySymbiosis(pokemon, berryModifier.berryType);
@@ -92,12 +92,12 @@ export function consumeBerryModifier(
 }
 
 export function tryEatBerries(pokemon: Pokemon, context: BerryUseContext = { trigger: "turn-end" }): boolean {
-  const hasUsableBerry = !!globalScene.findModifierForPokemon(
+  const usableBerries = globalScene.findModifiersForPokemon(
     m => m instanceof BerryModifier && m.shouldApply(pokemon, context),
     pokemon,
-  );
+  ) as BerryModifier[];
 
-  if (!hasUsableBerry) {
+  if (usableBerries.length === 0) {
     return false;
   }
 
@@ -112,8 +112,25 @@ export function tryEatBerries(pokemon: Pokemon, context: BerryUseContext = { tri
     CommonAnim.USE_ITEM,
   );
 
+  // Split provenance is still one berry stack for triggering, including queued healing and preserved berries.
+  const giftBerryTypes = new Set(usableBerries.filter(berry => berry.penPalGift).map(berry => berry.berryType));
+  const selectedTypes = new Set<BerryType>();
+  const selectedBerries = usableBerries.filter(berry => {
+    if (!giftBerryTypes.has(berry.berryType)) {
+      return true;
+    }
+    if (selectedTypes.has(berry.berryType)) {
+      return false;
+    }
+    selectedTypes.add(berry.berryType);
+    return true;
+  });
+
   let ateBerry = false;
-  for (const berryModifier of globalScene.applyModifiersForPokemon(BerryModifier, pokemon, pokemon, context)) {
+  for (const berryModifier of globalScene.applyModifiersInternal(selectedBerries, pokemon.isPlayer(), [
+    pokemon,
+    context,
+  ])) {
     ateBerry = true;
     if (berryModifier.consumed) {
       berryModifier.consumed = false;

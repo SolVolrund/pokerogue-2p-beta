@@ -87,6 +87,9 @@ describe("Monotype CPU Ace types", () => {
     "brock",
     "acerola",
     "valerie",
+    "winona",
+    "janine",
+    "misty",
   ] as const)("gives only %s's Ace the trainer type in every CPU seat without a human unlock", async key => {
     game.scene.computerPartnerPlayerIndexes = [0, 1, 2];
     game.scene.gameData.achvUnlocks = {};

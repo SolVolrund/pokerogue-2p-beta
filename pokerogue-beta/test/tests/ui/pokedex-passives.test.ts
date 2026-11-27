@@ -107,7 +107,7 @@ describe("UI - Pokedex passive list", () => {
     const form = species.forms.findIndex(candidate => candidate.formKey === "mega");
     expect(form).toBeGreaterThan(0);
     const passives = speciesDataRegistry.getPassiveOptions(species.speciesId, form);
-    expect(passives[1]).toBe(AbilityId.ELECTROMORPHOSIS);
+    expect(passives[1]).toBe(AbilityId.FLUFFY);
     const rows = getPassiveRows(await openAbilities(species.speciesId, form, getPassiveUnlockAttr(1)));
     expect(rows.map(row => row.label)).toEqual(passives.map(passive => allAbilities[passive].name));
     expect(rows.map(row => row.style)).toEqual([TextStyle.SHADOW_TEXT, TextStyle.SETTINGS_VALUE]);

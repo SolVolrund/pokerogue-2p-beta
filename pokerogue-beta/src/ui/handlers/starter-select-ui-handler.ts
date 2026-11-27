@@ -1,4 +1,5 @@
 import type { Ability } from "#abilities/ability";
+import { isSoulLinkEnabled } from "#utils/soul-bond";
 import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
@@ -6231,7 +6232,8 @@ export class StarterSelectUiHandler extends MessageUiHandler {
     } else {
       this.tutorialActive = true;
       this.showText(
-        i18next.t("starterSelectUiHandler:invalidParty"),
+        i18next.t(isSoulLinkEnabled() && this.starterSpecies.length < 2
+          ? "challenges:soulLink.minimumStarters" : "starterSelectUiHandler:invalidParty"),
         undefined,
         () => this.showText("", 0, () => (this.tutorialActive = false)),
         undefined,
@@ -6246,6 +6248,7 @@ export class StarterSelectUiHandler extends MessageUiHandler {
    * It checks each pokemon against the challenge - noting that due to monotype challenges it needs to check the pokemon while ignoring their evolutions/form change items
    */
   isPartyValid(): boolean {
+    if (isSoulLinkEnabled() && this.starterSpecies.length < 2) return false;
     let canStart = false;
     for (let s = 0; s < this.starterSpecies.length; s++) {
       const species = this.starterSpecies[s];

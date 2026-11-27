@@ -172,6 +172,7 @@ export enum SettingType {
   AUDIO,
   EVENTS,
   ITEMS,
+  BOSSES,
 }
 
 export type SettingOption = {
@@ -1140,9 +1141,9 @@ export function setSetting(setting: string, value: number): boolean {
       globalScene.updateMoneyText(false);
       break;
     case SettingKeys.Sprite_Set:
-      globalScene.experimentalSprites = !!value;
-      if (value) {
-        globalScene.initExpSprites();
+      if (globalScene.experimentalSprites !== !!value) {
+        globalScene.experimentalSprites = !!value;
+        globalScene.refreshSpriteVariantData();
       }
       break;
     case SettingKeys.Move_Animations:

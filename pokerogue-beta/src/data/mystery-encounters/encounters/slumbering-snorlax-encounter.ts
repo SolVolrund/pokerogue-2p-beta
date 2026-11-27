@@ -1,5 +1,6 @@
 import type { PlayerIndex } from "#app/battle-scene";
 import { globalScene } from "#app/global-scene";
+import { privatePartyBallot } from "#mystery-encounters/private-party-ballot";
 import { Challenges } from "#enums/challenges";
 import { modifierTypes } from "#data/data-lists";
 import { CustomPokemonData } from "#data/pokemon-data";
@@ -467,6 +468,13 @@ function buildSlumberingSnorlaxPlayerOptions(playerIndex: PlayerIndex): MysteryE
 export const SlumberingSnorlaxEncounter: MysteryEncounter = MysteryEncounterBuilder.withEncounterType(
   MysteryEncounterType.SLUMBERING_SNORLAX,
 )
+  .withPrivateOpeningBallot(privatePartyBallot<SlumberingSnorlaxChoice>({
+    options: buildSlumberingSnorlaxPlayerOptions,
+    choices: playerIndex => ([1, 2, 3] as const).map(optionIndex => ({
+      optionIndex, value: { playerIndex, optionIndex },
+    })),
+    accept: choices => Object.assign(getSlumberingSnorlaxData(), { choices, skipSelectedDialogueOnce: true }),
+  }))
   .withEncounterTier(MysteryEncounterTier.GREAT)
   .withDisallowedChallenges(Challenges.MOVESET_RANDOMIZER)
   .withSceneWaveRangeRequirement(15, 150)

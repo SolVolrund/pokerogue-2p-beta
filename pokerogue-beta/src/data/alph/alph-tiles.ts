@@ -155,4 +155,6 @@ export interface AlphWallConfig {
   playerIndex: PlayerIndex;
   onClose: () => void;
   onMoveSpell: (partyMemberIndex: number, moveId: MoveId) => void;
+  onSpell?: (characters: AlphTileCharacter[], passive?: boolean) => boolean;
+  isCurrent?: () => boolean;
 }

@@ -116,6 +116,9 @@ describe("Player Cards", () => {
     { sprite: PlayerTrainerSprite.JASMINE, characterId: "jasmine_back", front: "jasmine", name: "Jasmine" },
     { sprite: PlayerTrainerSprite.BROCK, characterId: "brock_back", front: "brock", name: "Brock" },
     { sprite: PlayerTrainerSprite.ACEROLA, characterId: "acerola_back", front: "acerola", name: "Acerola" },
+    { sprite: PlayerTrainerSprite.JANINE, characterId: "janine_back", front: "janine", name: "Janine" },
+    { sprite: PlayerTrainerSprite.MISTY, characterId: "misty_back", front: "misty", name: "Misty" },
+    { sprite: PlayerTrainerSprite.WINONA, characterId: "winona_back", front: "winona", name: "Winona" },
     { sprite: PlayerTrainerSprite.VALERIE, characterId: "valerie_back", front: "valerie", name: "Valerie" },
     { sprite: PlayerTrainerSprite.JOY, characterId: "joy_back", front: "joy", name: "Joy" },
   ])("selects and saves $name with a distinct character ID", ({ sprite, characterId, front, name }) => {
@@ -197,6 +200,15 @@ describe("Player Cards", () => {
       Brock: "mid117",
       Acerola: "Bio",
       Valerie: "Bio",
+      Winona: "gopokenohito",
+      Janine: "mid117",
+      Misty: "mid117",
+      Kris: "kimba616 / bio",
+      Red: "mid117 (back sprite)",
+      May: "Bio/Kyledove",
+      Rosa: "Ken Sugimori",
+      Calem: "Ken Sugimori/Kyledove",
+      Elio: "jrfort/Kyledove",
       Joy: "gopokenohito",
     };
     const handler = game.scene.ui.handlers[UiMode.PLAYER_CHARACTER] as PlayerCharacterUiHandler;

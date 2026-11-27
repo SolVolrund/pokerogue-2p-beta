@@ -1,6 +1,7 @@
 import { isDamageReductionBerryType } from "#data/berry";
 import { BerryType } from "#enums/berry-type";
 import { SettingKeys, isSettingEnabled } from "#system/settings";
+import { isSoulLinkEnabled } from "#utils/soul-bond";
 
 const NEW_BOSS_ITEM_IDS = new Set([
   "EVIOLITE",
@@ -43,8 +44,10 @@ export function isModifierAllowedByItemSettings(modifierId: string | undefined, 
   }
 
   if (modifierId === "DESTINY_KNOT") {
-    return isSettingEnabled(SettingKeys.Item_Set_Destiny_Knots);
+    return !isSoulLinkEnabled() && isSettingEnabled(SettingKeys.Item_Set_Destiny_Knots);
   }
+
+  if (modifierId === "DNA_SPLICERS" && isSoulLinkEnabled()) return false;
 
   if (Z_ITEM_IDS.has(modifierId)) {
     return isSettingEnabled(SettingKeys.Item_Set_Z_Ring);

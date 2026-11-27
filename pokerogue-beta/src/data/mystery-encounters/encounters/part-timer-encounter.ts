@@ -2,6 +2,7 @@ import { CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES } from "#app/constants";
 import type { PlayerIndex } from "#app/battle-scene";
 import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
+import { privatePartyBallot, type PrivatePartyChoice } from "#mystery-encounters/private-party-ballot";
 import { MoneyMultiplierModifier } from "#app/modifier/modifier";
 import { NumberHolder, coerceArray } from "#app/utils/common";
 import type { MoveId } from "#enums/move-id";
@@ -451,6 +452,23 @@ function buildPartTimerPlayerOptions(playerIndex: PlayerIndex): MysteryEncounter
 export const PartTimerEncounter: MysteryEncounter = MysteryEncounterBuilder.withEncounterType(
   MysteryEncounterType.PART_TIMER,
 )
+  .withPrivateOpeningBallot(privatePartyBallot<PartTimerChoice>({
+    options: buildPartTimerPlayerOptions,
+    prepareMenu: setPartTimerPlayerOptionTokens,
+    choices: playerIndex => {
+      const choices: PrivatePartyChoice<PartTimerChoice>[] = [];
+      for (const optionIndex of [1, 2] as const) {
+        for (const pokemon of getPartTimerWorkCandidates(playerIndex)) choices.push({
+          optionIndex, pokemon,
+          value: { playerIndex, optionIndex, pokemon, moneyMultiplier: getPartTimerMoneyMultiplier(optionIndex, pokemon) },
+        });
+      }
+      const pokemon = getSalesPokemon(playerIndex);
+      if (pokemon) choices.push({ optionIndex: 3, value: { playerIndex, optionIndex: 3, pokemon, moneyMultiplier: 2.5 } });
+      return choices;
+    },
+    accept: choices => Object.assign(getPartTimerData(), { choices, skipSelectedDialogueOnce: true }),
+  }))
   .withEncounterTier(MysteryEncounterTier.COMMON)
   .withSceneWaveRangeRequirement(...CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES)
   .withIntroSpriteConfigs([

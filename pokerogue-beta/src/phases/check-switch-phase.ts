@@ -28,7 +28,8 @@ export function queueMultiplayerOpeningSwitches(): void {
   let picks: OpeningPicks | undefined;
   if (scene.privateTurnSelection && scene.uiInputs?.privateOpeningSwitchEnabled && scene.uiInputs.privateContestSeats === players.length
     && scene.battleStyle !== BattleStyle.SET && scene.currentBattle.battleType === BattleType.WILD
-    && !scene.twoPlayerVsMode && !scene.twoPlayerEnemyPlayerMode && !scene.currentBattle.mysteryEncounter && !scene.currentBattle.horde
+    && !scene.twoPlayerVsMode && (!scene.twoPlayerEnemyPlayerMode || scene.uiInputs.privateMenuObserversEnabled)
+    && !scene.currentBattle.mysteryEncounter && !scene.currentBattle.horde
     && owners.length === players.length && players.every(p => owners.includes(p) && !scene.isComputerPartnerPlayer(p))) {
     const agreed: OpeningPicks = new Map();
     picks = agreed;

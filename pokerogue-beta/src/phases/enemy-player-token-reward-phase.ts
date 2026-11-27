@@ -12,9 +12,10 @@ const ENEMY_PLAYER_TOKEN_REWARD_SEED_OFFSET = 90000;
 export class EnemyPlayerTokenRewardPhase extends BattlePhase {
   public readonly phaseName = "EnemyPlayerTokenRewardPhase";
 
-  public start(): void {
+  public async start(): Promise<void> {
     super.start();
 
+    await globalScene.ui.setMode(UiMode.MESSAGE);
     globalScene.resetSeed((globalScene.currentBattle?.waveIndex ?? 0) + ENEMY_PLAYER_TOKEN_REWARD_SEED_OFFSET);
     globalScene.waitForEnemyPlayerInput();
 

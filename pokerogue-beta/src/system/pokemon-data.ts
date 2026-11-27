@@ -20,6 +20,7 @@ import { EnemyPokemon, Pokemon } from "#field/pokemon";
 import { PokemonMove } from "#moves/pokemon-move";
 import type { Variant } from "#sprites/variant";
 import { getPokemonSpecies, getPokemonSpeciesForm } from "#utils/pokemon-utils";
+import { readPenPalIdentity, type PenPalIdentity } from "#utils/pen-pal-identity";
 
 export class PokemonData {
   public id: number;
@@ -45,6 +46,8 @@ export class PokemonData {
   public moveset: PokemonMove[];
   public status: Status | null;
   public friendship: number;
+  public penPal: PenPalIdentity | undefined;
+  public penPalMewNoDex: boolean;
   public metLevel: number;
   public metBiome: BiomeId | -1; // -1 for starters
   public metSpecies: SpeciesId;
@@ -131,6 +134,9 @@ export class PokemonData {
         )
       : null;
     this.friendship = source.friendship ?? getPokemonSpecies(this.species).baseFriendship;
+    this.penPal = readPenPalIdentity(source.penPal);
+    this.penPalMewNoDex = source.penPalMewNoDex === true
+      || (this.penPal?.hiddenMew === true && this.penPal.revealed === true);
     this.metLevel = source.metLevel || 5;
     this.metBiome = source.metBiome ?? -1;
     this.metSpecies = source.metSpecies;

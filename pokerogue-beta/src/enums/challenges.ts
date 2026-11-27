@@ -18,6 +18,7 @@ export enum Challenges {
   SINGLE_GENERATION_P1,
   SINGLE_GENERATION_P2,
   SINGLE_GENERATION_P3,
+  SOUL_LINK,
 }
 
 export function isSingleGenerationChallenge(id: Challenges): boolean {

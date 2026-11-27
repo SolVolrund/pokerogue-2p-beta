@@ -1,6 +1,7 @@
 import { audioManager } from "#app/global-audio-manager";
 import type { PlayerIndex } from "#app/battle-scene";
 import { globalScene } from "#app/global-scene";
+import { getSoulLinkThreadColor, type ThreadColor } from "#utils/soul-bond";
 import { modifierTypes } from "#data/data-lists";
 import { Gender } from "#data/gender";
 import { BattlerTagType } from "#enums/battler-tag-type";
@@ -394,8 +395,8 @@ async function giveGreedentToPlayer(playerIndex: PlayerIndex): Promise<void> {
   ];
   greedent.passive = true;
 
-  const addGreedentToParty = async (slotIndex?: number): Promise<void> => {
-    const addedGreedent = greedent.addToParty(PokeballType.POKEBALL, slotIndex, playerIndex);
+  const addGreedentToParty = async (slotIndex?: number, inheritedThread?: ThreadColor): Promise<void> => {
+    const addedGreedent = greedent.addToParty(PokeballType.POKEBALL, slotIndex, playerIndex, inheritedThread);
     await globalScene.getPlayerGameData(playerIndex).setPokemonCaught(greedent);
     void globalScene.savePlayerSystemSave(playerIndex);
     if (addedGreedent) {
@@ -432,10 +433,11 @@ async function giveGreedentToPlayer(playerIndex: PlayerIndex): Promise<void> {
     await showAbsoluteAvariceMessage(
       `${profile.name} added ${greedent.getNameToRender()} to their team and released ${replacedPokemon.getNameToRender()}.`,
     );
+    const inheritedThread = getSoulLinkThreadColor(replacedPokemon);
     await globalScene.removePartyMemberModifiers(replacedPokemonIndex, playerIndex, true);
     const releasedPokemon = party.splice(replacedPokemonIndex, 1)[0];
     releasedPokemon?.destroy();
-    await addGreedentToParty(replacedPokemonIndex);
+    await addGreedentToParty(replacedPokemonIndex, inheritedThread);
     return;
   }
 
@@ -601,6 +603,7 @@ async function runTwoPlayerAbsoluteAvariceChoices(): Promise<boolean> {
 export const AbsoluteAvariceEncounter: MysteryEncounter = MysteryEncounterBuilder.withEncounterType(
   MysteryEncounterType.ABSOLUTE_AVARICE,
 )
+  .withPrivateOptionVotes(getAbsoluteAvariceData)
   .withEncounterTier(MysteryEncounterTier.GREAT)
   .withSceneWaveRangeRequirement(20, 180)
   .withSceneRequirement(new TwoPlayerAnyPlayerBerryRequirement("BerryModifier", 6)) // Must have at least 6 berries to spawn

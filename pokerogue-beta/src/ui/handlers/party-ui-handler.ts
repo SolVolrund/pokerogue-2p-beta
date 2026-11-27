@@ -1,9 +1,11 @@
 import { globalScene } from "#app/global-scene";
+import { getSoulLinkThreadColor, isSoulLinkBattleAllowed, type ThreadColor } from "#utils/soul-bond";
+import { canReleaseSoulLinkPokemon } from "#utils/soul-link";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { getPokemonNameWithAffix } from "#app/messages";
 import { isCosplayPikachuScarfItem } from "#data/cosplay-pikachu";
 import { allMoves } from "#data/data-lists";
-import { getFormSelectionTarget, isFormSelectionItem, isLegacyFormItemSuperseded } from "#data/form-selection-items";
+import { getFormSelectionTarget, getToggleableFormItems } from "#data/form-selection-items";
 import { getFormSelectionChange } from "#data/pokemon-forms";
 import { SpeciesFormChangeItemTrigger } from "#data/form-change-triggers";
 import { Gender, getGenderColor, getGenderSymbol } from "#data/gender";
@@ -42,6 +44,7 @@ import { isMysteryEncounterSwitchProtectedPokemon } from "#utils/mystery-encount
 import { getEnemyRecoveryItem } from "#utils/enemy-trainer-medicine";
 import { shouldRedactCombatInputOwner } from "#ui/private-input-display";
 import { isDestinyKnot } from "#utils/soul-bond";
+import { canRevealPenPalMew, canTransformPenPalMew } from "#utils/pen-pal-identity";
 import { addBagTextureFrames } from "#ui/bag-textures";
 import { toCamelCase, toTitleCase } from "#utils/strings";
 import i18next from "i18next";
@@ -79,6 +82,8 @@ export enum PartyOption {
   CHANGE_COSTUME,
   CHANGE_APPLIANCE,
   CHANGE_STYLE,
+  REVEAL,
+  TRANSFORM,
   SCROLL_UP = 1000,
   SCROLL_DOWN = 1001,
   FORM_CHANGE_ITEM = 2000,
@@ -98,7 +103,7 @@ const formSelectionOptions = new Map<PartyOption, FormChangeItem>([
   [PartyOption.CHANGE_STYLE, FormChangeItem.NECTAR_CASE],
 ]);
 
-export type PartySelectCallback = (cursor: number, option: PartyOption) => void;
+export type PartySelectCallback = (cursor: number, option: PartyOption, inheritedThread?: ThreadColor) => void;
 export type PartyModifierTransferSelectCallback = (
   fromCursor: number,
   index: number,
@@ -192,6 +197,7 @@ export class PartyUiHandler extends MessageUiHandler {
    * @returns
    */
   private FilterChallengeLegal = (pokemon: PlayerPokemon) => {
+    if (!isSoulLinkBattleAllowed(pokemon)) return i18next.t("challenges:soulLink.unpaired");
     const challengeAllowed = new BooleanHolder(true);
     applyChallenges(ChallengeType.POKEMON_IN_BATTLE, pokemon, challengeAllowed);
     if (!challengeAllowed.value) {
@@ -207,7 +213,7 @@ export class PartyUiHandler extends MessageUiHandler {
       return this.playerContext.playerIndex;
     }
     const phase = globalScene.phaseManager.getCurrentPhase();
-    if (phase?.is("PrivateRegistrationPhase")) return phase.seat;
+    if (phase?.is("PrivateRegistrationPhase") && typeof phase.seat === "number") return phase.seat;
     if (globalScene.twoPlayerMode && this.fieldIndex >= 0) {
       return globalScene.getPlayerIndexForFieldSlot(this.fieldIndex);
     }
@@ -359,6 +365,8 @@ export class PartyUiHandler extends MessageUiHandler {
     PartyOption.UNPAUSE_EVOLUTION,
     PartyOption.PASS_BATON,
     PartyOption.RENAME,
+    PartyOption.REVEAL,
+    PartyOption.TRANSFORM,
     ...formSelectionOptions.keys(),
     PartyOption.SELECT,
   ];
@@ -447,7 +455,8 @@ export class PartyUiHandler extends MessageUiHandler {
   }
 
   show(args: any[]): boolean {
-    if (args.length === 0 || this.active) {
+    const phase = globalScene.phaseManager.getCurrentPhase();
+    if (args.length === 0 || this.active || (phase?.is("PrivateRegistrationPhase") && phase.observer)) {
       return false;
     }
 
@@ -458,8 +467,7 @@ export class PartyUiHandler extends MessageUiHandler {
 
     this.partyUiMode = args[0] as PartyUiMode;
     this.enemyMedicineId = this.partyUiMode === PartyUiMode.ENEMY_MEDICINE ? args[3] : undefined;
-    const phase = globalScene.phaseManager.getCurrentPhase();
-    const privateParty = phase?.is("PrivateFightPhase") || phase?.is("PrivateRegistrationPhase");
+    const privateParty = phase?.is("PrivateFightPhase") || phase?.is("PrivateRegistrationPhase") || phase?.is("PrivateRewardPhase");
     if (privateParty) {
       const { cursor, lastCursor, lastLeftPokemonCursor, lastRightPokemonCursor } = this;
       this.restoreSharedCursor = () => Object.assign(this, { cursor, lastCursor, lastLeftPokemonCursor, lastRightPokemonCursor });
@@ -523,7 +531,8 @@ export class PartyUiHandler extends MessageUiHandler {
     const ui = this.getUi();
     ui.playSelect();
     const phase = globalScene.phaseManager.getCurrentPhase();
-    const readOnly = phase?.is("PrivateFightPhase") || phase?.is("PrivateRegistrationPhase") || phase?.is("PrivatePauseMenuPhase");
+    const readOnly = phase?.is("PrivateFightPhase") || phase?.is("PrivateRegistrationPhase")
+      || phase?.is("PrivatePauseMenuPhase") || phase?.is("PrivateRewardPhase");
     ui.setModeWithoutClear(UiMode.SUMMARY, pokemon, readOnly ? SummaryUiMode.READ_ONLY : undefined, undefined, undefined, pokemon.isPlayer()).then(() =>
       this.clearOptions(),
     );
@@ -545,6 +554,16 @@ export class PartyUiHandler extends MessageUiHandler {
 
   private processUnpauseEvolutionOption(pokemon: Pokemon): boolean {
     const ui = this.getUi();
+    const phase = globalScene.phaseManager.getCurrentPhase();
+    if (phase.is("PrivateRewardPhase") || phase.is("PrivateFightPhase")) {
+      this.clearOptions();
+      if ((phase.is("PrivateRewardPhase") && this.partyUiMode !== PartyUiMode.CHECK) || !phase.editTeamPokemon({
+        kind: "set-evolution-paused", revision: phase.is("PrivateRewardPhase") ? phase.rewardRevision : phase.teamEditRevision, pokemonId: pokemon.id,
+        paused: !pokemon.pauseEvolutions,
+      })) ui.playError();
+      else ui.playSelect();
+      return true;
+    }
     this.clearOptions();
     ui.playSelect();
     pokemon.pauseEvolutions = !pokemon.pauseEvolutions;
@@ -564,6 +583,10 @@ export class PartyUiHandler extends MessageUiHandler {
     const ui = this.getUi();
     this.clearOptions();
     ui.playSelect();
+    const phase = globalScene.phaseManager.getCurrentPhase();
+    if (phase.is("PrivateRewardPhase")) {
+      return this.partyUiMode === PartyUiMode.CHECK && phase.confirmPartyAction("unsplice", pokemon.id);
+    }
     this.showText(
       i18next.t("partyUiHandler:unspliceConfirmation", {
         fusionName: pokemon.fusionSpecies?.name,
@@ -608,6 +631,13 @@ export class PartyUiHandler extends MessageUiHandler {
     const ui = this.getUi();
     this.clearOptions();
     ui.playSelect();
+    const phase = globalScene.phaseManager.getCurrentPhase();
+    if (phase.is("PrivateRewardPhase")) {
+      return this.partyUiMode === PartyUiMode.CHECK && phase.confirmPartyAction("release", pokemon.id);
+    }
+    if (phase.is("PrivateFightPhase")) {
+      return this.partyUiMode === PartyUiMode.SWITCH && phase.confirmHardcoreRelease(pokemon.id);
+    }
     // In release mode, we do not ask for confirmation when clicking release.
     if (this.partyUiMode === PartyUiMode.RELEASE) {
       this.doRelease(this.cursor);
@@ -643,6 +673,16 @@ export class PartyUiHandler extends MessageUiHandler {
 
   private processRenameOption(pokemon: Pokemon): boolean {
     const ui = this.getUi();
+    const phase = globalScene.phaseManager.getCurrentPhase();
+    const privateReward = phase.is("PrivateRewardPhase") ? phase : undefined;
+    const privateFight = phase.is("PrivateFightPhase") ? phase : undefined;
+    const privateEditor = privateReward ?? privateFight;
+    if (privateReward && (this.partyUiMode !== PartyUiMode.CHECK || !privateReward.canEditTeam)) return false;
+    if (privateFight && !privateFight.canEditTeam) return false;
+    const revision = privateReward?.rewardRevision ?? privateFight?.teamEditRevision;
+    const alive = () => !privateEditor || (globalScene.phaseManager.getCurrentPhase() === privateEditor
+      && ui.getMode() === UiMode.RENAME_POKEMON
+      && privateEditor.canEditTeam && (privateReward?.rewardRevision ?? privateFight?.teamEditRevision) === revision);
     this.clearOptions();
     ui.playSelect();
     ui.setModeWithoutClear(
@@ -650,7 +690,14 @@ export class PartyUiHandler extends MessageUiHandler {
       {
         buttonActions: [
           (nickname: string) => {
+            if (!alive()) return;
             ui.playSelect();
+            if (privateEditor) {
+              if (!privateEditor.editTeamPokemon({ kind: "rename", revision: revision!, pokemonId: pokemon.id, nickname })) {
+                ui.playError();
+              }
+              return;
+            }
             pokemon.nickname = nickname;
             pokemon.updateInfo();
             this.clearPartySlots();
@@ -658,6 +705,7 @@ export class PartyUiHandler extends MessageUiHandler {
             ui.setMode(UiMode.PARTY);
           },
           () => {
+            if (!alive()) return;
             ui.setMode(UiMode.PARTY);
           },
         ],
@@ -668,6 +716,11 @@ export class PartyUiHandler extends MessageUiHandler {
   }
 
   private canOpenFormSelectionMenu(pokemon: Pokemon, owner: PlayerIndex): boolean {
+    const phase = globalScene.phaseManager.getCurrentPhase();
+    if (phase.is("PrivateRewardPhase")) {
+      return this.partyUiMode === PartyUiMode.CHECK && phase.canEditForms && phase.seat === owner
+        && globalScene.getPlayerIndexForPokemon(pokemon) === owner;
+    }
     return this.partyUiMode === PartyUiMode.CHECK
       && globalScene.phaseManager.getCurrentPhase().is("SelectModifierPhase")
       && globalScene.activePlayerIndex === owner
@@ -683,6 +736,11 @@ export class PartyUiHandler extends MessageUiHandler {
     if (!target || !this.canOpenFormSelectionMenu(pokemon, owner)) {
       return false;
     }
+    const phase = globalScene.phaseManager.getCurrentPhase();
+    const privateReward = phase.is("PrivateRewardPhase") ? phase : undefined;
+    const revision = privateReward?.rewardRevision;
+    const alive = () => !privateReward || (globalScene.phaseManager.getCurrentPhase() === privateReward
+      && privateReward.canEditForms && privateReward.rewardRevision === revision);
 
     const indices = target.species.forms.flatMap((form, index) =>
       !target.formKeys || target.formKeys.includes(form.formKey) ? [index] : [],
@@ -691,20 +749,25 @@ export class PartyUiHandler extends MessageUiHandler {
       label: target.species.getFormNameToDisplay(index),
       style: index === target.index ? TextStyle.SUMMARY_GOLD : TextStyle.WINDOW,
       handler: () => {
+        if (!alive()) return true;
         ui.revertMode().then(restored => {
-          if (!restored || ui.getMode() !== UiMode.PARTY || !this.canOpenFormSelectionMenu(pokemon, owner)) {
+          if (!restored || !alive() || ui.getMode() !== UiMode.PARTY || !this.canOpenFormSelectionMenu(pokemon, owner)) {
             return;
           }
           const change = getFormSelectionChange(pokemon, item, index);
           if (change) {
             this.clearOptions();
+            if (privateReward) {
+              privateReward.editForm({ kind: "select-form", revision: revision!, pokemonId: pokemon.id, item, formIndex: index });
+              return;
+            }
             globalScene.phaseManager.overridePhase(globalScene.phaseManager.create("FormChangePhase", pokemon, change, true, owner));
           }
         });
         return true;
       },
     }));
-    options.push({ label: i18next.t("partyUiHandler:cancel"), handler: () => { ui.revertMode(); return true; } });
+    options.push({ label: i18next.t("partyUiHandler:cancel"), handler: () => { if (alive()) ui.revertMode(); return true; } });
     ui.setOverlayMode(UiMode.OPTION_SELECT, { options, maxOptions: 7, initialCursor: indices.indexOf(target.index) });
     return true;
   }
@@ -713,6 +776,13 @@ export class PartyUiHandler extends MessageUiHandler {
     const modifier = this.getZCrystalModifiers(pokemon)[option - PartyOption.Z_CRYSTAL];
     if (!modifier) {
       return false;
+    }
+
+    const phase = globalScene.phaseManager.getCurrentPhase();
+    if (phase.is("PrivateRewardPhase")) {
+      this.clearOptions();
+      return phase.editForm({ kind: "select-z-crystal", revision: phase.rewardRevision,
+        pokemonId: pokemon.id, crystal: modifier.zCrystal });
     }
 
     for (const zCrystalModifier of this.getZCrystalModifiers(pokemon)) {
@@ -729,6 +799,19 @@ export class PartyUiHandler extends MessageUiHandler {
   // TODO: Does this need to check that selectCallback exists?
   private processTransferOption(): boolean {
     const ui = this.getUi();
+    const phase = globalScene.phaseManager.getCurrentPhase();
+    if (phase.is("PrivateRewardPhase")) {
+      const source = this.getPlayerPokemonAt(this.transferCursor);
+      const items = this.getTransferrableItemsFromPokemon(source);
+      const selected = this.transferAll ? items.map((item, i) => ({ item, quantity: this.transferQuantitiesMax[i] })).reverse()
+        : [{ item: items[this.transferOptionCursor], quantity: this.transferQuantities[this.transferOptionCursor] }];
+      const target = this.getPlayerPokemonAt(this.cursor);
+      const accepted = phase.manageHeldItems("transfer", source.id, selected, target.id);
+      this.clearTransfer();
+      this.clearOptions();
+      if (!accepted) ui.playError();
+      return true;
+    }
     if (this.transferCursor !== this.cursor) {
       if (this.transferAll) {
         this.getTransferrableItemsFromPokemon(this.getPlayerPokemonAt(this.transferCursor)).forEach(
@@ -920,6 +1003,25 @@ export class PartyUiHandler extends MessageUiHandler {
     const option = this.options[this.optionsCursor];
     this.clearOptions();
 
+    const phase = globalScene.phaseManager.getCurrentPhase();
+    if (phase.is("PrivateRewardPhase")) {
+      if (!phase.canManageItems) return false;
+      const revision = phase.rewardRevision;
+      const all = this.getTransferrableItemsFromPokemon(pokemon);
+      const items = option === PartyOption.ALL ? all.map((item, i) => ({ item, quantity: this.transferQuantities[i] }))
+        : [{ item: all[option], quantity: this.transferQuantities[option] }];
+      const alive = () => this.active && globalScene.phaseManager.getCurrentPhase() === phase
+        && phase.canManageItems && phase.rewardRevision === revision;
+      const cancel = () => { if (alive()) void ui.revertMode().then(() => { if (alive()) this.showPartyText(); }); };
+      this.showText(i18next.t("partyUiHandler:discardConfirmation"), 0, () => {
+        if (alive()) void ui.setOverlayMode(UiMode.CONFIRM, () => {
+          if (!alive()) return;
+          if (!phase.manageHeldItems("discard", pokemon.id, items)) { ui.playError(); cancel(); }
+        }, cancel);
+      });
+      return true;
+    }
+
     this.blockInput = true;
     this.showText(i18next.t("partyUiHandler:discardConfirmation"), null, () => {
       this.blockInput = false;
@@ -1091,9 +1193,22 @@ export class PartyUiHandler extends MessageUiHandler {
       return this.processFormSelection(playerPokemon, selectionItem);
     }
 
+    if (option === PartyOption.REVEAL || option === PartyOption.TRANSFORM) {
+      const reveal = option === PartyOption.REVEAL;
+      if (!this.canOpenFormSelectionMenu(pokemon, this.getPlayerIndex())
+        || !(reveal ? canRevealPenPalMew(pokemon) : canTransformPenPalMew(pokemon))) return false;
+      const phase = globalScene.phaseManager.getCurrentPhase();
+      this.clearOptions();
+      if (phase.is("PrivateRewardPhase")) {
+        return phase.editForm({ kind: "pen-pal-form", revision: phase.rewardRevision, pokemonId: pokemon.id, reveal });
+      }
+      globalScene.phaseManager.overridePhase(globalScene.phaseManager.create("PenPalRevealPhase", playerPokemon, true, reveal));
+      return true;
+    }
+
     if (
       this.isZCrystalOption(option)
-      && globalScene.phaseManager.getCurrentPhase().is("SelectModifierPhase")
+      && this.canOpenFormSelectionMenu(pokemon, this.getPlayerIndex())
       && this.partyUiMode === PartyUiMode.CHECK
     ) {
       return this.processZCrystalOption(pokemon, option);
@@ -1102,13 +1217,19 @@ export class PartyUiHandler extends MessageUiHandler {
     // This is only relevant for PartyUiMode.CHECK
     if (
       this.isFormChangeItemOption(option)
-      && globalScene.phaseManager.getCurrentPhase().is("SelectModifierPhase")
+      && this.canOpenFormSelectionMenu(pokemon, this.getPlayerIndex())
       && this.partyUiMode === PartyUiMode.CHECK
     ) {
       const formChangeItemModifiers = this.getFormChangeItemsModifiers(pokemon);
       const modifier = formChangeItemModifiers[option - PartyOption.FORM_CHANGE_ITEM];
       if (!modifier) {
         return false;
+      }
+      const phase = globalScene.phaseManager.getCurrentPhase();
+      if (phase.is("PrivateRewardPhase")) {
+        this.clearOptions();
+        return phase.editForm({ kind: "set-form-item", revision: phase.rewardRevision,
+          pokemonId: pokemon.id, item: modifier.formChangeItem, active: !modifier.active });
       }
 
       if (
@@ -1298,7 +1419,8 @@ export class PartyUiHandler extends MessageUiHandler {
   }
 
   private allowCancel(): boolean {
-    if (this.partyUiMode === PartyUiMode.SELECT && globalScene.phaseManager.getCurrentPhase()?.is("PrivateRegistrationPhase")) return false;
+    const phase = globalScene.phaseManager.getCurrentPhase();
+    if (this.partyUiMode === PartyUiMode.SELECT && phase?.is("PrivateRegistrationPhase")) return phase.canCancelParty;
     return !(this.partyUiMode === PartyUiMode.FAINT_SWITCH || this.partyUiMode === PartyUiMode.ENEMY_REPLACEMENT
       || this.partyUiMode === PartyUiMode.REVIVAL_BLESSING);
   }
@@ -1345,6 +1467,7 @@ export class PartyUiHandler extends MessageUiHandler {
         }
         ui.playSelect();
         void ui.setOverlayMode(UiMode.BAG, this.getPlayerIndex(), pokemon, () => {
+          if (!this.active || ui.getMode() !== UiMode.PARTY) return;
           this.clearPartySlots();
           this.populatePartySlots();
           this.showPartyText();
@@ -1582,6 +1705,20 @@ export class PartyUiHandler extends MessageUiHandler {
     }
   }
 
+  getPartyUiMode(): PartyUiMode { return this.partyUiMode; }
+
+  refreshManagedParty(): void {
+    if (!this.active) return;
+    const labels = this.transferMode ? this.partySlots.map(slot => slot.slotDescriptionLabel.text) : undefined;
+    this.clearPartySlots();
+    this.populatePartySlots();
+    if (labels) this.partySlots.forEach((slot, index) => {
+      slot.slotDescriptionLabel.setText(labels[index]).setVisible(true);
+      for (const view of [slot.slotHpLabel, slot.slotHpBar, slot.slotHpOverlay, slot.slotHpText]) view.setVisible(false);
+      if (index === this.transferCursor) slot.setTransfer(true);
+    });
+  }
+
   setCursor(cursor: number): boolean {
     if (this.optionsMode) {
       return this.setOptionsCursor(cursor);
@@ -1798,6 +1935,10 @@ export class PartyUiHandler extends MessageUiHandler {
   private addCommonOptions(pokemon): void {
     this.options.push(PartyOption.SUMMARY);
     this.options.push(PartyOption.POKEDEX);
+    const phase = globalScene.phaseManager.getCurrentPhase();
+    if (phase?.is("PrivateRewardPhase") && (this.partyUiMode !== PartyUiMode.CHECK || !phase.canEditTeam)) return;
+    if (phase?.is("PrivateFightPhase") && (!phase.canEditTeam
+      || globalScene.getPlayerIndexForPokemon(pokemon) !== globalScene.twoPlayerLocalInputSeat)) return;
     this.options.push(PartyOption.RENAME);
 
     if (
@@ -1856,7 +1997,21 @@ export class PartyUiHandler extends MessageUiHandler {
       return;
     }
     if (pokemon.isFainted() && globalScene.gameMode.hasChallenge(Challenges.HARDCORE)) {
+      const phase = globalScene.phaseManager.getCurrentPhase();
+      if (phase.is("PrivateRewardPhase")
+        && ((this.partyUiMode !== PartyUiMode.MODIFIER_TRANSFER && this.partyUiMode !== PartyUiMode.DISCARD) || !phase.canManageItems)) {
+        this.addCommonOptions(pokemon);
+        if (this.partyUiMode === PartyUiMode.CHECK && phase.canEditParty) this.options.push(PartyOption.RELEASE);
+        this.addCancelAndScrollOptions();
+        this.updateOptionsWindow();
+        this.updatePartyMessageBox();
+        return;
+      }
       if (privateTurn) {
+        this.options.push(PartyOption.SUMMARY, PartyOption.POKEDEX);
+        if (phase.is("PrivateFightPhase") && this.partyUiMode === PartyUiMode.SWITCH && phase.canReleaseFainted(pokemon.id)) {
+          this.options.push(PartyOption.RELEASE);
+        }
         this.addCancelAndScrollOptions();
         this.updateOptionsWindow();
         this.updatePartyMessageBox();
@@ -1927,8 +2082,7 @@ export class PartyUiHandler extends MessageUiHandler {
             this.options.push(PartyOption.PASS_BATON);
           }
         }
-        if (privateTurn) this.options.push(PartyOption.SUMMARY, PartyOption.POKEDEX);
-        else this.addCommonOptions(pokemon);
+        this.addCommonOptions(pokemon);
         break;
       case PartyUiMode.REVIVAL_BLESSING:
         this.options.push(PartyOption.REVIVE);
@@ -1938,8 +2092,7 @@ export class PartyUiHandler extends MessageUiHandler {
       case PartyUiMode.EVO_ITEM_MODIFIER:
       case PartyUiMode.FORM_CHANGE_ITEM_MODIFIER:
         this.options.push(PartyOption.APPLY);
-        if (privateTurn) this.options.push(PartyOption.SUMMARY, PartyOption.POKEDEX);
-        else this.addCommonOptions(pokemon);
+        this.addCommonOptions(pokemon);
         break;
       case PartyUiMode.TM_MODIFIER:
         this.options.push(PartyOption.TEACH);
@@ -1962,18 +2115,24 @@ export class PartyUiHandler extends MessageUiHandler {
         this.options.push(PartyOption.RELEASE);
         this.addCommonOptions(pokemon);
         break;
-      case PartyUiMode.CHECK:
+      case PartyUiMode.CHECK: {
         this.addCommonOptions(pokemon);
-        if (globalScene.phaseManager.getCurrentPhase().is("SelectModifierPhase")) {
+        const phase = globalScene.phaseManager.getCurrentPhase();
+        if (phase.is("SelectModifierPhase") || (phase.is("PrivateRewardPhase") && phase.canEditParty)) {
           if (pokemon.isFusion()) {
             this.options.push(PartyOption.UNSPLICE);
           }
           this.options.push(PartyOption.RELEASE);
-          if (this.canOpenFormSelectionMenu(pokemon, this.getPlayerIndex())) {
-            for (const [option, item] of formSelectionOptions) {
-              if (getFormSelectionTarget(pokemon, item)) {
-                this.options.push(option);
-              }
+        }
+        if (this.canOpenFormSelectionMenu(pokemon, this.getPlayerIndex())) {
+          const phase = globalScene.phaseManager.getCurrentPhase();
+          if (!phase.is("PrivateRewardPhase") || phase.canEditPenPalForms) {
+            if (canRevealPenPalMew(pokemon)) this.options.push(PartyOption.REVEAL);
+            if (canTransformPenPalMew(pokemon)) this.options.push(PartyOption.TRANSFORM);
+          }
+          for (const [option, item] of formSelectionOptions) {
+            if (getFormSelectionTarget(pokemon, item)) {
+              this.options.push(option);
             }
           }
           const formChangeItemModifiers = this.getFormChangeItemsModifiers(pokemon);
@@ -1988,6 +2147,7 @@ export class PartyUiHandler extends MessageUiHandler {
           }
         }
         break;
+      }
       case PartyUiMode.SELECT:
         this.options.push(PartyOption.SELECT);
         this.addCommonOptions(pokemon);
@@ -2262,6 +2422,11 @@ export class PartyUiHandler extends MessageUiHandler {
 
   doRelease(slotIndex: number): void {
     const pokemon = this.getParty()[slotIndex];
+    if (this.partyUiMode !== PartyUiMode.RELEASE && !canReleaseSoulLinkPokemon(pokemon)) {
+      this.showText(i18next.t("challenges:soulLink.unsafePartyChange"), null, () => this.showText("", 0), null, true);
+      return;
+    }
+    const inheritedThread = getSoulLinkThreadColor(pokemon);
     this.showText(
       this.getReleaseMessage(getPokemonNameWithAffix(pokemon, false), this.getReleaseMessageRoll(pokemon, slotIndex)),
       null,
@@ -2277,7 +2442,7 @@ export class PartyUiHandler extends MessageUiHandler {
         if (this.partyUiMode === PartyUiMode.RELEASE) {
           const selectCallback = this.selectCallback;
           this.selectCallback = null;
-          selectCallback?.(slotIndex, PartyOption.RELEASE);
+          (selectCallback as PartySelectCallback | null)?.(slotIndex, PartyOption.RELEASE, inheritedThread);
         }
         this.showText("", 0);
       },
@@ -2332,40 +2497,7 @@ export class PartyUiHandler extends MessageUiHandler {
   }
 
   getFormChangeItemsModifiers(pokemon: Pokemon) {
-    let formChangeItemModifiers = globalScene.findModifiersForPlayer(
-      m => m.is("PokemonFormChangeItemModifier") && m.pokemonId === pokemon.id
-        && !isFormSelectionItem(m.formChangeItem) && !isLegacyFormItemSuperseded(pokemon, m.formChangeItem),
-      this.getPlayerIndex(),
-    ) as PokemonFormChangeItemModifier[];
-    const activeCap = formChangeItemModifiers.find(m => m.active && m.formChangeItem === FormChangeItem.PARTNER_CAP);
-    if (activeCap) {
-      return [activeCap];
-    }
-    const ultraNecrozmaModifiers = formChangeItemModifiers.filter(
-      m => m.active && m.formChangeItem === FormChangeItem.ULTRANECROZIUM_Z,
-    );
-    if (ultraNecrozmaModifiers.length > 0) {
-      // ULTRANECROZIUM_Z is active and deactivating it should be the only option
-      return ultraNecrozmaModifiers;
-    }
-    if (
-      pokemon.hasSpecies(SpeciesId.PIKACHU)
-      && formChangeItemModifiers.find(m => m.active && isCosplayPikachuScarfItem(m.formChangeItem))
-    ) {
-      return formChangeItemModifiers.filter(m => isCosplayPikachuScarfItem(m.formChangeItem) || m.formChangeItem === FormChangeItem.PARTNER_CAP);
-    }
-    if (formChangeItemModifiers.find(m => m.active)) {
-      // a form is currently active. the user has to disable the form or activate ULTRANECROZIUM_Z
-      formChangeItemModifiers = formChangeItemModifiers.filter(
-        m => m.active || m.formChangeItem === FormChangeItem.ULTRANECROZIUM_Z || m.formChangeItem === FormChangeItem.PARTNER_CAP,
-      );
-    } else if (pokemon.species.speciesId === SpeciesId.NECROZMA) {
-      // no form is currently active. the user has to activate some form, except ULTRANECROZIUM_Z
-      formChangeItemModifiers = formChangeItemModifiers.filter(
-        m => m.formChangeItem !== FormChangeItem.ULTRANECROZIUM_Z,
-      );
-    }
-    return formChangeItemModifiers;
+    return getToggleableFormItems(pokemon);
   }
 
   getZCrystalModifiers(pokemon: Pokemon): ZCrystalModifier[] {
@@ -2374,7 +2506,7 @@ export class PartyUiHandler extends MessageUiHandler {
       this.getPlayerIndex(),
     ) as ZCrystalModifier[];
 
-    this.normalizeZCrystalModifiers(zCrystalModifiers);
+    if (!globalScene.phaseManager.getCurrentPhase().is("PrivateRewardPhase")) this.normalizeZCrystalModifiers(zCrystalModifiers);
     return zCrystalModifiers;
   }
 

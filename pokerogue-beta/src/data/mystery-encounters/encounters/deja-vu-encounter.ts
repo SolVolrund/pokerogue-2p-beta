@@ -1,6 +1,8 @@
 import { CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES, PLAYER_PARTY_MAX_SIZE } from "#app/constants";
 import type { PlayerIndex } from "#app/battle-scene";
 import { globalScene } from "#app/global-scene";
+import { isDestinyKnot, isSoulLinkEnabled, type ThreadColor } from "#utils/soul-bond";
+import { assignSoulLinkThread } from "#utils/soul-link";
 import { MysteryEncounterOptionMode } from "#enums/mystery-encounter-option-mode";
 import { MysteryEncounterTier } from "#enums/mystery-encounter-tier";
 import { MysteryEncounterType } from "#enums/mystery-encounter-type";
@@ -31,6 +33,8 @@ import { MysteryEncounterBuilder } from "#mystery-encounters/mystery-encounter";
 import type { MysteryEncounterOption } from "#mystery-encounters/mystery-encounter-option";
 import { MysteryEncounterOptionBuilder } from "#mystery-encounters/mystery-encounter-option";
 import { PokemonData } from "#system/pokemon-data";
+import { PokemonBattleData } from "#data/pokemon-data";
+import { isPenPalBoundItem, isRevealedPenPalMew } from "#utils/pen-pal-identity";
 import { trainerConfigs } from "#trainers/trainer-config";
 import { TrainerPartyTemplate } from "#trainers/trainer-party-template";
 import type { HeldModifierConfig } from "#types/held-modifier-config";
@@ -261,6 +265,8 @@ async function runDejaVuChoices(): Promise<boolean> {
 
 function cloneGhostPokemonData(entry: DejaVuGhostPokemonData, player: boolean): PokemonData {
   const dataSource = new PokemonData(entry.pokemon);
+  dataSource.penPal = undefined;
+  dataSource.battleData = new PokemonBattleData();
   dataSource.player = player;
   dataSource.hp = dataSource.stats?.[0] ?? dataSource.hp;
   dataSource.status = null;
@@ -445,7 +451,7 @@ function getGhostPokemonLabel(entry: DejaVuGhostPokemonData): string {
 }
 
 async function addGhostPokemonReward(playerIndex: PlayerIndex, entry: DejaVuGhostPokemonData): Promise<void> {
-  const addToParty = async (slotIndex?: number): Promise<void> => {
+  const addToParty = async (slotIndex?: number, inheritedThread?: ThreadColor): Promise<void> => {
     const dataSource = cloneGhostPokemonData(entry, true);
     const newPokemon = globalScene.addPlayerPokemon(
       getPokemonSpecies(dataSource.species),
@@ -468,6 +474,7 @@ async function addGhostPokemonReward(playerIndex: PlayerIndex, entry: DejaVuGhos
       party.push(newPokemon);
     }
 
+    assignSoulLinkThread(newPokemon, inheritedThread);
     await newPokemon.loadAssets();
     addHeldItemsToRewardPokemon(playerIndex, entry, newPokemon);
     await updateCaughtDataForReward(playerIndex, newPokemon);
@@ -501,6 +508,7 @@ function addHeldItemsToRewardPokemon(
   for (const modifier of entry.heldItems
     .map(item => modifierDataToHeldModifier(item))
     .filter((mod): mod is PokemonHeldItemModifier => !!mod)) {
+    if (isSoulLinkEnabled() && isDestinyKnot(modifier)) continue;
     modifier.pokemonId = pokemon.id;
     modifier.isTransferable = true;
     globalScene.addModifier(modifier, true, false, false, true, undefined, playerIndex);
@@ -516,10 +524,11 @@ function modifierDataToHeldModifier(item: DejaVuGhostPokemonData["heldItems"][nu
   }
 
   const modifier = item.toModifier(modifierConstructor);
-  return modifier instanceof PokemonHeldItemModifier ? modifier : undefined;
+  return modifier instanceof PokemonHeldItemModifier && !isPenPalBoundItem(modifier) ? modifier : undefined;
 }
 
 async function updateCaughtDataForReward(playerIndex: PlayerIndex, pokemon: PlayerPokemon): Promise<void> {
+  if (isRevealedPenPalMew(pokemon)) return;
   const gameData = globalScene.getPlayerGameData(playerIndex);
   gameData.updateSpeciesDexIvs(pokemon.species.getRootSpeciesId(true), pokemon.ivs, playerIndex);
   await gameData.setPokemonCaught(pokemon, true, false, false);
@@ -528,7 +537,7 @@ async function updateCaughtDataForReward(playerIndex: PlayerIndex, pokemon: Play
 function promptReleaseForGhostReward(
   playerIndex: PlayerIndex,
   pokemonName: string,
-  addToParty: (slotIndex?: number) => Promise<void>,
+  addToParty: (slotIndex?: number, inheritedThread?: ThreadColor) => Promise<void>,
 ): Promise<void> {
   return new Promise(resolve => {
     const promptRelease = () => {
@@ -542,10 +551,10 @@ function promptReleaseForGhostReward(
             UiMode.PARTY,
             PartyUiMode.RELEASE,
             getPartyUiFieldSlotForPlayer(playerIndex),
-            (slotIndex: number, _option: PartyOption) => {
+            (slotIndex: number, _option: PartyOption, inheritedThread?: ThreadColor) => {
               globalScene.ui.setMode(UiMode.MESSAGE).then(() => {
                 if (slotIndex < PLAYER_PARTY_MAX_SIZE) {
-                  addToParty(slotIndex).then(() => resolve());
+                  addToParty(slotIndex, inheritedThread).then(() => resolve());
                 } else {
                   promptRelease();
                 }

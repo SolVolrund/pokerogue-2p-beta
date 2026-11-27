@@ -47,6 +47,8 @@ import { MysteryEncounterOptionBuilder } from "#mystery-encounters/mystery-encou
 import { EncounterSceneRequirement } from "#mystery-encounters/mystery-encounter-requirements";
 import { achvs } from "#system/achv";
 import { PokemonData } from "#system/pokemon-data";
+import { PokemonBattleData } from "#data/pokemon-data";
+import { hasPenPalBinding, isPenPalBoundItem } from "#utils/pen-pal-identity";
 import { trainerConfigs } from "#trainers/trainer-config";
 import { TrainerPartyTemplate } from "#trainers/trainer-party-template";
 import type { HeldModifierConfig } from "#types/held-modifier-config";
@@ -445,10 +447,13 @@ async function createDreamEnemyPokemonConfigs(playerIndexes: PlayerIndex[]): Pro
       }
 
       const dataSource = new PokemonData(newPokemon);
+      dataSource.penPal = undefined;
+      dataSource.battleData = new PokemonBattleData();
       dataSource.player = false;
 
       const newPokemonHeldItemConfigs: HeldModifierConfig[] = [];
       for (const item of transformation.heldItems) {
+        if (isPenPalBoundItem(item)) continue;
         newPokemonHeldItemConfigs.push({
           modifier: item.clone() as PokemonHeldItemModifier,
           stackCount: item.getStackCount(),
@@ -683,7 +688,7 @@ function getTeamTransformations(playerIndex: PlayerIndex = globalScene.activePla
       .getHeldItems()
       .filter(m => !(m instanceof PokemonFormChangeItemModifier));
 
-    if (globalScene.isComputerPartnerPlayer(playerIndex) && removed.computerPartnerAce) {
+    if (hasPenPalBinding(removed) || (globalScene.isComputerPartnerPlayer(playerIndex) && removed.computerPartnerAce)) {
       pokemonTransformations[index].newSpecies = removed.species;
       pokemonTransformations[index].newPokemon = removed;
       pokemonTransformations[index].preservePokemon = true;

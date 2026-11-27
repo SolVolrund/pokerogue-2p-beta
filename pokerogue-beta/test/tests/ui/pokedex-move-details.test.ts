@@ -82,6 +82,22 @@ describe("UI - Pokedex move details", () => {
     expect(showText).toHaveBeenCalledWith(i18next.t("pokedexUiHandler:showTmMoves"), 0);
   });
 
+  it("lists Yes in Mew's TM menu with its Master tier, not as a level-up move", async () => {
+    game.scene.gameData.dexData[SpeciesId.MEW].seenAttr = 1n;
+    page.show([getPokemonSpecies(SpeciesId.MEW), {}]);
+    expect(page["tmMoves"]).toContain(MoveId.YES);
+    expect(page["levelMoves"].some(([, move]) => move === MoveId.YES)).toBe(false);
+    const options = await openMoves(4);
+    const yes = options.find(option => option.label === allMoves[MoveId.YES].name);
+    expect(yes?.item).toBe("tm_normal");
+    const showText = vi.spyOn(page, "showText").mockImplementation(() => {});
+    yes?.onHover?.();
+    expect(showText).toHaveBeenCalledWith(i18next.t("pokedexUiHandler:tmMove", {
+      number: getTmNumber(MoveId.YES),
+      tier: i18next.t("modifier:tier.master"),
+    }), 0);
+  });
+
   it("retains the existing item numbering for every TM", () => {
     Object.keys(tmPoolTiers).forEach((move, index) => {
       expect(getTmNumber(Number(move))).toBe(String(index + 1).padStart(3, "0"));

@@ -81,6 +81,7 @@ export function recordGreatHauntFaint(pokemon: Pokemon): void {
 
 export function createGreatHauntClone(snapshot: PokemonData): EnemyPokemon {
   const data = new PokemonData(JSON.parse(JSON.stringify(snapshot)));
+  data.penPal = undefined;
   const usedIds = new Set(
     [
       ...globalScene.getActivePlayerIndexes().flatMap(p => globalScene.getPlayerParty(p)),

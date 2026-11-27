@@ -57,10 +57,19 @@ export function createContestStateForRank(options: CreateContestStateOptions = {
   let bgmKey = "";
   let opponents: ContestOpponentEntry[] = [];
 
-  globalScene.executeWithSeedOffset(() => {
-    bgmKey = chooseContestStageBgm();
-    opponents = selectContestOpponents(rank, contestType, CONTEST_TOTAL_CONTESTANTS - playerContestants.length);
-  }, getContestSetupSeedOffset(contestType, rank, playerContestants.length));
+  globalScene.executeWithSeedOffset(
+    () => {
+      bgmKey = chooseContestStageBgm();
+      opponents = selectContestOpponents(rank, contestType, CONTEST_TOTAL_CONTESTANTS - playerContestants.length);
+    },
+    getContestSetupSeedOffset(contestType, rank, playerContestants.length),
+  );
+
+  if (playerContestants.length + opponents.length !== CONTEST_TOTAL_CONTESTANTS) {
+    throw new Error(
+      `Cannot start ${rank} ${contestType} contest: expected ${CONTEST_TOTAL_CONTESTANTS - playerContestants.length} opponents, found ${opponents.length}.`,
+    );
+  }
 
   return new ContestState({
     contestType,
@@ -147,8 +156,9 @@ function selectContestOpponents(
     return [];
   }
 
-  const preferredOpponents = getContestOpponents({ rank, contestType });
-  const fallbackOpponents = getContestOpponents({ rank });
+  const includePostGame = rank === ContestRank.GRAND;
+  const preferredOpponents = getContestOpponents({ rank, contestType, includePostGame });
+  const fallbackOpponents = getContestOpponents({ rank, includePostGame });
   const selected = selectUniqueCoordinators(preferredOpponents, count);
 
   if (selected.length >= count) {

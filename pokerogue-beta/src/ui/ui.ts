@@ -60,6 +60,7 @@ import { SettingsDisplayUiHandler } from "#ui/settings-display-ui-handler";
 import { SettingsEventsUiHandler } from "#ui/settings-events-ui-handler";
 import { SettingsGamepadUiHandler } from "#ui/settings-gamepad-ui-handler";
 import { SettingsItemsUiHandler } from "#ui/settings-items-ui-handler";
+import { SettingsBossesUiHandler } from "#ui/settings-bosses-ui-handler";
 import { SettingsKeyboardUiHandler } from "#ui/settings-keyboard-ui-handler";
 import { SettingsUiHandler } from "#ui/settings-ui-handler";
 import { StarterSelectUiHandler } from "#ui/starter-select-ui-handler";
@@ -109,6 +110,7 @@ const noTransitionModes = [
   UiMode.SETTINGS_AUDIO,
   UiMode.SETTINGS_EVENTS,
   UiMode.SETTINGS_ITEMS,
+  UiMode.SETTINGS_BOSSES,
   UiMode.SETTINGS_DISPLAY,
   UiMode.SETTINGS_GAMEPAD,
   UiMode.SETTINGS_KEYBOARD,
@@ -152,7 +154,8 @@ export class UI extends Phaser.GameObjects.Container {
     const dex = this.handlers[UiMode.POKEDEX_PAGE] as PokedexPageUiHandler;
     if (dex?.active) dex.dismissPrivateInspection();
     await this.setMode(UiMode.MESSAGE);
-    for (const mode of [UiMode.COMMAND, UiMode.OPTION_SELECT, UiMode.FIGHT, UiMode.BALL, UiMode.TARGET_SELECT, UiMode.SUMMARY, UiMode.POKEDEX_PAGE, UiMode.PARTY, UiMode.CONFIRM]) {
+    if (this.handlers[UiMode.RENAME_POKEMON].active) this.handlers[UiMode.RENAME_POKEMON].clear();
+    for (const mode of [UiMode.COMMAND, UiMode.OPTION_SELECT, UiMode.FIGHT, UiMode.BALL, UiMode.BAG, UiMode.ALPH_WALL, UiMode.TARGET_SELECT, UiMode.SUMMARY, UiMode.FUSION_SUMMARY, UiMode.POKEDEX_PAGE, UiMode.PARTY, UiMode.CONFIRM, UiMode.MODIFIER_SELECT, UiMode.EVOLUTION_SCENE]) {
       if (this.handlers[mode].active) this.handlers[mode].clear();
     }
     this.resetModeChain();
@@ -241,6 +244,7 @@ export class UI extends Phaser.GameObjects.Container {
       new OnlineLobbyUiHandler(),
       new PlayerCharacterUiHandler(),
       new BagUiHandler(),
+      new SettingsBossesUiHandler(),
     ];
   }
 
@@ -657,7 +661,7 @@ export class UI extends Phaser.GameObjects.Container {
 
   private trackPrivateTransition<T>(transition: Promise<T>): Promise<T> {
     const phase = globalScene.phaseManager?.getCurrentPhase();
-    if (phase?.phaseName === "PrivateFightPhase" || phase?.phaseName === "PrivateRegistrationPhase") {
+    if (phase?.phaseName === "PrivateFightPhase" || phase?.phaseName === "PrivateRegistrationPhase" || phase?.phaseName === "PrivateRewardPhase") {
       this.privateTransitions.add(transition);
       const finished = () => this.privateTransitions.delete(transition);
       transition.then(finished, finished);

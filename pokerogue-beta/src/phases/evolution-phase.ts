@@ -13,19 +13,20 @@ import { UiMode } from "#enums/ui-mode";
 import type { PlayerPokemon, Pokemon } from "#field/pokemon";
 import type { EvolutionSceneUiHandler } from "#ui/evolution-scene-ui-handler";
 import { fixedInt } from "#utils/common";
+import { isRevealedPenPalMew } from "#utils/pen-pal-identity";
 import i18next from "i18next";
 
 export class EvolutionPhase extends Phase {
   // FormChangePhase inherits from this, but EvolutionPhase is not abstract.
   // We have to use the union here
-  public readonly phaseName: "EvolutionPhase" | "FormChangePhase" = "EvolutionPhase";
+  public readonly phaseName: "EvolutionPhase" | "FormChangePhase" | "PenPalRevealPhase" = "EvolutionPhase";
   protected pokemon: PlayerPokemon;
   protected lastLevel: number;
   protected playerIndex: PlayerIndex;
 
   protected evoChain: Phaser.Tweens.TweenChain | null = null;
 
-  private preEvolvedPokemonName: string;
+  protected preEvolvedPokemonName: string;
 
   private evolution: SpeciesFormEvolution | null;
   private fusionSpeciesEvolved: boolean; // Whether the evolution is of the fused species
@@ -70,7 +71,7 @@ export class EvolutionPhase extends Phase {
   }
 
   validate(): boolean {
-    return !!this.evolution;
+    return !!this.evolution && !isRevealedPenPalMew(this.pokemon);
   }
 
   setMode(): Promise<void> {
@@ -79,6 +80,39 @@ export class EvolutionPhase extends Phase {
 
   /** Runs after the scene transition, before preview sprites are configured. */
   protected onBeforeSpriteSetup(): void {}
+
+  protected getIntroText(): string {
+    return i18next.t("menu:evolving", { pokemonName: this.preEvolvedPokemonName });
+  }
+
+  protected getCompletionText(_evolvedPokemon: Pokemon): string {
+    return i18next.t("menu:evolutionDone", {
+      pokemonName: this.preEvolvedPokemonName, evolvedPokemonName: this.pokemon.name,
+    });
+  }
+
+  protected getTransformationPreview(): Promise<Pokemon> {
+    return this.pokemon.getPossibleEvolution(this.evolution);
+  }
+
+  protected applyTransformation(): Promise<unknown> {
+    return this.pokemon.evolve(this.evolution, this.pokemon.species);
+  }
+
+  protected isPresentationActive(): boolean { return true; }
+
+  private continueAnimation(preview: Pokemon): boolean {
+    if (this.isPresentationActive()) return true;
+    preview.destroy();
+    this.evolutionOverlay?.destroy();
+    this.evolutionBgm?.fadeOut(100);
+    return false;
+  }
+
+  protected claimInput(): void {
+    if (globalScene.twoPlayerMode) globalScene.waitForPlayerInput(this.playerIndex);
+    else globalScene.setActivePlayerIndex(this.playerIndex);
+  }
 
   /**
    * Set up the following evolution assets
@@ -201,12 +235,9 @@ export class EvolutionPhase extends Phase {
 
   async start() {
     super.start();
-    if (globalScene.twoPlayerMode) {
-      globalScene.waitForPlayerInput(this.playerIndex);
-    } else {
-      globalScene.setActivePlayerIndex(this.playerIndex);
-    }
+    this.claimInput();
     await this.setMode();
+    if (!this.isPresentationActive()) return;
 
     if (!this.validate()) {
       return this.end();
@@ -232,6 +263,7 @@ export class EvolutionPhase extends Phase {
    */
   private playEvolutionAnimation(evolvedPokemon: Pokemon): void {
     globalScene.time.delayedCall(1000, () => {
+      if (!this.continueAnimation(evolvedPokemon)) return;
       this.evolutionBgm = audioManager.replaceBgmUntilEnd("bw/evolution");
       globalScene.tweens.add({
         targets: this.evolutionBgOverlay,
@@ -240,7 +272,9 @@ export class EvolutionPhase extends Phase {
         duration: 1500,
         ease: "Sine.easeOut",
         onComplete: () => {
+          if (!this.continueAnimation(evolvedPokemon)) return;
           globalScene.time.delayedCall(1000, () => {
+            if (!this.continueAnimation(evolvedPokemon)) return;
             this.evolutionBg.setVisible(true).play();
           });
           audioManager.playSound("se/charge");
@@ -260,8 +294,10 @@ export class EvolutionPhase extends Phase {
         this.pokemonTintSprite.setAlpha(t.getValue() ?? 1);
       },
       onComplete: () => {
+        if (!this.continueAnimation(evolvedPokemon)) return;
         this.pokemonSprite.setVisible(false);
         globalScene.time.delayedCall(1100, () => {
+          if (!this.continueAnimation(evolvedPokemon)) return;
           audioManager.playSound("se/beam");
           globalScene.animations.doArcDownward(this.evolutionBaseBg, this.evolutionContainer);
           this.prepareForCycle(evolvedPokemon);
@@ -275,10 +311,12 @@ export class EvolutionPhase extends Phase {
    */
   private prepareForCycle(evolvedPokemon: Pokemon): void {
     globalScene.time.delayedCall(1500, () => {
+      if (!this.continueAnimation(evolvedPokemon)) return;
       this.pokemonEvoTintSprite.setScale(0.25).setVisible(true);
       this.evolutionHandler.canCancel = this.canCancel;
-      globalScene.uiInputs?.broadcastTwoPlayerCheckpoint("evolution-cancel-ready");
+      if (this.canCancel) globalScene.uiInputs?.broadcastTwoPlayerCheckpoint("evolution-cancel-ready");
       globalScene.animations.doCycle(1, 15, this.pokemonTintSprite, this.pokemonEvoTintSprite).then(() => {
+        if (!this.continueAnimation(evolvedPokemon)) return;
         this.evolutionHandler.canCancel = false;
         if (this.evolutionHandler.cancelled) {
           this.handleFailedEvolution(evolvedPokemon);
@@ -294,11 +332,13 @@ export class EvolutionPhase extends Phase {
    */
   doEvolution(): void {
     globalScene.ui.showText(
-      i18next.t("menu:evolving", { pokemonName: this.preEvolvedPokemonName }),
+      this.getIntroText(),
       null,
       () => {
+        if (!this.isPresentationActive()) return;
         this.pokemon.cry();
-        this.pokemon.getPossibleEvolution(this.evolution).then(evolvedPokemon => {
+        this.getTransformationPreview().then(evolvedPokemon => {
+          if (!this.continueAnimation(evolvedPokemon)) return;
           this.updateEvolvedPokemonSprites(evolvedPokemon);
           this.playEvolutionAnimation(evolvedPokemon);
         });
@@ -399,16 +439,16 @@ export class EvolutionPhase extends Phase {
   private onEvolutionComplete(evolvedPokemon: Pokemon) {
     this.evolutionBgm?.fadeOut(100);
     globalScene.time.delayedCall(250, () => {
-      this.pokemon.cry();
+      if (!this.continueAnimation(evolvedPokemon)) return;
+      evolvedPokemon.cry();
       globalScene.time.delayedCall(1250, () => {
+        if (!this.continueAnimation(evolvedPokemon)) return;
         audioManager.replaceBgmUntilEnd("bw/evolution_fanfare");
 
+        const completionText = this.getCompletionText(evolvedPokemon);
         evolvedPokemon.destroy();
         globalScene.ui.showText(
-          i18next.t("menu:evolutionDone", {
-            pokemonName: this.preEvolvedPokemonName,
-            evolvedPokemonName: this.pokemon.name,
-          }),
+          completionText,
           null,
           () => this.end(),
           null,
@@ -420,7 +460,7 @@ export class EvolutionPhase extends Phase {
     });
   }
 
-  private postEvolve(evolvedPokemon: Pokemon): void {
+  protected queuePostTransformation(): void {
     const learnSituation: LearnMoveSituation = this.fusionSpeciesEvolved
       ? LearnMoveSituation.EVOLUTION_FUSED
       : this.pokemon.fusionSpecies
@@ -434,9 +474,17 @@ export class EvolutionPhase extends Phase {
       globalScene.phaseManager.unshiftNew("LearnMovePhase", partyMemberIndex, lm[1], undefined, -1, this.playerIndex);
     }
     globalScene.phaseManager.unshiftNew("EndEvolutionPhase");
+  }
 
-    audioManager.playSound("se/shine");
+  protected playTransformationSpray(): void {
     globalScene.animations.doSpray(this.evolutionBaseBg, this.evolutionContainer);
+  }
+
+  private postEvolve(evolvedPokemon: Pokemon): void {
+    if (!this.continueAnimation(evolvedPokemon)) return;
+    this.queuePostTransformation();
+    audioManager.playSound("se/shine");
+    this.playTransformationSpray();
 
     globalScene.tweens.chain({
       targets: null,
@@ -473,14 +521,16 @@ export class EvolutionPhase extends Phase {
    * @param evolvedPokemon - The evolved Pokemon
    */
   private handleSuccessEvolution(evolvedPokemon: Pokemon): void {
+    if (!this.continueAnimation(evolvedPokemon)) return;
     audioManager.playSound("se/sparkle");
     this.pokemonEvoSprite.setVisible(true);
     globalScene.animations.doCircleInward(this.evolutionBaseBg, this.evolutionContainer);
 
     globalScene.time.delayedCall(900, () => {
+      if (!this.continueAnimation(evolvedPokemon)) return;
       this.evolutionHandler.canCancel = false;
 
-      this.pokemon.evolve(this.evolution, this.pokemon.species).then(() => this.postEvolve(evolvedPokemon));
+      this.applyTransformation().then(() => this.postEvolve(evolvedPokemon));
     });
   }
 }

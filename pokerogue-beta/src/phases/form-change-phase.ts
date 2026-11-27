@@ -10,6 +10,7 @@ import { SpeciesFormKey } from "#enums/species-form-key";
 import { UiMode } from "#enums/ui-mode";
 import type { PlayerPokemon, Pokemon } from "#field/pokemon";
 import { EvolutionPhase } from "#phases/evolution-phase";
+import { isRevealedPenPalMew } from "#utils/pen-pal-identity";
 import { achvs } from "#system/achv";
 import type { PartyUiHandler } from "#ui/party-ui-handler";
 import { fixedInt } from "#utils/common";
@@ -32,7 +33,7 @@ export class FormChangePhase extends EvolutionPhase {
   }
 
   validate(): boolean {
-    return !!this.formChange;
+    return !!this.formChange && !isRevealedPenPalMew(this.pokemon);
   }
 
   protected override onBeforeSpriteSetup(): void {

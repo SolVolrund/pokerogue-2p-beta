@@ -6,6 +6,71 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 
 # EnemyCommandPhase: How Enemy Pokémon Decide What to Do
 
+## Planner: coordinated repositioning
+
+In triples and hordes, Planner compares normal actions with exchanging two allies'
+positions using either Pokemon's action. The initiator need not personally benefit:
+a safe tank can spend its turn rescuing an attacker, leaving the attacker free to
+use a move selected from its new position. Both friendly Pokemon have equal survival
+value. The score includes the action forfeited, rather than awarding hypothetical
+attacking power to a Pokemon that spends its turn moving.
+
+The forecast reuses the protection planner's bounded opponent-choice model (up to
+three plausible moves per opponent, 32 joint scenarios). It predicts opposing
+choices before the swap, remaps their positional targets, and evaluates each turn
+with damage, KOs, direct healing, Protect, Follow Me, Wide Guard, priority and Trick
+Room. A fainted Pokemon cannot act. Other status/setup effects receive bounded
+utility rather than a full simulation of their effects. Opposing queued commands
+are never read. A swap needs more than 10 points of gain after a 25-point movement
+penalty; it is rejected if it newly costs an ally's life in more than 25% of the
+forecast's weighted scenarios. These weights are heuristics, not calibrated odds.
+
+Enemy trainers and CPU partners reserve the initiator and retained action together,
+so processing field slots in a different order cannot overwrite that pair's plan.
+The retained move's friendly targets are marked as already selected after the swap;
+opposing repositioning still remaps enemy targets normally. Human commands are
+preserved, CPU-to-human swaps retain the existing consent flow, and locked moves,
+committed item/switch/capture commands and pre-turn transformations are respected.
+CPU capture reservations take precedence over optional coordinated repositioning.
+Only one optional swap per side is planned; this is a bounded current-turn forecast,
+not a search over every team move combination or future turns.
+
+Implementation: `src/utils/planner-reposition.ts`; scenarios and command integration:
+`test/tests/ai/planner-reposition.test.ts`.
+
+## Planner: Follow Me and Wide Guard
+
+When Planner AI is enabled, Follow Me and Wide Guard compare approximate turns
+with and without protection. They use queued friendly moves when available and
+otherwise estimate each ally's best usable action. Opponent commands are not
+read. Each opponent's best target for each usable move is estimated, then up to
+three plausible moves are weighted by the cube of their relative scores. Strong
+single-target alternatives therefore reduce Wide Guard's expected value. Joint
+scenarios are capped at 32, with cached damage estimates to bound forecast cost.
+
+The score averages changes in team HP, survival, enemy HP, and useful ally
+actions across those scenarios. It values each surviving Pokemon at 220 points
+plus up to 90 points for remaining HP, with bounded bonuses for enabled support
+and avoided status effects. A 25-point action cost discourages protection with
+no benefit; the result competes with the user's other move scores. Damage and
+KOs are evaluated per scenario before averaging, rather than averaging HP first.
+
+Follow Me can justify sacrificing the redirector to save an ally and enable a
+KO. Wide Guard blocks applicable spread damage/status effects and friendly fire,
+without redirecting them. It respects priority, Trick Room, protection bypasses,
+queued Protect, and Feint removing side protection. Wide Guard persists if the
+user faints after activating it; Follow Me stops redirecting when its user faints.
+Repeated Wide Guard does not get a fictitious consecutive-use failure penalty.
+
+Planner debug output reports inferred opposing spread-move likelihood, ally
+benefit, user cost, enabled-action value, and status value prevented. These are
+heuristic estimates, not calibrated probabilities or a full battle simulation:
+status utility is scored without applying every status/stat effect, and the
+model does not learn opponent adaptation from previous Wide Guard uses.
+
+Implementation: `src/utils/planner-protection.ts`; decision scenarios:
+`test/tests/ai/planner-redirection.test.ts` and `test/tests/ai/planner-wide-guard.test.ts`.
+
 ## Step 1: Should the Enemy Pokémon Switch?
 
 When battling an enemy Trainer, the first decision the enemy needs to make is whether or not to switch an active Pokémon with another Pokémon in their party. This decision is primarily made by comparing **matchup scores** between each Pokémon in the enemy's party.

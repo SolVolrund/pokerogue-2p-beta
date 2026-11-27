@@ -38,6 +38,9 @@ const PARTNER_TRAINER_TYPES: Partial<Record<ComputerPartnerKey, TrainerType>> = 
   brock: TrainerType.BROCK,
   acerola: TrainerType.ACEROLA,
   valerie: TrainerType.VALERIE,
+  winona: TrainerType.WINONA,
+  janine: TrainerType.JANINE,
+  misty: TrainerType.MISTY,
 };
 const ELIGIBLE_PARTNER_KEYS = COMPUTER_PARTNER_KEYS.filter(
   key => key !== "alex" && (key === "joy" || PARTNER_TRAINER_TYPES[key] !== undefined),

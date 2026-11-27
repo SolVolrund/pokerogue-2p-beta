@@ -1,6 +1,7 @@
 import { CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES } from "#app/constants";
 import type { PlayerIndex } from "#app/battle-scene";
 import { globalScene } from "#app/global-scene";
+import { privatePartyBallot, type PrivatePartyChoice } from "#mystery-encounters/private-party-ballot";
 import { allMoves, modifierTypes } from "#data/data-lists";
 import { LearnMoveType } from "#enums/learn-move-type";
 import { ModifierTier } from "#enums/modifier-tier";
@@ -914,6 +915,29 @@ function runOnePlayerGiftBugItem(): void {
 export const BugTypeSuperfanEncounter: MysteryEncounter = MysteryEncounterBuilder.withEncounterType(
   MysteryEncounterType.BUG_TYPE_SUPERFAN,
 )
+  .withPrivateOpeningBallot(privatePartyBallot<BugTypeSuperfanChoice>({
+    options: buildBugTypeSuperfanPlayerOptions,
+    choices: playerIndex => {
+      const choices: PrivatePartyChoice<BugTypeSuperfanChoice>[] = ([1, 2] as const).map(optionIndex => ({
+        optionIndex, value: { playerIndex, optionIndex },
+      }));
+      for (const pokemon of globalScene.getPlayerParty(playerIndex).filter(p => p.isAllowedInBattle())) {
+        for (const modifier of getValidBugItems(pokemon)) choices.push({
+          optionIndex: 3, pokemon, detail: {
+            id: modifier instanceof BypassSpeedChanceModifier ? 0 : modifier instanceof ContactHeldItemTransferChanceModifier ? 1 : 2,
+            label: modifier.type.name,
+          },
+          value: { playerIndex, optionIndex: 3, chosenPokemon: pokemon, chosenModifier: modifier },
+        });
+      }
+      return choices;
+    },
+    accept: choices => {
+      // Tutor rolls are shared, in seat order, only after every private choice is validated.
+      for (const choice of choices) if (choice.optionIndex === 1) choice.moveTutorOptions = createBugTypeMoveTutorOptions();
+      Object.assign(getBugTypeSuperfanData(), { choices, skipSelectedDialogueOnce: true });
+    },
+  }))
   .withEncounterTier(MysteryEncounterTier.GREAT)
   .withPrimaryPokemonRequirement(new PlayerBugTypeSuperfanRequirement())
   .withMaxAllowedEncounters(1)

@@ -2,6 +2,7 @@ import { CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES } from "#app/constants";
 import type { PlayerIndex } from "#app/battle-scene";
 import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
+import { privatePartyBallot, type PrivatePartyChoice } from "#mystery-encounters/private-party-ballot";
 import { getPokemonNameWithAffix } from "#app/messages";
 import { modifierTypes } from "#data/data-lists";
 import { SpeciesFormChangeActiveTrigger } from "#data/form-change-triggers";
@@ -285,6 +286,19 @@ function buildFunAndGamesPlayerOptions(playerIndex: PlayerIndex): MysteryEncount
 export const FunAndGamesEncounter: MysteryEncounter = MysteryEncounterBuilder.withEncounterType(
   MysteryEncounterType.FUN_AND_GAMES,
 )
+  .withPrivateOpeningBallot(privatePartyBallot<FunAndGamesChoice>({
+    options: buildFunAndGamesPlayerOptions,
+    choices: playerIndex => {
+      const choices: PrivatePartyChoice<FunAndGamesChoice>[] = [{ optionIndex: 2, value: { playerIndex, optionIndex: 2 } }];
+      for (const pokemon of globalScene.getPlayerParty(playerIndex)) {
+        if (!isPokemonValidForEncounterOptionSelection(pokemon, `${namespace}:invalidSelection`)) choices.push({
+          optionIndex: 1, pokemon, value: { playerIndex, optionIndex: 1, playerPokemon: pokemon },
+        });
+      }
+      return choices;
+    },
+    accept: choices => Object.assign(getFunAndGamesData(), { choices, skipSelectedDialogueOnce: true }),
+  }))
   .withEncounterTier(MysteryEncounterTier.GREAT)
   .withSceneWaveRangeRequirement(...CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES)
   .withSceneRequirement(new TwoPlayerAnyPlayerFunAndGamesMoneyRequirement(0, 1.5)) // Cost equal to 1 Max Potion to play

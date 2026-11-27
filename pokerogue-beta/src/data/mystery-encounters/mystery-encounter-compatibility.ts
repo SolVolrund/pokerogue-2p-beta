@@ -79,6 +79,7 @@ export const SPECIAL_BATTLE_MYSTERY_ENCOUNTERS: readonly MysteryEncounterType[] 
 ];
 
 export const NON_BATTLE_MYSTERY_ENCOUNTERS: readonly MysteryEncounterType[] = [
+  MysteryEncounterType.TYING_THE_KNOT,
   MysteryEncounterType.SPOOKY_INVITATION,
   MysteryEncounterType.CAPTURE_CUSTOMIZER,
   MysteryEncounterType.DEPARTMENT_STORE_SALE,
@@ -118,7 +119,6 @@ for (const [group, encounterTypes] of Object.entries(MYSTERY_ENCOUNTER_BATTLE_GR
 
 export const VS_DISABLED_MYSTERY_ENCOUNTERS: readonly MysteryEncounterType[] = [
   MysteryEncounterType.PALLET_EXHIBITION,
-  MysteryEncounterType.FIELD_TRIP,
   MysteryEncounterType.GTS_MALFUNCTION,
   MysteryEncounterType.SAFARI_ZONE,
   MysteryEncounterType.CHEFS_ON_VACATION,
@@ -127,6 +127,7 @@ export const VS_DISABLED_MYSTERY_ENCOUNTERS: readonly MysteryEncounterType[] = [
 ];
 
 export const VS_OWNER_SCOPED_NON_BATTLE_MYSTERY_ENCOUNTERS: readonly MysteryEncounterType[] = [
+  MysteryEncounterType.FIELD_TRIP,
   MysteryEncounterType.CAPTURE_CUSTOMIZER,
   MysteryEncounterType.DEPARTMENT_STORE_SALE,
   MysteryEncounterType.SHADY_VITAMIN_DEALER,
@@ -165,6 +166,7 @@ export const VS_SPLIT_PVE_BATTLE_MYSTERY_ENCOUNTERS: readonly MysteryEncounterTy
 ];
 
 export const VS_COMPETITIVE_SHARED_MYSTERY_ENCOUNTERS: readonly MysteryEncounterType[] = [
+  MysteryEncounterType.TYING_THE_KNOT,
   MysteryEncounterType.SPOOKY_INVITATION,
   MysteryEncounterType.MYSTERIOUS_CHEST,
   MysteryEncounterType.ABSOLUTE_AVARICE,
@@ -215,6 +217,8 @@ export function isMysteryEncounterAllowedInVsMode(encounterType: MysteryEncounte
 }
 
 export const TWO_PLAYER_FULL_COOP_MYSTERY_ENCOUNTER_ALLOWLIST: readonly MysteryEncounterType[] = [
+  MysteryEncounterType.TYING_THE_KNOT,
+  MysteryEncounterType.FIELD_TRIP,
   MysteryEncounterType.PALLET_EXHIBITION,
   MysteryEncounterType.CAPTURE_CUSTOMIZER,
   MysteryEncounterType.SPOOKY_INVITATION,
@@ -263,6 +267,8 @@ export const TWO_PLAYER_FULL_COOP_MYSTERY_ENCOUNTER_ALLOWLIST: readonly MysteryE
 ];
 
 export const THREE_PLAYER_FULL_COOP_MYSTERY_ENCOUNTER_ALLOWLIST: readonly MysteryEncounterType[] = [
+  MysteryEncounterType.TYING_THE_KNOT,
+  MysteryEncounterType.FIELD_TRIP,
   MysteryEncounterType.PALLET_EXHIBITION,
   MysteryEncounterType.CAPTURE_CUSTOMIZER,
   MysteryEncounterType.SPOOKY_INVITATION,

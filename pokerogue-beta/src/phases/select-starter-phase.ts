@@ -1,4 +1,6 @@
 import type { PlayerIndex } from "#app/battle-scene";
+import { isSoulLinkEnabled } from "#utils/soul-bond";
+import { assignSoulLinkStarterThreads } from "#utils/soul-link";
 import { GUEST_SAVE_SLOT } from "#app/account";
 import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
@@ -45,7 +47,7 @@ export class SelectStarterPhase extends Phase {
     audioManager.playBgm("menu");
     this.waitForTwoPlayerProfilesBeforeAction(() => {
       if (this.shouldAutoSelectComputerPartnerStarters(0)) {
-        this.initComputerPartnerStarters(0).then(() => this.advanceAfterStarterSelection(0));
+        this.initComputerPartnerStarters(0).then(ready => { if (ready) this.advanceAfterStarterSelection(0); });
         return;
       }
 
@@ -67,9 +69,9 @@ export class SelectStarterPhase extends Phase {
           if (nextPlayerIndex !== undefined) {
             this.waitForTwoPlayerProfilesBeforeAction(() => {
               if (this.shouldAutoSelectComputerPartnerStarters(nextPlayerIndex)) {
-                this.initComputerPartnerStarters(nextPlayerIndex).then(() =>
-                  this.advanceAfterStarterSelection(nextPlayerIndex),
-                );
+                this.initComputerPartnerStarters(nextPlayerIndex).then(ready => {
+                  if (ready) this.advanceAfterStarterSelection(nextPlayerIndex);
+                });
                 return;
               }
 
@@ -116,9 +118,9 @@ export class SelectStarterPhase extends Phase {
     if (nextPlayerIndex !== undefined) {
       this.waitForTwoPlayerProfilesBeforeAction(() => {
         if (this.shouldAutoSelectComputerPartnerStarters(nextPlayerIndex)) {
-          this.initComputerPartnerStarters(nextPlayerIndex).then(() =>
-            this.advanceAfterStarterSelection(nextPlayerIndex),
-          );
+          this.initComputerPartnerStarters(nextPlayerIndex).then(ready => {
+            if (ready) this.advanceAfterStarterSelection(nextPlayerIndex);
+          });
           return;
         }
 
@@ -408,7 +410,7 @@ export class SelectStarterPhase extends Phase {
     globalScene.addModifier(expCharm, true, false, false, true, undefined, playerIndex);
   }
 
-  private initComputerPartnerStarters(playerIndex: PlayerIndex): Promise<void> {
+  private initComputerPartnerStarters(playerIndex: PlayerIndex): Promise<boolean> {
     const partnerKey = globalScene.getComputerPartnerKey(playerIndex);
     const profile = getComputerPartnerProfile(partnerKey);
     const hostGameData = globalScene.getPlayerGameData(0);
@@ -418,8 +420,17 @@ export class SelectStarterPhase extends Phase {
       globalScene.getPlayerPartyLimit(playerIndex),
       playerIndex,
     );
+    if (isSoulLinkEnabled() && starters.length < 2) {
+      this.setStarterSelectionOwner(playerIndex);
+      return globalScene.ui.setMode(UiMode.MESSAGE).then(() => {
+        globalScene.ui.showText(i18next.t("challenges:soulLink.cpuStarters"), null,
+          () => this.selectStartersForPlayer(playerIndex));
+        return false;
+      });
+    }
     return this.initPlayerStarters(starters, playerIndex).then(() => {
       globalScene.savePlayerSystemSaveLocal(0);
+      return true;
     });
   }
 
@@ -465,6 +476,16 @@ export class SelectStarterPhase extends Phase {
   private beginBattle(): void {
     if (globalScene.twoPlayerMode && !globalScene.isTwoPlayerProfileExchangeComplete()) {
       this.waitForTwoPlayerProfilesBeforeAction(() => this.beginBattle());
+      return;
+    }
+
+    if (!assignSoulLinkStarterThreads()) {
+      void globalScene.ui.setMode(UiMode.MESSAGE).then(() => {
+        globalScene.ui.showText(i18next.t("challenges:soulLink.invalidStart"), null, () => {
+          globalScene.phaseManager.toTitleScreen();
+          this.end();
+        }, null, true);
+      });
       return;
     }
 

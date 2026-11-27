@@ -1,6 +1,7 @@
 import type { PlayerIndex } from "#app/battle-scene";
 import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
+import type { ThreadColor } from "#utils/soul-bond";
 import { getPokeballAtlasKey } from "#data/pokeball";
 import { PokeballType } from "#enums/pokeball";
 import { UiMode } from "#enums/ui-mode";
@@ -65,8 +66,8 @@ export class AttemptClonePhase extends BattlePhase {
       globalScene.currentBattle.lastUsedPokeball = PokeballType.CLONE_BALL;
       this.end();
     };
-    const keep = async (index?: number, insertionIndex?: number) => {
-      await keepCloneBallCopy(pokemon, items, this.playerIndex, index, insertionIndex);
+    const keep = async (index?: number, insertionIndex?: number, inheritedThread?: ThreadColor) => {
+      await keepCloneBallCopy(pokemon, items, this.playerIndex, index, insertionIndex, inheritedThread);
       finish();
     };
     globalScene.ui.showText(
@@ -92,14 +93,14 @@ export class AttemptClonePhase extends BattlePhase {
                 UiMode.PARTY,
                 PartyUiMode.RELEASE,
                 fieldIndex < 0 ? this.playerIndex : fieldIndex,
-                (slotIndex: number) => {
+                (slotIndex: number, _option: unknown, inheritedThread?: ThreadColor) => {
                   globalScene.ui.setMode(UiMode.MESSAGE).then(() => {
                     if (slotIndex < 0 || slotIndex >= globalScene.getPlayerPartyLimit(this.playerIndex)) {
                       pokemon.destroy();
                       finish();
                     } else {
                       // The party menu has already released the selected Pokemon.
-                      keep(undefined, slotIndex);
+                      keep(undefined, slotIndex, inheritedThread);
                     }
                   });
                 },

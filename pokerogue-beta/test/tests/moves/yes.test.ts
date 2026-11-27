@@ -1,4 +1,5 @@
 import { tmPoolTiers } from "#balance/tm-pool-tiers";
+import { MoveAnim } from "#data/battle-anims";
 import { allMoves, modifierTypes } from "#data/data-lists";
 import { Status } from "#data/status-effect";
 import { TerrainType } from "#data/terrain";
@@ -9,6 +10,8 @@ import { BattlerIndex } from "#enums/battler-index";
 import { BattlerTagType } from "#enums/battler-tag-type";
 import { ModifierTier } from "#enums/modifier-tier";
 import { MoveId } from "#enums/move-id";
+import { MoveTarget } from "#enums/move-target";
+import { MoveUseMode } from "#enums/move-use-mode";
 import { PokemonType } from "#enums/pokemon-type";
 import { PositionalTagType } from "#enums/positional-tag-type";
 import { SpeciesId } from "#enums/species-id";
@@ -17,8 +20,11 @@ import { StatusEffect } from "#enums/status-effect";
 import { WeatherType } from "#enums/weather-type";
 import { Pokemon } from "#field/pokemon";
 import type { TmModifierType } from "#modifiers/modifier-type";
+import { getMoveTargets } from "#moves/move-utils";
+import { YesMoveSetupPhase } from "#phases/yes-move-setup-phase";
 import { GameManager } from "#test/framework/game-manager";
 import { CharSprite } from "#ui/char-sprite";
+import { getPokemonSpecies } from "#utils/pokemon-utils";
 import { finishYes, getYesRevivalCandidates, prepareYesField, reviveForYes } from "#utils/yes-move";
 import Phaser from "phaser";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -60,6 +66,73 @@ describe("Moves - Yes", () => {
     expect(generator.generateType([ditto])).toBeNull();
     mew.usedTMs = [MoveId.YES];
     expect(generator.generateType([mew])).toBeNull();
+  });
+
+  it("keeps Yes exclusive to the primary Mew species when combining TM lists", async () => {
+    await game.classicMode.startBattle(SpeciesId.MEW, SpeciesId.DITTO);
+    const [mew, ditto] = game.scene.getPlayerParty();
+    expect(mew.species.getTms()).toContain(MoveId.YES);
+    expect(mew.species.getLevelMoves().some(([, move]) => move === MoveId.YES)).toBe(false);
+    ditto.fusionSpecies = getPokemonSpecies(SpeciesId.MEW);
+    mew.fusionSpecies = getPokemonSpecies(SpeciesId.DITTO);
+    expect(ditto.isTmCompatible(MoveId.YES)).toBe(false);
+    expect(mew.isTmCompatible(MoveId.YES)).toBe(true);
+  });
+
+  it.each([false, true])("hits allies and enemies with one setup and animation (enemy cast: %s)", async enemyCast => {
+    game.override.battleStyle("double").moveset([MoveId.YES, MoveId.SPLASH]);
+    if (enemyCast) {
+      game.override.enemyMoveset(MoveId.YES);
+    }
+    await game.classicMode.startBattle(SpeciesId.MEW, SpeciesId.CHARMANDER);
+    const players = game.scene.getPlayerField();
+    const enemies = game.scene.getEnemyField();
+    const [user, ally] = enemyCast ? enemies : players;
+    const opponents = enemyCast ? players : enemies;
+    const animation = vi.spyOn(MoveAnim.prototype, "play");
+    const selfDamage = vi.spyOn(user, "damageAndUpdate");
+    const targetSet = getMoveTargets(user, MoveId.YES);
+    expect(allMoves[MoveId.YES].moveTarget).toBe(MoveTarget.ALL_NEAR_OTHERS);
+    expect(targetSet).toEqual(getMoveTargets(user, MoveId.EARTHQUAKE));
+    expect(targetSet.targets).not.toContain(user.getBattlerIndex());
+    expect(targetSet.targets).toContain(ally.getBattlerIndex());
+
+    game.move.select(enemyCast ? MoveId.SPLASH : MoveId.YES);
+    game.move.select(MoveId.SPLASH, 1);
+    game.setTurnOrder([user, ally, ...opponents].map(p => p.getBattlerIndex()));
+    await game.phaseInterceptor.to("DamageAnimPhase", false);
+    await game.phaseInterceptor.to("MoveEffectPhase");
+
+    expect([user, ally, ...opponents].map(p => p.hp)).toEqual([0, 0, 0, 0]);
+    expect(animation.mock.contexts.filter(anim => anim instanceof MoveAnim && anim.move === MoveId.YES)).toHaveLength(1);
+    expect(selfDamage).toHaveBeenCalledTimes(2); // Belly Drum cost, then the final sacrifice.
+    expect(game.phaseInterceptor.log.filter(p => p === "YesMoveSetupPhase")).toHaveLength(1);
+    const arena = game.scene.arena;
+    expect(arena.getTag(ArenaTagType.TRICK_ROOM)).toBeDefined();
+    expect(arena.getTagOnSide(ArenaTagType.SPIKES, enemyCast ? ArenaTagSide.PLAYER : ArenaTagSide.ENEMY))
+      .toMatchObject({ layers: 1 });
+    expect(arena.positionalTagManager.tags.filter(tag => tag.tagType === PositionalTagType.DELAYED_ATTACK))
+      .toEqual([expect.objectContaining({ targetIndex: opponents[0].getBattlerIndex() })]);
+  });
+
+  it.each([0, 1, 2])("never queues Future Sight on an ally with %i fainted enemies", async faintedEnemies => {
+    game.override.battleStyle("double");
+    await game.classicMode.startBattle(SpeciesId.MEW, SpeciesId.CHARMANDER);
+    const [mew, ally] = game.scene.getPlayerField();
+    const enemies = game.scene.getEnemyField();
+    enemies.slice(0, faintedEnemies).forEach(enemy => { enemy.hp = 0; });
+    const phase = new YesMoveSetupPhase(
+      mew,
+      [ally, ...enemies].map(p => p.getBattlerIndex()),
+      MoveUseMode.NORMAL,
+    );
+    vi.spyOn(phase, "end").mockImplementation(() => {});
+    phase.start();
+    const delayed = game.scene.arena.positionalTagManager.tags
+      .filter(tag => tag.tagType === PositionalTagType.DELAYED_ATTACK);
+    expect(delayed).toEqual(faintedEnemies === 2 ? [] : [
+      expect.objectContaining({ targetIndex: enemies[faintedEnemies].getBattlerIndex() }),
+    ]);
   });
 
   it("sets boosts, independent field effects and actual Wish/Future Sight, with one hazard layer", async () => {

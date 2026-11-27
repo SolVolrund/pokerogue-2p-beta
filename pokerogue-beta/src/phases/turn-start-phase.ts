@@ -431,6 +431,7 @@ export class TurnStartPhase extends FieldPhase {
             move.moveTarget,
             initialPositions,
             finalPositions,
+            turnCommand.targetsAfterAllyReposition,
           );
           if (turnCommand.targets) {
             turnCommand.targets = this.remapTargetsToFinalPositions(
@@ -439,6 +440,7 @@ export class TurnStartPhase extends FieldPhase {
               move.moveTarget,
               initialPositions,
               finalPositions,
+              turnCommand.targetsAfterAllyReposition,
             );
           }
         }
@@ -460,9 +462,12 @@ export class TurnStartPhase extends FieldPhase {
     moveTarget: MoveTarget | undefined,
     initialPositions: FieldPositionSnapshot,
     finalPositions: FieldPositionSnapshot,
+    targetsAfterAllyReposition = false,
   ): BattlerIndex[] {
     const remappedTargets = targets.map(target =>
-      this.remapTargetToFinalPosition(target, userIndex, moveTarget, initialPositions, finalPositions),
+      targetsAfterAllyReposition && this.areBattlerIndexesOnSameSide(target, userIndex)
+        ? target
+        : this.remapTargetToFinalPosition(target, userIndex, moveTarget, initialPositions, finalPositions),
     );
     return [...new Set(remappedTargets)];
   }

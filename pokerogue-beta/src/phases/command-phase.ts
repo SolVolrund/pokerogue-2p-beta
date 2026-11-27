@@ -40,7 +40,8 @@ import type { TurnMove } from "#types/turn-move";
 import type { OptionSelectConfig, OptionSelectItem } from "#ui/abstract-option-select-ui-handler";
 import { getAiEmergencyRepositionTarget } from "#utils/ai-targeting";
 import { getRepositionPositions } from "#utils/horde-battle";
-import { getPlannerRepositionTarget } from "#utils/battle-planner-ai";
+import { getPlannerRepositionPlan } from "#utils/battle-planner-ai";
+import { hasPlannerRepositionCommand, queuePlannerReposition, type PlannerRepositionPlan } from "#utils/planner-reposition";
 import { getCloneBallBattleBlockMessage, getCloneBallTargets, getComputerPartnerCloneTarget } from "#utils/clone-ball";
 import { getComputerPartnerImprovedSwitchIndex, isComputerPartnerFieldIndex } from "#utils/computer-partner-ai";
 import { getZMoveForPokemonMove, shouldSpendZMoveForTurnMove } from "#utils/z-move-utils";
@@ -149,28 +150,30 @@ export class CommandPhase extends FieldPhase {
     return getComputerPartnerImprovedSwitchIndex(this.fieldIndex, switchMultiplier);
   }
 
-  private shouldComputerPartnerReposition(): FieldPosition | undefined {
+  private getComputerPartnerRepositionPlan(): PlannerRepositionPlan | undefined {
     if (globalScene.isVsLaneBattle() || !globalScene.plannerAiEnabled) {
       return;
     }
-
     const playerPokemon = this.getPokemon();
-    if (playerPokemon.getMoveQueue().length > 0) {
+    // Capture reservations take precedence over planning a different ally attack.
+    if (
+      globalScene
+        .getPlayerField(true)
+        .some(
+          p =>
+            this.getComputerPartnerBlockedCaptureTargets(globalScene.getPlayerIndexForFieldSlot(p.getFieldIndex()))
+              .length > 0,
+        )
+    ) {
       return;
     }
-
-    const allyAlreadyRepositioning = globalScene.getPlayerField().some((fieldPokemon, allyFieldIndex) => {
-      if (fieldPokemon === playerPokemon) {
-        return false;
-      }
-
-      return (
-        globalScene.currentBattle.turnCommands[globalScene.getPlayerBattlerIndex(allyFieldIndex)]?.command
-        === Command.REPOSITION
-      );
-    });
-
-    return getPlannerRepositionTarget(playerPokemon, allyAlreadyRepositioning);
+    return getPlannerRepositionPlan(
+      playerPokemon,
+      pokemon =>
+        pokemon === playerPokemon
+        || (pokemon.isPlayer()
+          && (isComputerPartnerFieldIndex(pokemon.getFieldIndex()) || globalScene.isEonFluteGuest(pokemon))),
+    );
   }
 
   private getComputerPartnerRepositionRequest(
@@ -895,6 +898,11 @@ export class CommandPhase extends FieldPhase {
     const playerPokemon = this.getPokemon();
     const playerIndex = globalScene.getPlayerIndexForFieldSlot(this.fieldIndex);
 
+    if (hasPlannerRepositionCommand(playerPokemon)) {
+      this.end();
+      return true;
+    }
+
     if (this.handleComputerPartnerCaptureCommand(playerPokemon)) {
       return true;
     }
@@ -907,26 +915,36 @@ export class CommandPhase extends FieldPhase {
     playerIndex: PlayerIndex,
     skipOptionalReposition = false,
   ): boolean {
-    const repositionTarget = skipOptionalReposition ? undefined
-      : getAiEmergencyRepositionTarget(playerPokemon) ?? this.shouldComputerPartnerReposition();
+    const emergencyTarget = skipOptionalReposition ? undefined : getAiEmergencyRepositionTarget(playerPokemon);
+    const reposition =
+      skipOptionalReposition || emergencyTarget !== undefined ? undefined : this.getComputerPartnerRepositionPlan();
+    const repositionTarget = emergencyTarget ?? reposition?.targetPosition;
     if (repositionTarget !== undefined) {
-      const repositionRequest = this.getComputerPartnerRepositionRequest(playerIndex, repositionTarget);
+      const requester = reposition
+        ? globalScene.getPlayerIndexForFieldSlot(reposition.actor.getFieldIndex())
+        : playerIndex;
+      const commit = () => {
+        if (reposition) {
+          queuePlannerReposition(reposition);
+          this.end();
+        } else {
+          this.queueComputerPartnerRepositionCommand(playerIndex, repositionTarget);
+        }
+      };
+      const repositionRequest = this.getComputerPartnerRepositionRequest(requester, repositionTarget);
       if (!repositionRequest) {
-        this.queueComputerPartnerRepositionCommand(playerIndex, repositionTarget);
+        commit();
         return true;
       }
-
       switch (this.getComputerPartnerRepositionConsent(repositionRequest)) {
         case "always":
-          this.queueComputerPartnerRepositionCommand(playerIndex, repositionTarget);
+          commit();
           break;
         case "never":
           return this.continueComputerPartnerCommand(playerPokemon, playerIndex, true);
         default:
-          this.promptComputerPartnerRepositionConsent(
-            repositionRequest,
-            () => this.queueComputerPartnerRepositionCommand(playerIndex, repositionTarget),
-            () => this.continueComputerPartnerCommand(playerPokemon, playerIndex, true),
+          this.promptComputerPartnerRepositionConsent(repositionRequest, commit, () =>
+            this.continueComputerPartnerCommand(playerPokemon, playerIndex, true),
           );
           break;
       }
@@ -951,7 +969,8 @@ export class CommandPhase extends FieldPhase {
     globalScene.aiCommandInProgress = true;
     try {
       const planned = this.protectReservedCaptureTargets(playerIndex, playerPokemon, playerPokemon.getNextMove());
-      const medicine = !globalScene.currentBattle.mysteryEncounter?.skipToFightInput
+      const medicine =
+        !globalScene.currentBattle.mysteryEncounter?.skipToFightInput
         && choosePartnerMedicine(playerPokemon, planned, playerIndex);
       if (medicine && this.handleMedicineCommand(medicine.typeId, medicine.targetId)) {
         return true;
@@ -976,6 +995,10 @@ export class CommandPhase extends FieldPhase {
   }
 
   private handleEonFluteGuestCommand(playerPokemon: PlayerPokemon): boolean {
+    if (hasPlannerRepositionCommand(playerPokemon)) {
+      this.end();
+      return true;
+    }
     const playerIndex = globalScene.getPlayerIndexForFieldSlot(this.fieldIndex);
     const previousAiType = playerPokemon.aiType;
 
@@ -990,13 +1013,9 @@ export class CommandPhase extends FieldPhase {
       return true;
     }
 
-    const repositionTarget = this.shouldComputerPartnerReposition();
-    if (repositionTarget !== undefined) {
-      this.setTurnCommand({
-        command: Command.REPOSITION,
-        cursor: repositionTarget,
-        playerIndex,
-      });
+    const reposition = this.getComputerPartnerRepositionPlan();
+    if (reposition) {
+      queuePlannerReposition(reposition);
       this.end();
       return true;
     }

@@ -182,9 +182,10 @@ export class MysteryEncounterUiHandler extends UiHandler {
   private selectEncounterOption(cursor: number, ignoreBlockInput = false): boolean {
     const selected = this.encounterOptions[cursor];
     if (cursor === this.viewPartyIndex) {
-      const overrideSettings = this.getReturnSettings();
       const privatePhase = globalScene.phaseManager.getCurrentPhase();
       const playerIndex = privatePhase?.is("PrivateRegistrationPhase") ? privatePhase.seat : globalScene.activePlayerIndex;
+      if (playerIndex === "ep") return false;
+      const overrideSettings = this.getReturnSettings();
       globalScene.ui.setMode(UiMode.PARTY, PartyUiMode.CHECK, -1, () => {
         if (privatePhase?.is("PrivateRegistrationPhase")) {
           if (privatePhase.pausing || globalScene.phaseManager.getCurrentPhase() !== privatePhase) return;

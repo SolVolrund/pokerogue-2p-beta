@@ -1,5 +1,7 @@
 import type { PlayerIndex } from "#app/battle-scene";
 import { globalScene } from "#app/global-scene";
+import { getSoulLinkThreadColor, type ThreadColor } from "#utils/soul-bond";
+import { assignSoulLinkThread } from "#utils/soul-link";
 import { Gender } from "#data/gender";
 import { ModifierTier } from "#enums/modifier-tier";
 import type { SpeciesId } from "#enums/species-id";
@@ -148,17 +150,20 @@ export async function recruitCrystalPokemon(playerIndex: PlayerIndex): Promise<s
       await pokemon.loadAssets();
       const replacedIndex = choice.replacement.replacedPokemonIndex;
       const party = globalScene.getPlayerParty(playerIndex);
+      let inheritedThread: ThreadColor | undefined;
       if (replacedIndex === undefined) {
         party.push(pokemon);
         messages.push(`${name} recruited ${pokemon.getNameToRender()}.`);
       } else {
         const replaced = party[replacedIndex];
+        inheritedThread = getSoulLinkThreadColor(replaced);
         const replacedName = replaced.getNameToRender();
         await globalScene.removePartyMemberModifiers(replacedIndex, playerIndex, true);
         globalScene.removePokemonFromPlayerParty(replaced);
         party.splice(replacedIndex, 0, pokemon);
         messages.push(`${name} recruited ${pokemon.getNameToRender()}, replacing ${replacedName}.`);
       }
+      assignSoulLinkThread(pokemon, inheritedThread);
       recruited = pokemon;
     } else {
       messages.push(`${name} kept her current team.`);

@@ -1,5 +1,6 @@
 import type { PlayerIndex } from "#app/battle-scene";
 import { globalScene } from "#app/global-scene";
+import { Challenges } from "#enums/challenges";
 import { type PermanentStat, Stat } from "#enums/stat";
 import type { Pokemon } from "#field/pokemon";
 import type { DestinyKnotModifier, PersistentModifier, PokemonHeldItemModifier } from "#modifiers/modifier";
@@ -7,7 +8,25 @@ import { areHeldItemEffectsSuppressed, isHeldItemSuppressionForecast } from "#ut
 
 export const THREAD_COLORS = ["red", "pink", "gold", "lime", "sky", "blue", "violet", "silver", "green"] as const;
 export type ThreadColor = (typeof THREAD_COLORS)[number];
-export const SOUL_BOND_STAT_RATIO = 0.15;
+export const SOUL_BOND_STAT_RATIO = 0.05;
+
+export function isSoulLinkEnabled(): boolean {
+  return !!globalScene?.gameMode?.hasChallenge(Challenges.SOUL_LINK);
+}
+
+/** Ownership, not active item effects: suppression must not disable challenge eligibility. */
+export function getSoulLinkThreadColor(pokemon: Pokemon): ThreadColor | undefined {
+  return isSoulLinkEnabled() ? getOwnedThreads(pokemon)[0]?.color : undefined;
+}
+
+export function isSoulLinkBattleAllowed(pokemon: Pokemon): boolean {
+  if (!isSoulLinkEnabled() || !pokemon.isPlayer()) return true;
+  const owner = globalScene.getPlayerIndexForPokemon(pokemon);
+  const color = getSoulLinkThreadColor(pokemon);
+  if (owner === undefined || !color) return false;
+  const holders = getThreadParty(owner).filter(p => getSoulLinkThreadColor(p) === color);
+  return holders.length === 2 && holders.every(p => !p.isFainted());
+}
 
 let threadInventories = new WeakMap<PersistentModifier[], { length: number; threads: DestinyKnotModifier[] }>();
 let statRefreshDepth = 0;

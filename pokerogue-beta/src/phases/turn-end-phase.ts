@@ -5,6 +5,7 @@ import { TerrainType } from "#data/terrain";
 import { BattlerTagLapseType } from "#enums/battler-tag-lapse-type";
 import { BattlerTagType } from "#enums/battler-tag-type";
 import { HitResult } from "#enums/hit-result";
+import { SwitchType } from "#enums/switch-type";
 import { WeatherType } from "#enums/weather-type";
 import { TurnEndEvent } from "#events/battle-scene";
 import type { Pokemon } from "#field/pokemon";
@@ -108,6 +109,7 @@ export class TurnEndPhase extends FieldPhase {
     const playerParties = playerIndexes.map(index => globalScene.getPlayerParty(index));
     const parties: Pokemon[][] = globalScene.twoPlayerVsMode ? playerParties : [playerParties.flat()];
     parties.push(globalScene.getEnemyParty());
+    let enemyRevived = false;
     for (const party of parties) {
       // Never bring an already defeated team back into the battle.
       if (!party.some(pokemon => !pokemon.isFainted())) {
@@ -116,9 +118,37 @@ export class TurnEndPhase extends FieldPhase {
       for (const pokemon of party) {
         if (!pokemon.isOnField() && pokemon.isFainted(true)) {
           ShinyBadgeModifier.tryPartyBondRevive(pokemon);
+          enemyRevived ||= pokemon.isEnemy() && !pokemon.isFainted();
         }
       }
     }
+    if (enemyRevived) {
+      this.queueRevivedEnemySummons();
+    }
+  }
+
+  private queueRevivedEnemySummons(): void {
+    if (!globalScene.currentBattle.trainer) {
+      return;
+    }
+    const manager = globalScene.phaseManager;
+    const party = globalScene.getEnemyParty();
+    const field = globalScene.getEnemyField();
+    field.forEach((pokemon, fieldIndex) => {
+      if (pokemon.isOnField()
+        || manager.hasPhaseOfType("SummonPhase", phase => !phase.isPlayer() && phase.getPokemon() === pokemon)
+        || manager.hasPhaseOfType("SwitchSummonPhase", phase => !phase.isPlayer() && phase.getPokemon() === pokemon)) {
+        return;
+      }
+      // A defeated lane retains its last Pokemon in the party's field positions.
+      // It can revive there itself, or need a replacement from that trainer's reserves.
+      if (pokemon.isAllowedInBattle()) {
+        manager.pushNew("SummonPhase", fieldIndex, false);
+      } else if (party.slice(field.length).some(reserve => reserve.trainerSlot === pokemon.trainerSlot
+        && !reserve.isOnField() && reserve.isAllowedInBattle())) {
+        manager.pushNew("SwitchSummonPhase", SwitchType.SWITCH, fieldIndex, -1, false, false);
+      }
+    });
   }
 
   private applyShadowyAuraDamage(): void {

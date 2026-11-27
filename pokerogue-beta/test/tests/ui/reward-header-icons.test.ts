@@ -1,6 +1,7 @@
 import { BerryType } from "#enums/berry-type";
+import { PokeballType } from "#enums/pokeball";
 import { UiMode } from "#enums/ui-mode";
-import { BerryModifierType } from "#modifiers/modifier-type";
+import { AddPokeballModifierType, BerryModifierType } from "#modifiers/modifier-type";
 import { GameManager } from "#test/framework/game-manager";
 import Phaser from "phaser";
 import { readFileSync } from "node:fs";
@@ -39,6 +40,36 @@ describe("UI - Reward header icons", () => {
     game = new GameManager(phaserGame);
     await game.runToTitle();
     vi.spyOn(game.scene.textures, "exists").mockImplementation(key => key === "roseli_berry");
+  });
+
+  it("preserves default-owner ball presentation and players without a custom design", () => {
+    const scene = game.scene;
+    scene.configureTwoPlayerMode(true, 6, false, 3);
+    scene.getPlayerState(0).ballDesign = "safari";
+    scene.getPlayerState(2).ballDesign = "moon";
+    scene.setActivePlayerIndex(2);
+    const regular = new AddPokeballModifierType("pb", PokeballType.POKEBALL, 5);
+    const great = new AddPokeballModifierType("gb", PokeballType.GREAT_BALL, 5);
+    const header = scene.ui.getMessageHandler();
+    const icon = vi.spyOn(header["nameIcon"], "setTexture");
+    expect(regular.name).toBe("5x Moon Ball");
+    expect(regular.getDescription()).toContain("Moon Ball");
+    header.showNameText(regular.name, regular.iconImage);
+    expect(icon).toHaveBeenLastCalledWith("kurt_ball_icons", "kurt_moon_ball");
+    expect(regular.getName(1)).toBe("5x Poké Ball");
+    expect(regular.getDescription(1)).toContain("Poké Ball");
+    header.showNameText(regular.getName(1), regular.iconImage, 1);
+    expect(icon).toHaveBeenLastCalledWith("items", "pb");
+    expect(great.getName(0)).toBe(great.getName(2));
+    expect(great.getName(2)).toBe("5x Great Ball");
+    header.showNameText(great.getName(2), great.iconImage, 2);
+    expect(icon).toHaveBeenLastCalledWith("items", "gb");
+    expect(scene.activePlayerIndex).toBe(2);
+    scene.configureTwoPlayerMode(false);
+    scene.getPlayerState().ballDesign = "moon";
+    expect(regular.name).toBe("5x Moon Ball");
+    header.showNameText(regular.name, regular.iconImage);
+    expect(icon).toHaveBeenLastCalledWith("kurt_ball_icons", "kurt_moon_ball");
   });
 
   it("resolves every resistance berry in the standard reward description header", () => {

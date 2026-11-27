@@ -45,6 +45,7 @@ import {
   AddVoucherModifier,
   AttackTypeBoosterModifier,
   BerryPotModifier,
+  PenPalLetterModifier,
   BuddyBallModifier,
   CooldownHeldItemModifier,
   BaseStatModifier,
@@ -169,7 +170,7 @@ import { isLoadedDiceBoostedMove } from "#utils/loaded-dice-utils";
 import { getModifierPoolForType, getModifierType } from "#utils/modifier-utils";
 import { rollRewardTier } from "#utils/reward-tier";
 import { toCamelCase } from "#utils/strings";
-import { canReceiveThread, getAvailableThreadColors, getUnmatchedThreadColors, isThreadColor, type ThreadColor } from "#utils/soul-bond";
+import { canReceiveThread, getAvailableThreadColors, getUnmatchedThreadColors, isThreadColor, isSoulLinkEnabled, type ThreadColor } from "#utils/soul-bond";
 import {
   getReceivableZCrystalsForParty,
   getReceivableZCrystalsForPokemon,
@@ -410,19 +411,24 @@ export class AddPokeballModifierType extends ModifierType {
   }
 
   get name(): string {
+    return this.getName();
+  }
+
+  getName(playerIndex: PlayerIndex = globalScene.activePlayerIndex): string {
     return i18next.t("modifierType:ModifierType.AddPokeballModifierType.name", {
       modifierCount: this.count,
-      pokeballName: getPokeballDisplayName(this.pokeballType, globalScene.getPlayerState().ballDesign),
+      pokeballName: getPokeballDisplayName(this.pokeballType, globalScene.getPlayerState(playerIndex).ballDesign),
     });
   }
 
-  getDescription(): string {
+  getDescription(playerIndex: PlayerIndex = globalScene.activePlayerIndex): string {
+    const design = globalScene.getPlayerState(playerIndex).ballDesign;
     const inventory = i18next.t("modifierType:ModifierType.AddPokeballModifierType.inventory", {
       modifierCount: this.count,
-      pokeballName: getPokeballDisplayName(this.pokeballType, globalScene.getPlayerState().ballDesign),
-      pokeballAmount: globalScene.getPlayerPokeballCounts()[this.pokeballType] ?? 0,
+      pokeballName: getPokeballDisplayName(this.pokeballType, design),
+      pokeballAmount: globalScene.getPlayerPokeballCounts(playerIndex)[this.pokeballType] ?? 0,
     });
-    return `${inventory}\n${getPokeballDescription(this.pokeballType, globalScene.getPlayerState().ballDesign)}`;
+    return `${inventory}\n${getPokeballDescription(this.pokeballType, design)}`;
   }
 }
 
@@ -493,8 +499,9 @@ export class PokemonHeldItemModifierType extends PokemonModifierType {
             return PartyUiHandler.NoEffectMessage;
           }
         }
-        const matchingModifier = globalScene.findModifier(
-          m => m instanceof PokemonHeldItemModifier && m.pokemonId === pokemon.id && m.matchType(dummyModifier),
+        const matchingModifier = globalScene.findModifierForPokemon(
+          m => m instanceof PokemonHeldItemModifier && m.match(dummyModifier),
+          pokemon,
         ) as PokemonHeldItemModifier;
         const maxStackCount = dummyModifier.getMaxStackCount();
         if (!maxStackCount) {
@@ -502,7 +509,7 @@ export class PokemonHeldItemModifierType extends PokemonModifierType {
             pokemonName: getPokemonNameWithAffix(pokemon),
           });
         }
-        if (matchingModifier && matchingModifier.stackCount === maxStackCount) {
+        if (matchingModifier && matchingModifier.stackCount + dummyModifier.stackCount > maxStackCount) {
           return i18next.t("modifierType:ModifierType.PokemonHeldItemModifierType.extra.tooMany", {
             pokemonName: getPokemonNameWithAffix(pokemon),
           });
@@ -516,6 +523,25 @@ export class PokemonHeldItemModifierType extends PokemonModifierType {
 
   newModifier(...args: any[]): PokemonHeldItemModifier {
     return super.newModifier(...args) as PokemonHeldItemModifier;
+  }
+}
+
+export class PenPalLetterModifierType extends PokemonHeldItemModifierType implements GeneratedPersistentModifierType {
+  constructor(public readonly student: string) {
+    super(
+      "modifierType:ModifierType.PEN_PAL_LETTER",
+      `pen_${student.toLowerCase()}_letter`,
+      (type, args) => new PenPalLetterModifier(type, (args[0] as Pokemon).id, student),
+      "pen_pal",
+    );
+  }
+
+  get name(): string {
+    return i18next.t("modifierType:ModifierType.PEN_PAL_LETTER.name", { student: this.student });
+  }
+
+  getPregenArgs(): any[] {
+    return [this.student];
   }
 }
 
@@ -1823,7 +1849,7 @@ export class FusePokemonModifierType extends PokemonModifierType {
           args[2] as FusionOptions | undefined,
         ),
       (pokemon: PlayerPokemon) => {
-        const selectStatus = new BooleanHolder(pokemon.isFusion() || pokemon.isBioInstabilityEevee());
+        const selectStatus = new BooleanHolder(isSoulLinkEnabled() || pokemon.isFusion() || pokemon.isBioInstabilityEevee() || !!pokemon.penPal || pokemon.penPalMewNoDex);
         applyChallenges(ChallengeType.POKEMON_FUSION, pokemon, selectStatus);
         if (selectStatus.value) {
           return PartyUiHandler.NoEffectMessage;
@@ -3055,6 +3081,10 @@ const modifierTypeInitObj = Object.freeze({
       (type, args) => new BerryPotModifier(type, (args[0] as Pokemon).id),
     ),
 
+  PEN_PAL_LETTER: () => new ModifierTypeGenerator(
+    (_party, args) => typeof args?.[0] === "string" ? new PenPalLetterModifierType(args[0]) : null,
+  ),
+
   BUDDY_BALL: () =>
     new PokemonHeldItemModifierType(
       "modifierType:ModifierType.BUDDY_BALL",
@@ -3652,7 +3682,11 @@ function getModifierTypeOptionWithRetry(
 export function overridePlayerModifierTypeOptions(options: ModifierTypeOption[], party: PlayerPokemon[]) {
   const waveIndex = globalScene.currentBattle?.waveIndex ?? 0;
   const itemRewardOverride =
-    activeOverrides.WAVE_ITEM_REWARD_OVERRIDE[waveIndex] ?? activeOverrides.ITEM_REWARD_OVERRIDE;
+    activeOverrides.WAVE_ITEM_REWARD_OVERRIDE?.[waveIndex] ?? activeOverrides.ITEM_REWARD_OVERRIDE;
+  if (!Array.isArray(itemRewardOverride)) {
+    console.warn("[Reward override] Expected an item array; keeping normally generated rewards.", itemRewardOverride);
+    return;
+  }
   const minLength = Math.min(options.length, itemRewardOverride.length);
   for (let i = 0; i < minLength; i++) {
     const override: ModifierOverride = itemRewardOverride[i];

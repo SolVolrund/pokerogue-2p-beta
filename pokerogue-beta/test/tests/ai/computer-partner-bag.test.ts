@@ -111,7 +111,7 @@ describe("CPU partner bags", () => {
     expect(needed?.targetPokemonIndex).toBe(0);
     expect(needed?.storeInBag).toBeUndefined();
   });
-  it("buys only one item for storage and preserves it when buying treatment on the next visit", () => {
+  it("buys only one item for storage and uses it before buying treatment on the next visit", () => {
     const shop = [option("POTION", 10), option("HYPER_POTION", 80), option("REVIVE", 100)];
     game.scene.setPlayerMoney(1000, 2);
     visit([], shop);
@@ -122,8 +122,39 @@ describe("CPU partner bags", () => {
     game.scene.setPlayerMoney(80, 2);
     visit([], [option("HYPER_POTION", 80)]);
     expect(patient.isFullHp()).toBe(true);
-    expect(game.scene.getPlayerBagMedicines(2)).toEqual([{ typeId: "HYPER_POTION", quantity: 1 }]);
-    expect(game.scene.getPlayerMoney(2)).toBe(0);
+    expect(game.scene.getPlayerBagMedicines(2)).toEqual([]);
+    expect(game.scene.getPlayerMoney(2)).toBe(80);
+  });
+  it("revives and heals from its own bag even without money or an open shop", () => {
+    const scene = game.scene;
+    const patient = scene.getPlayerParty(2)[1];
+    patient.hp = 0;
+    for (const owner of [0, 1, 2] as const) {
+      scene.getPlayerBagMedicines(owner).push(
+        { typeId: "REVIVE", quantity: 1 }, { typeId: "MAX_POTION", quantity: 1 },
+      );
+    }
+    scene.setPlayerMoney(0, 2);
+    visit([], []);
+    expect(patient.isFullHp()).toBe(true);
+    expect(scene.getPlayerBagMedicines(2)).toEqual([]);
+    expect(scene.getPlayerBagMedicines(0)).toHaveLength(2);
+    expect(scene.getPlayerBagMedicines(1)).toHaveLength(2);
+    expect(scene.getPlayerMoney(2)).toBe(0);
+  });
+  it("leaves unneeded medicine alone and restores a selected move's PP without buying it", () => {
+    const scene = game.scene;
+    const patient = scene.getPlayerParty(2)[0];
+    patient.setMove(0, MoveId.HYDRO_PUMP);
+    patient.getMoveset()[0].ppUsed = 5;
+    scene.getPlayerBagMedicines(2).push(
+      { typeId: "MAX_ETHER", quantity: 1 }, { typeId: "REVIVE", quantity: 1 }, { typeId: "MAX_POTION", quantity: 1 },
+    );
+    visit([], []);
+    expect(patient.getMoveset()[0].ppUsed).toBe(0);
+    expect(scene.getPlayerBagMedicines(2)).toEqual([
+      { typeId: "REVIVE", quantity: 1 }, { typeId: "MAX_POTION", quantity: 1 },
+    ]);
   });
   it("protects emergency savings and does not buy an offered free copy or keep buying a complete kit", () => {
     const shop = [option("POTION", 10), option("REVIVE", 100)];

@@ -1,7 +1,7 @@
 import { globalScene } from "#app/global-scene";
 import { activeOverrides } from "#app/overrides";
 import { Phase } from "#app/phase";
-import type { PlayerIndex } from "#app/battle-scene";
+import type { InputOwner, PlayerIndex } from "#app/battle-scene";
 import type { Egg } from "#data/egg";
 import { EGG_SEED } from "#data/egg";
 import { EggHatchData } from "#data/egg-hatch-data";
@@ -24,10 +24,12 @@ export class EggLapsePhase extends Phase {
   private eggHatchDataByPlayer: Map<PlayerIndex, EggHatchData[]> = new Map();
   private readonly minEggsToSkip: number = 2;
   private restorePlayerIndex: PlayerIndex = 0;
+  private restoreInputOwner: InputOwner = "none";
 
   start() {
     super.start();
     this.restorePlayerIndex = globalScene.activePlayerIndex;
+    this.restoreInputOwner = globalScene.inputOwner;
     const eggsToHatch = this.getEggsToHatch();
     const eggsToHatchCount: number = eggsToHatch.length;
     this.eggHatchDataByPlayer = new Map();
@@ -105,6 +107,7 @@ export class EggLapsePhase extends Phase {
   restoreActivePlayer(): void {
     if (globalScene.twoPlayerMode) {
       globalScene.setActivePlayerIndex(this.restorePlayerIndex);
+      globalScene.setInputOwner(this.restoreInputOwner);
     }
   }
 

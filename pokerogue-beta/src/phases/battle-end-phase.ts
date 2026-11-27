@@ -2,10 +2,13 @@ import { applyAbAttrs } from "#abilities/apply-ab-attrs";
 import { globalScene } from "#app/global-scene";
 import { BattleType } from "#enums/battle-type";
 import { WeatherType } from "#enums/weather-type";
-import { BerryPotModifier, LapsingPersistentModifier, LapsingPokemonHeldItemModifier } from "#modifiers/modifier";
+import { BerryPotModifier, PenPalLetterModifier, LapsingPersistentModifier, LapsingPokemonHeldItemModifier } from "#modifiers/modifier";
 import { clearRollingMove } from "#moves/rolling-move";
 import { BattlePhase } from "#phases/battle-phase";
+import { canUsePrivateRewards } from "#phases/private-reward-phase";
 import { restoreBattleRemovedHeldItems } from "#utils/battle-held-items";
+import { advancePenPalDelivery } from "#utils/pen-pal";
+import { queuePenPalReveals } from "#utils/pen-pal-identity";
 
 export class BattleEndPhase extends BattlePhase {
   public readonly phaseName = "BattleEndPhase";
@@ -99,6 +102,9 @@ export class BattleEndPhase extends BattlePhase {
 
     for (const playerIndex of playerIndexes) {
       if (this.isVictory) {
+        for (const letter of globalScene.findModifiersForPlayer(m => m instanceof PenPalLetterModifier, playerIndex)) {
+          advancePenPalDelivery(letter as PenPalLetterModifier);
+        }
         const berryPotModifiers = globalScene.findModifiersForPlayer(
           m => m instanceof BerryPotModifier,
           playerIndex,
@@ -134,6 +140,7 @@ export class BattleEndPhase extends BattlePhase {
       && currentBattle.battleType === BattleType.WILD
       && !currentBattle.successfulRun
       && !phaseManager.hasPhaseOfType("SelectModifierPhase")
+      && !phaseManager.hasPhaseOfType("PrivateRewardPhase")
       && !phaseManager.hasPhaseOfType("GameOverPhase")
     ) {
       // Escaping wild enemies still leave the shop available, but no defeat means no free rewards.
@@ -144,9 +151,14 @@ export class BattleEndPhase extends BattlePhase {
       const rewardPlayers = globalScene.twoPlayerMode
         ? globalScene.getActivePlayerIndexes()
         : [globalScene.activePlayerIndex];
-      for (const playerIndex of rewardPlayers) {
+      if (canUsePrivateRewards()) {
+        phaseManager.unshiftNew("PrivateRewardPhase", undefined, 0, currentBattle.enemyFaints === 0);
+      } else for (const playerIndex of rewardPlayers) {
         phaseManager.unshiftNew("SelectModifierPhase", 0, undefined, rewardSettings, false, playerIndex);
       }
+    }
+    if (!phaseManager.hasPhaseOfType("GameOverPhase")) {
+      queuePenPalReveals();
     }
     this.end();
   }

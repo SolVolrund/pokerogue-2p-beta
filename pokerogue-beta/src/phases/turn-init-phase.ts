@@ -12,6 +12,8 @@ import { FieldPhase } from "#phases/field-phase";
 import type { PlannedFight } from "#phases/private-fight-phase";
 import { isUnownCrystalBossRushWave } from "#utils/classic-final-boss-utils";
 import { reformHordePlayers } from "#utils/horde-battle";
+import { isPrivateEncounterBattle, isPrivateTrainerEncounterBattle, isPrivateWildEncounterBattle } from "#utils/private-encounter-battle";
+import { MysteryEncounterMode } from "#enums/mystery-encounter-mode";
 import i18next from "i18next";
 
 export class TurnInitPhase extends FieldPhase {
@@ -127,10 +129,19 @@ export function canPlanPrivateTurn(): boolean {
     || scene.currentBattle.battleType !== BattleType.WILD || scene.currentBattle.isClassicFinalBoss
     || horde.playerCount !== scene.multiplayerPlayerCount)) return false;
   if (scene.twoPlayerEnemyPlayerMode) {
-    return scene.privateTurnSelection && scene.twoPlayerMode && scene.uiInputs?.privateEpSeats === scene.multiplayerPlayerCount + 1
+    const enabled = scene.privateTurnSelection && scene.twoPlayerMode && scene.uiInputs?.privateEpSeats === scene.multiplayerPlayerCount + 1
       && !scene.getActivePlayerIndexes().some(p => scene.isComputerPartnerPlayer(p))
-      && !scene.twoPlayerVsMode && !battle.mysteryEncounter
-      && (battle.battleType === BattleType.WILD || (battle.battleType === BattleType.TRAINER && !!battle.trainer));
+      && !scene.twoPlayerVsMode;
+    if (!enabled) return false;
+    if (battle.mysteryEncounter) {
+      const owners = scene.getPlayerFieldOwners();
+      return scene.uiInputs.privateDeferredMovesEnabled && !battle.isClassicFinalBoss
+        && ((scene.uiInputs.privateEpTrainerEncountersEnabled && isPrivateTrainerEncounterBattle(battle))
+          || (scene.uiInputs.privateEpWildEncountersEnabled && isPrivateWildEncounterBattle(battle)))
+        && owners.length > 0 && new Set(owners).size === owners.length
+        && owners.every(owner => scene.getActivePlayerIndexes().includes(owner));
+    }
+    return battle.battleType === BattleType.WILD || (battle.battleType === BattleType.TRAINER && !!battle.trainer);
   }
   if (!scene.privateTurnSelection || !scene.twoPlayerMode
     || scene.uiInputs?.privateFightSeats !== scene.multiplayerPlayerCount) return false;
@@ -139,6 +150,14 @@ export function canPlanPrivateTurn(): boolean {
   if (battle.mysteryEncounter?.misc?.shinyBadgeDuelActive) return players.length === 2;
   if (scene.twoPlayerVsMode && (!scene.isVsLaneBattle() || players.some(p =>
     p !== scene.twoPlayerLocalInputSeat && !scene.privateVsLanePeers.has(p)))) return false;
+  if (isPrivateEncounterBattle(battle)) {
+    const owners = scene.getPlayerFieldOwners();
+    return !scene.twoPlayerVsMode && !battle.isClassicFinalBoss
+      && (battle.mysteryEncounter!.encounterMode !== MysteryEncounterMode.TRAINER_BATTLE || scene.uiInputs.privateTrainerFightsEnabled)
+      && scene.uiInputs.privateDeferredMovesEnabled
+      && owners.length > 0 && new Set(owners).size === owners.length
+      && owners.every(owner => players.includes(owner));
+  }
   if (!battle.double || battle.mysteryEncounter || battle.isClassicFinalBoss
     || (!horde && battle.getBattlerCount() !== players.length)) return false;
   if (battle.battleType === BattleType.TRAINER) return !!battle.trainer && scene.uiInputs.privateTrainerFightsEnabled;

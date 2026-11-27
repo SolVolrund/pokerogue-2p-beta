@@ -3842,7 +3842,7 @@ export class EatBerryAttr extends MoveEffectAttr {
     getBerryEffectFunc(this.chosenBerry.berryType)(consumer);
     applyAbAttrs("PostItemLostAbAttr", { pokemon: berryOwner });
     applyAbAttrs("HealFromBerryUseAbAttr", { pokemon: consumer });
-    consumer.recordEatenBerry(this.chosenBerry.berryType, updateHarvest);
+    consumer.recordEatenBerry(this.chosenBerry.berryType, updateHarvest, this.chosenBerry);
   }
 }
 
@@ -3853,6 +3853,10 @@ export class EatBerryAttr extends MoveEffectAttr {
 export class StealEatBerryAttr extends EatBerryAttr {
   constructor() {
     super(false);
+  }
+
+  override getTargetHeldBerries(target: Pokemon): BerryModifier[] {
+    return super.getTargetHeldBerries(target).filter(berry => berry.isTransferable);
   }
 
   /**
@@ -13416,6 +13420,6 @@ export function initMoves() {
       .ignoresAbilities()
       .ignoresProtect()
       .ignoresSubstitute()
-      .target(MoveTarget.NEAR_ENEMY),
+      .target(MoveTarget.ALL_NEAR_OTHERS),
   );
 }

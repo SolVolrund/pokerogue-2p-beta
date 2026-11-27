@@ -1,4 +1,11 @@
 import { globalScene } from "#app/global-scene";
+import { canReleaseSoulLinkPokemon } from "#utils/soul-link";
+import { speciesDataRegistry } from "#app/global-species-data-registry";
+import { getPokemonNameWithAffix } from "#app/messages";
+import { rewardDigest, validRewardNickname, type PrivateRewardAction } from "#utils/private-rewards";
+import type { PrivateMoveEditAction } from "#utils/private-rewards";
+import { applyMoveEdit, moveEditKey, validMoveEdit } from "#utils/private-move-edits";
+import type { SummaryUiHandler } from "#ui/summary-ui-handler";
 import type { PlayerIndex } from "#app/battle-scene";
 import { Phase } from "#app/phase";
 import { MAX_TERAS_PER_ARENA } from "#app/constants";
@@ -9,17 +16,21 @@ import { BattlerIndex } from "#enums/battler-index";
 import { MoveTarget } from "#enums/move-target";
 import { BattlerTagType } from "#enums/battler-tag-type";
 import { UiMode } from "#enums/ui-mode";
+import { Challenges } from "#enums/challenges";
+import { PokemonHeldItemModifier } from "#modifiers/modifier";
+import { rewardItemKey } from "#utils/private-reward-inventory";
 import type { EnemyPokemon, PlayerPokemon } from "#field/pokemon";
 import { EnemyCommandPhase } from "#phases/enemy-command-phase";
 import { Command } from "#enums/command";
 import { HORDE_ENEMY_COUNT } from "#data/horde-battle";
-import { PartyOption, PartyUiMode } from "#ui/party-ui-handler";
+import { PartyOption, PartyUiMode, type PartyUiHandler } from "#ui/party-ui-handler";
 import { getMoveTargets } from "#moves/move-utils";
 import type { PrivateAutoPick, PrivateFieldPick, PrivateFightPick, PrivateMedicinePick, PrivateSwitchPick, PrivateTurnPick } from "#utils/private-turn";
 import { CommandPhase } from "#phases/command-phase";
 import { MoveId } from "#enums/move-id";
 import i18next from "i18next";
 import { applyWindowAppearance } from "#ui/ui-theme";
+import { isPrivateEncounterBattle, isPrivateTrainerEncounterBattle, isPrivateWildEncounterBattle } from "#utils/private-encounter-battle";
 
 type MovePlan = { cursor: number; targets: BattlerIndex[]; randomMove?: MoveId; command?: Command.TERA | Command.Z_MOVE };
 export type PlannedFight = MovePlan | { cursor: number; baton: boolean } | PrivateMedicinePick | PrivateFieldPick | PrivateAutoPick
@@ -75,6 +86,174 @@ export class PrivateFightPhase extends Phase {
   private choices: Option[];
   private submit: (pick: PrivateTurnPick | null) => void;
   public pausing = false;
+  private commandLocked = false;
+  private teamReady = false;
+  private teamFailed = false;
+  private teamRevisions = [0, 0, 0];
+  private teamPending: Extract<PrivateRewardAction, { kind: "rename" | "set-evolution-paused" | "swap-moves" | "release-fainted" }> | undefined;
+  private releaseMessage: string | undefined;
+  private refreshMoveChoices: ((pokemonId: number) => void) | undefined;
+
+  get teamEditingLocked(): boolean { return !!this.teamPending || this.teamFailed; }
+  get teamEditRevision(): number {
+    const seat = globalScene.twoPlayerLocalInputSeat;
+    return typeof seat === "number" ? this.teamRevisions[seat] : -1;
+  }
+  get canEditTeam(): boolean {
+    return this.teamReady && !this.pausing && !this.commandLocked && !this.teamEditingLocked
+      && typeof globalScene.twoPlayerLocalInputSeat === "number"
+      && globalScene.phaseManager.getCurrentPhase() === this;
+  }
+
+  canEditMoves(pokemonId: number): boolean {
+    return this.canEditTeam && globalScene.uiInputs.privateBattleMoveEditEnabled && !this.localPicks.length
+      && globalScene.getPlayerParty(globalScene.twoPlayerLocalInputSeat as PlayerIndex).some(p => p.id === pokemonId);
+  }
+
+  private validHardcoreRelease(owner: PlayerIndex, pokemonId: number): boolean {
+    const scene = globalScene;
+    const party = scene.getPlayerParty(owner);
+    const index = party.findIndex(p => p.id === pokemonId);
+    // Removing a field position would shift actors captured by this turn's draft.
+    return scene.uiInputs.privateBattleHardcoreReleaseEnabled && scene.gameMode.hasChallenge(Challenges.HARDCORE)
+      && index >= scene.getPlayerActiveSlotCount(owner) && !!party[index]?.isFainted()
+      && !party[index].isOnField() && canReleaseSoulLinkPokemon(party[index]);
+  }
+
+  canReleaseFainted(pokemonId: number): boolean {
+    return this.canEditTeam && !this.localPicks.length
+      && this.validHardcoreRelease(globalScene.twoPlayerLocalInputSeat as PlayerIndex, pokemonId);
+  }
+
+  confirmHardcoreRelease(pokemonId: number): boolean {
+    const scene = globalScene;
+    if (!this.canReleaseFainted(pokemonId) || scene.ui.getMode() !== UiMode.PARTY) return false;
+    const owner = scene.twoPlayerLocalInputSeat as PlayerIndex;
+    const pokemon = scene.getPlayerParty(owner).find(p => p.id === pokemonId)!;
+    const handler = scene.ui.getHandler() as PartyUiHandler;
+    const action = { kind: "release-fainted", revision: this.teamEditRevision, pokemonId } as const;
+    const alive = () => this.canReleaseFainted(pokemonId) && this.teamEditRevision === action.revision && handler.active;
+    handler.showText(i18next.t("partyUiHandler:releaseConfirmation", { pokemonName: getPokemonNameWithAffix(pokemon, false) }), 0, () => {
+      if (!alive()) return;
+      void scene.ui.setOverlayMode(UiMode.CONFIRM, () => {
+        if (!alive()) return;
+        this.releaseMessage = handler.getReleaseMessage(getPokemonNameWithAffix(pokemon, false),
+          handler.getReleaseMessageRoll(pokemon, scene.getPlayerParty(owner).indexOf(pokemon)));
+        this.teamPending = action;
+        void scene.ui.setMode(UiMode.PARTY).then(() => {
+          if (!this.pausing && scene.phaseManager.getCurrentPhase() === this) scene.uiInputs.submitBattleTeamEdit(action);
+        });
+      }, () => {
+        if (!alive()) return;
+        void scene.ui.revertMode().then(() => { if (alive()) handler.showText("", 0); });
+      });
+    });
+    return true;
+  }
+
+  editMoves(action: PrivateMoveEditAction): boolean {
+    if (action.kind !== "swap-moves" || !this.canEditMoves(action.pokemonId)
+      || !this.validTeamEdit(globalScene.twoPlayerLocalInputSeat as number, action)) return false;
+    this.teamPending = action;
+    globalScene.uiInputs.submitBattleTeamEdit(action);
+    return true;
+  }
+
+  private validTeamEdit(owner: number, action: PrivateRewardAction): boolean {
+    if (!globalScene.getActivePlayerIndexes().includes(owner as PlayerIndex)
+      || action.revision !== this.teamRevisions[owner]
+      || (action.kind !== "rename" && action.kind !== "set-evolution-paused" && action.kind !== "swap-moves" && action.kind !== "release-fainted")) return false;
+    const pokemon = globalScene.getPlayerParty(owner as PlayerIndex).find(p => p.id === action.pokemonId);
+    if (!pokemon) return false;
+    if (action.kind === "release-fainted") return this.validHardcoreRelease(owner as PlayerIndex, pokemon.id);
+    if (action.kind === "swap-moves") return globalScene.uiInputs.privateBattleMoveEditEnabled && validMoveEdit(pokemon, action, false);
+    if (action.kind === "rename") return validRewardNickname(action.nickname);
+    return typeof action.paused === "boolean" && (speciesDataRegistry.hasEvolutions(pokemon.species.speciesId)
+      || !!(pokemon.fusionSpecies && speciesDataRegistry.hasEvolutions(pokemon.fusionSpecies.speciesId)));
+  }
+
+  editTeamPokemon(action: Extract<PrivateRewardAction, { kind: "rename" | "set-evolution-paused" }>): boolean {
+    if (!this.canEditTeam || !this.validTeamEdit(globalScene.twoPlayerLocalInputSeat as number, action)) return false;
+    this.teamPending = action;
+    const ui = globalScene.ui;
+    // Keep the battle party and its callbacks intact beneath the rename modal.
+    void ui.setMode(UiMode.PARTY).then(() => {
+      if (this.pausing || globalScene.phaseManager.getCurrentPhase() !== this) return;
+      (ui.getHandler() as PartyUiHandler).showText("Confirming team change...", 0);
+      globalScene.uiInputs.submitBattleTeamEdit(action);
+    });
+    return true;
+  }
+
+  private openTeamEdits(key: string): void {
+    const scene = globalScene;
+    if (!scene.uiInputs.privateBattleTeamEditEnabled) return;
+    const current = () => !this.pausing && scene.phaseManager.getCurrentPhase() === this;
+    const digest = () => rewardDigest([this.teamRevisions, scene.getActivePlayerIndexes().map(owner =>
+      scene.getPlayerParty(owner).map(p => [p.id, p.nickname ?? "", !!p.pauseEvolutions,
+        ...(scene.uiInputs.privateBattleMoveEditEnabled ? [moveEditKey(p)] : [])])),
+      ...(scene.uiInputs.privateBattleHardcoreReleaseEnabled ? [scene.getActivePlayerIndexes().map(owner => [
+        scene.getPlayerParty(owner).map(p => [p.id, p.hp]),
+        scene.getPlayerModifiers(owner).filter((m): m is PokemonHeldItemModifier => m instanceof PokemonHeldItemModifier).map(rewardItemKey),
+        scene.getPlayerBag(owner).map(rewardItemKey),
+      ])] : [])]);
+    scene.uiInputs.openBattleTeamEdits(key, {
+      ready: () => { this.teamReady = true; },
+      review: (owner, action) => ({ accepted: current() && this.validTeamEdit(owner, action), digest: digest() }),
+      apply: async (owner, action) => {
+        if (!current() || !this.validTeamEdit(owner, action)
+          || (action.kind !== "rename" && action.kind !== "set-evolution-paused" && action.kind !== "swap-moves" && action.kind !== "release-fainted")) throw new Error("Invalid battle team edit");
+        const pokemon = scene.getPlayerParty(owner as PlayerIndex).find(p => p.id === action.pokemonId)!;
+        if (action.kind === "release-fainted") {
+          const party = scene.getPlayerParty(owner as PlayerIndex);
+          const index = party.indexOf(pokemon);
+          const cleanup = scene.removePartyMemberModifiers(index, owner as PlayerIndex, true);
+          party.splice(index, 1);
+          pokemon.destroy();
+          await cleanup;
+        } else if (action.kind === "rename") { pokemon.nickname = action.nickname; pokemon.updateInfo(); }
+        else if (action.kind === "swap-moves") {
+          applyMoveEdit(pokemon, action);
+          this.refreshMoveChoices?.(pokemon.id);
+        } else pokemon.pauseEvolutions = action.paused;
+        this.teamRevisions[owner]++;
+        return { terminal: false, digest: digest() };
+      },
+      result: (owner, accepted) => {
+        if (owner !== scene.twoPlayerLocalInputSeat || !current()) return;
+        const action = this.teamPending;
+        this.teamPending = undefined;
+        if (!accepted) scene.ui.playError();
+        if (action?.kind === "swap-moves" && scene.ui.getMode() === UiMode.SUMMARY) {
+          (scene.ui.getHandler() as SummaryUiHandler).refreshPrivateMoves(accepted ? action.to : action.from);
+          return;
+        }
+        if (scene.ui.getMode() !== UiMode.PARTY || !action) return;
+        const handler = scene.ui.getHandler() as PartyUiHandler;
+        const index = handler.getCursor();
+        handler.clearPartySlots();
+        handler.populatePartySlots();
+        handler.setCursor(Math.min(index, scene.getPlayerParty(owner as PlayerIndex).length - 1));
+        if (action.kind === "release-fainted") {
+          const message = accepted ? this.releaseMessage : undefined;
+          this.releaseMessage = undefined;
+          handler.showText(message ?? "", 0, message ? () => handler.showText("", 0) : undefined, undefined, !!message);
+        } else if (accepted && action.kind === "set-evolution-paused") {
+          const pokemon = scene.getPlayerParty(owner as PlayerIndex).find(p => p.id === action.pokemonId)!;
+          handler.showText(i18next.t(action.paused ? "partyUiHandler:pausedEvolutions" : "partyUiHandler:unpausedEvolutions", {
+            pokemonName: getPokemonNameWithAffix(pokemon, false),
+          }), undefined, () => handler.showText("", 0), undefined, true);
+        } else handler.showText("", 0);
+      },
+      error: reason => {
+        if (!current()) return;
+        this.teamFailed = true;
+        void scene.ui.dismissPrivateDraft().then(() => {
+          if (current()) scene.ui.showText(`Team sync interrupted. ${reason || "Leave the lobby and resume together."}`, 0);
+        });
+      },
+    });
+  }
 
   constructor(private readonly plans: Map<number, PlannedFight>, private readonly attempt = 0) { super(); }
 
@@ -287,6 +466,15 @@ export class PrivateFightPhase extends Phase {
     const players = scene.getActivePlayerIndexes();
     const ep = scene.twoPlayerEnemyPlayerMode;
     const horde = scene.currentBattle.horde;
+    const encounterBattle = ep
+      ? (scene.uiInputs.privateEpTrainerEncountersEnabled && isPrivateTrainerEncounterBattle(scene.currentBattle))
+        || (scene.uiInputs.privateEpWildEncountersEnabled && isPrivateWildEncounterBattle(scene.currentBattle))
+      : isPrivateEncounterBattle(scene.currentBattle);
+    if (ep && scene.currentBattle.mysteryEncounter && !encounterBattle) {
+      scene.setPrivateBattleModifierBar(false);
+      this.end();
+      return;
+    }
     const groups: Actor[][] = players.map(owner => active.filter(p => scene.getPlayerIndexForPokemon(p) === owner));
     if (ep) groups.push(scene.getEnemyField(true));
     const localSeat = seat === "ep" && ep ? players.length : typeof seat === "number" && players.includes(seat) ? seat : -1;
@@ -297,7 +485,7 @@ export class PrivateFightPhase extends Phase {
     const autoFighters = new Set(actors.filter(p => p.isPlayer() && CommandPhase.shouldAutoSelectFightMove(p)));
     const autoSkip = new Set(actors.filter(p => !ep && !scene.currentBattle.mysteryEncounter && p.isPlayer()
       && CommandPhase.shouldAutoSkipClearedVsModeLane(p)));
-    if (localSeat < 0 || groups.some((group, i) => !group.length
+    if (localSeat < 0 || !actors.length || groups.some((group, i) => (!group.length && (!encounterBattle || (ep && i === players.length)))
       || group.length > (horde ? (ep && i === players.length ? HORDE_ENEMY_COUNT : 1) : ep ? 3 : 1))
       || (autoSkip.size && (!scene.uiInputs.privateFieldActionsEnabled || actors.length - autoSkip.size < 2))
       || actors.some(p => !autoSkip.has(p) && (
@@ -308,11 +496,17 @@ export class PrivateFightPhase extends Phase {
       return;
     }
     const options = actors.map(p => autoSkip.has(p) || queued.has(p) ? [] : optionsFor(p));
+    this.refreshMoveChoices = pokemonId => {
+      actors.forEach((p, i) => {
+        if (p.id === pokemonId) options[i] = autoSkip.has(p) || queued.has(p) ? [] : optionsFor(p);
+      });
+      if (this.actor) this.choices = options[actors.indexOf(this.actor)];
+    };
     // Keep turn entry in sync with older clients, which only count moves with targets here.
     if (actors.every(p => autoSkip.has(p) || queued.has(p))
       || options.some((list, i) => !autoSkip.has(actors[i]) && !queued.has(actors[i])
         && !(deferred && autoFighters.has(actors[i]))
-        && !(horde ? list.length : list.some(option => option.plan.randomMove || option.plan.targets.length)))) {
+        && !(horde || encounterBattle ? list.length : list.some(option => option.plan.randomMove || option.plan.targets.length)))) {
       scene.setPrivateBattleModifierBar(false);
       this.end();
       return;
@@ -320,6 +514,7 @@ export class PrivateFightPhase extends Phase {
     const { waveIndex, turn } = scene.currentBattle;
     const battleSeed = scene.currentBattle.rocketHqFloor || scene.seasonalEncounters.tower ? scene.waveSeed : scene.seed;
     const key = (ep ? "ep:" : "") + (horde ? "horde:" : "")
+      + (encounterBattle ? `${ep && isPrivateWildEncounterBattle(scene.currentBattle) ? "wild-encounter" : "encounter"}:${scene.currentBattle.mysteryEncounter!.encounterType}:${scene.getPlayerFieldOwners().join(",")}:` : "")
       + JSON.stringify([battleSeed, waveIndex, turn, ...actors.map(p => p.id), this.attempt]);
     scene.waitForSharedInput();
     scene.setPrivateBattleModifierBar(true);
@@ -329,7 +524,13 @@ export class PrivateFightPhase extends Phase {
     const current = () => !this.pausing && scene.phaseManager.getCurrentPhase() === this;
     this.localPicks = [];
     const localGroup = groups[localSeat];
+    // Every lobby seat still acknowledges the turn; absent seats never create a battle command.
+    const spectatorPick = (index: number): PrivateAutoPick => ({ kind: "autoFight", actor: -players[index] - 1 });
     const showActor = () => {
+      if (!localGroup.length) {
+        this.submit(spectatorPick(localSeat));
+        return;
+      }
       this.actor = localGroup[this.localPicks.length];
       this.choices = options[actors.indexOf(this.actor)];
       if (autoSkip.has(this.actor)) this.submit({ kind: "pass", actor: this.actor.id });
@@ -337,14 +538,14 @@ export class PrivateFightPhase extends Phase {
       else void ui.setMode(UiMode.COMMAND, this.getFieldIndex());
     };
     this.submit = async (pick: PrivateTurnPick | null) => {
-      if (locked || !current()) return;
-      locked = true;
+      if (locked || this.teamEditingLocked || !current()) return;
+      locked = this.commandLocked = true;
       await ui.setMode(UiMode.MESSAGE);
       if (!current()) return;
       if (pick && ep) {
         this.localPicks.push(pick);
         if (this.localPicks.length < localGroup.length) {
-          locked = false;
+          locked = this.commandLocked = false;
           showActor();
           return;
         }
@@ -386,12 +587,36 @@ export class PrivateFightPhase extends Phase {
           prepared = chosen.filter((plan): plan is PlannedFight => plan !== undefined);
           return prepared.length === actors.length;
         };
+        const reviewSeats = (picks: PrivateTurnPick[]) => {
+          if (!encounterBattle) return review(picks);
+          if (picks.length !== groups.length) return false;
+          const commands: PrivateTurnPick[] = [];
+          for (let i = 0; i < groups.length; i++) {
+            const candidate = picks[i];
+            if (groups[i].length) commands.push(candidate);
+            else if (!("kind" in candidate) || candidate.kind !== "autoFight" || candidate.actor !== spectatorPick(i).actor) return false;
+          }
+          return review(commands);
+        };
         const batch = ep ? await scene.uiInputs.submitPrivateEpFight(key, pick && this.localPicks, seats => {
-          if (seats.length !== groups.length || !seats.every((picks, i) => picks.length === groups[i].length
-            && picks.every((p, j) => this.canReservePick(groups[i][j], p, picks.slice(0, j))))) return false;
-          return review(seats.flat());
-        }) : await scene.uiInputs.submitPrivateFight(key, pick, review);
+          if (seats.length !== groups.length) return false;
+          const commands: PrivateTurnPick[] = [];
+          for (let i = 0; i < groups.length; i++) {
+            const picks = seats[i];
+            if (!groups[i].length) {
+              const sentinel = picks[0];
+              if (!encounterBattle || i === players.length || picks.length !== 1
+                || !("kind" in sentinel) || sentinel.kind !== "autoFight" || sentinel.actor !== spectatorPick(i).actor) return false;
+            } else {
+              if (picks.length !== groups[i].length
+                || !picks.every((p, j) => this.canReservePick(groups[i][j], p, picks.slice(0, j)))) return false;
+              commands.push(...picks);
+            }
+          }
+          return review(commands);
+        }) : await scene.uiInputs.submitPrivateFight(key, pick, reviewSeats);
         if (!current()) return;
+        scene.uiInputs.closeBattleTeamEdits();
         if (batch) prepared.forEach((plan, i) => {
           if (!autoSkip.has(actors[i]) && !queued.has(actors[i])) this.plans.set(actors[i].id, plan);
         });
@@ -408,12 +633,14 @@ export class PrivateFightPhase extends Phase {
     scene.uiInputs.beginPrivateDraft(key, async (owner, openedAt) => {
       if (!current()) return;
       this.pausing = true;
+      scene.uiInputs.closeBattleTeamEdits();
       await ui.dismissPrivateDraft();
       if (scene.phaseManager.getCurrentPhase() !== this) return;
       this.plans.clear();
       scene.phaseManager.unshiftNew("PrivatePauseMenuPhase", owner, this.plans, this.attempt + 1, openedAt);
       this.end();
     });
+    this.openTeamEdits(key);
     showActor();
   }
 }

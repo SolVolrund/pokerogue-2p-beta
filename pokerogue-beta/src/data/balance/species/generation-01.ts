@@ -402,7 +402,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     starterCost: 3,
     evolutions: [new SpeciesEvolution({ speciesId: SpeciesId.CHARMELEON, level: 16 })],
     eggTier: EggTier.COMMON,
-    passives: [AbilityId.SHEER_FORCE, AbilityId.WHITE_SMOKE],
+    passives: [AbilityId.SHEER_FORCE, AbilityId.DRAGONS_MAW],
     levelMoves: [
       [1, MoveId.SCRATCH],
       [1, MoveId.GROWL],
@@ -695,7 +695,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     passives: {
       0: [AbilityId.BATTLE_BOND, AbilityId.DRAGONS_MAW],
       1: [AbilityId.LEVITATE, AbilityId.DRAGONIZE],
-      2: [AbilityId.TURBOBLAZE, AbilityId.INTIMIDATE],
+      2: [AbilityId.TURBOBLAZE, AbilityId.FLASH_FIRE],
       3: [AbilityId.UNNERVE, AbilityId.DRAGONS_MAW],
     },
     levelMoves: [
@@ -779,7 +779,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     starterCost: 3,
     evolutions: [new SpeciesEvolution({ speciesId: SpeciesId.WARTORTLE, level: 16 })],
     eggTier: EggTier.COMMON,
-    passives: [AbilityId.BULLETPROOF, AbilityId.STORM_DRAIN],
+    passives: [AbilityId.BULLETPROOF, AbilityId.STURDY],
     levelMoves: [
       [1, MoveId.TACKLE],
       [1, MoveId.TAIL_WHIP],
@@ -902,7 +902,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     }),
     starter: SpeciesId.SQUIRTLE,
     evolutions: [new SpeciesEvolution({ speciesId: SpeciesId.BLASTOISE, level: 36 })],
-    passives: [AbilityId.BULLETPROOF, AbilityId.STORM_DRAIN],
+    passives: [AbilityId.BULLETPROOF, AbilityId.STURDY],
     levelMoves: [
       [1, MoveId.TACKLE],
       [1, MoveId.TAIL_WHIP],
@@ -1039,8 +1039,8 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       }),
     ],
     passives: {
-      0: [AbilityId.BULLETPROOF, AbilityId.STORM_DRAIN],
-      1: [AbilityId.BULLETPROOF, AbilityId.MOLD_BREAKER],
+      0: [AbilityId.BULLETPROOF, AbilityId.STURDY],
+      1: [AbilityId.BULLETPROOF, AbilityId.STORM_DRAIN],
       2: [AbilityId.BULLETPROOF, AbilityId.NO_GUARD],
     },
     levelMoves: [
@@ -2037,7 +2037,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     starterCost: 1,
     evolutions: [new SpeciesEvolution({ speciesId: SpeciesId.FEAROW, level: 20 })],
     eggTier: EggTier.COMMON,
-    passives: [AbilityId.SPEED_BOOST, AbilityId.MOXIE],
+    passives: [AbilityId.MOXIE, AbilityId.SPEED_BOOST],
     levelMoves: [
       [1, MoveId.GROWL],
       [1, MoveId.PECK],
@@ -2131,7 +2131,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     }),
     starter: SpeciesId.SPEAROW,
     evolutions: [],
-    passives: [AbilityId.SPEED_BOOST, AbilityId.MOXIE],
+    passives: [AbilityId.MOXIE, AbilityId.SPEED_BOOST],
     levelMoves: [
       [EVOLVE_MOVE, MoveId.PLUCK],
       [1, MoveId.GROWL],
@@ -2633,11 +2633,11 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       0: [AbilityId.TRANSISTOR, AbilityId.PICKUP],
       1: [AbilityId.STURDY, AbilityId.BATTLE_BOND],
       2: [AbilityId.COSTAR, AbilityId.VICTORY_STAR],
-      3: [AbilityId.IRON_FIST, AbilityId.DEFIANT],
-      4: [AbilityId.QUEENLY_MAJESTY, AbilityId.OVERCOAT],
-      5: [AbilityId.MISTY_SURGE, AbilityId.DANCER],
+      3: [AbilityId.STEELY_SPIRIT, AbilityId.ROCK_HEAD],
+      4: [AbilityId.QUEENLY_MAJESTY, AbilityId.HOSPITALITY],
+      5: [AbilityId.MISTY_SURGE, AbilityId.COMPETITIVE],
       6: [AbilityId.TINTED_LENS, AbilityId.COMPOUND_EYES],
-      7: [AbilityId.LIBERO, AbilityId.MOLD_BREAKER],
+      7: [AbilityId.LIBERO, AbilityId.DEFIANT],
       8: [AbilityId.THICK_FAT, AbilityId.CHEEK_POUCH],
       9: AbilityId.TERAVOLT,
     },
@@ -2843,8 +2843,8 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     ],
     passives: {
       0: [AbilityId.TRANSISTOR, AbilityId.SHEER_FORCE],
-      1: [AbilityId.MAGIC_GUARD, AbilityId.QUARK_DRIVE],
-      2: [AbilityId.TERAVOLT, AbilityId.LIGHTNING_ROD],
+      1: [AbilityId.MAGIC_GUARD, AbilityId.MOXIE],
+      2: [AbilityId.TERAVOLT, AbilityId.ARMOR_TAIL],
     },
     levelMoves: [
       [EVOLVE_MOVE, MoveId.THUNDER_PUNCH],
@@ -3635,7 +3635,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
         evoDelay: [32, 32, 36],
       }),
     ],
-    passives: [AbilityId.PRANKSTER, AbilityId.TELEPATHY],
+    passives: [AbilityId.PRANKSTER, AbilityId.SERENE_GRACE],
     levelMoves: [
       [EVOLVE_MOVE, MoveId.DISARMING_VOICE],
       [1, MoveId.POUND],
@@ -3784,8 +3784,8 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       }),
     ],
     passives: {
-      0: [AbilityId.NEUROFORCE, AbilityId.TELEPATHY],
-      1: [AbilityId.UNAWARE, AbilityId.FRIEND_GUARD],
+      0: [AbilityId.NEUROFORCE, AbilityId.SERENE_GRACE],
+      1: [AbilityId.UNAWARE, AbilityId.SERENE_GRACE],
     },
     levelMoves: [
       [1, MoveId.DISARMING_VOICE],
@@ -3855,7 +3855,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       }),
     ],
     eggTier: EggTier.COMMON,
-    passives: [AbilityId.FUR_COAT, AbilityId.MAGICIAN],
+    passives: [AbilityId.FUR_COAT, AbilityId.SOLAR_POWER],
     levelMoves: [
       [1, MoveId.TAIL_WHIP],
       [1, MoveId.EMBER],
@@ -3974,7 +3974,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     }),
     starter: SpeciesId.VULPIX,
     evolutions: [],
-    passives: [AbilityId.FUR_COAT, AbilityId.MAGICIAN],
+    passives: [AbilityId.FUR_COAT, AbilityId.SOLAR_POWER],
     levelMoves: [
       [RELEARN_MOVE, MoveId.NASTY_PLOT],
       [1, MoveId.TAIL_WHIP],
@@ -4211,7 +4211,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     starterCost: 3,
     evolutions: [new SpeciesEvolution({ speciesId: SpeciesId.GOLBAT, level: 22 })],
     eggTier: EggTier.COMMON,
-    passives: [AbilityId.INTIMIDATE, AbilityId.POISON_TOUCH],
+    passives: [AbilityId.INTIMIDATE, AbilityId.WIND_RIDER],
     levelMoves: [
       [1, MoveId.ABSORB],
       [5, MoveId.SUPERSONIC],
@@ -4326,7 +4326,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
         evoDelay: [42, 48, 54],
       }),
     ],
-    passives: [AbilityId.INTIMIDATE, AbilityId.TINTED_LENS],
+    passives: [AbilityId.INTIMIDATE, AbilityId.WIND_RIDER],
     levelMoves: [
       [EVOLVE_MOVE, MoveId.SCREECH],
       [EVOLVE_MOVE, MoveId.CRUNCH],
@@ -4602,7 +4602,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     starterCost: 2,
     evolutions: [new SpeciesEvolution({ speciesId: SpeciesId.PARASECT, level: 24 })],
     eggTier: EggTier.COMMON,
-    passives: [AbilityId.TRIAGE, AbilityId.UNNERVE],
+    passives: [AbilityId.TRIAGE, AbilityId.PRANKSTER],
     levelMoves: [
       [1, MoveId.SCRATCH],
       [3, MoveId.POISON_POWDER],
@@ -4707,7 +4707,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     }),
     starter: SpeciesId.PARAS,
     evolutions: [],
-    passives: [AbilityId.TRIAGE, AbilityId.UNNERVE],
+    passives: [AbilityId.TRIAGE, AbilityId.PRANKSTER],
     levelMoves: [
       [RELEARN_MOVE, MoveId.CROSS_POISON],
       [1, MoveId.SCRATCH],
@@ -4758,7 +4758,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     starterCost: 2,
     evolutions: [new SpeciesEvolution({ speciesId: SpeciesId.VENOMOTH, level: 31 })],
     eggTier: EggTier.COMMON,
-    passives: [AbilityId.FLUFFY, AbilityId.SHIELD_DUST],
+    passives: [AbilityId.FLUFFY, AbilityId.EFFECT_SPORE],
     levelMoves: [
       [1, MoveId.TACKLE],
       [1, MoveId.DISABLE],
@@ -7124,7 +7124,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     starterCost: 3,
     evolutions: [new SpeciesEvolution({ speciesId: SpeciesId.TENTACRUEL, level: 30 })],
     eggTier: EggTier.COMMON,
-    passives: [AbilityId.TOXIC_CHAIN, AbilityId.STORM_DRAIN],
+    passives: [AbilityId.TOXIC_CHAIN, AbilityId.WATER_ABSORB],
     levelMoves: [
       [RELEARN_MOVE, MoveId.BARRIER],
       [1, MoveId.POISON_STING],
@@ -7241,7 +7241,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     }),
     starter: SpeciesId.TENTACOOL,
     evolutions: [],
-    passives: [AbilityId.TOXIC_CHAIN, AbilityId.STORM_DRAIN],
+    passives: [AbilityId.TOXIC_CHAIN, AbilityId.WATER_ABSORB],
     levelMoves: [
       [RELEARN_MOVE, MoveId.BARRIER],
       [1, MoveId.POISON_STING],
@@ -7906,7 +7906,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     ],
     passives: {
       0: [AbilityId.UNAWARE, AbilityId.ARMOR_TAIL],
-      1: [AbilityId.REGENERATOR, AbilityId.ANALYTIC],
+      1: [AbilityId.REGENERATOR, AbilityId.ARMOR_TAIL],
     },
     levelMoves: [
       [RELEARN_MOVE, MoveId.FUTURE_SIGHT],
@@ -8932,7 +8932,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     }),
     starter: SpeciesId.SHELLDER,
     evolutions: [],
-    passives: [AbilityId.ICE_SCALES, AbilityId.FILTER],
+    passives: [AbilityId.STURDY, AbilityId.FILTER],
     levelMoves: [
       [EVOLVE_MOVE, MoveId.SPIKE_CANNON],
       [1, MoveId.TACKLE],
@@ -9487,7 +9487,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     starterCost: 2,
     evolutions: [new SpeciesEvolution({ speciesId: SpeciesId.HYPNO, level: 26 })],
     eggTier: EggTier.COMMON,
-    passives: [AbilityId.MAGICIAN, AbilityId.BAD_DREAMS],
+    passives: [AbilityId.MAGICIAN, AbilityId.NO_GUARD],
     levelMoves: [
       [1, MoveId.POUND],
       [1, MoveId.HYPNOSIS],
@@ -9624,7 +9624,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     }),
     starter: SpeciesId.DROWZEE,
     evolutions: [],
-    passives: [AbilityId.MAGICIAN, AbilityId.BAD_DREAMS],
+    passives: [AbilityId.MAGICIAN, AbilityId.NO_GUARD],
     levelMoves: [
       [EVOLVE_MOVE, MoveId.DREAM_EATER],
       [EVOLVE_MOVE, MoveId.NIGHTMARE],
@@ -10987,7 +10987,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     starterCost: 4,
     evolutions: [new SpeciesEvolution({ speciesId: SpeciesId.RHYDON, level: 42 })],
     eggTier: EggTier.RARE,
-    passives: [AbilityId.SOLID_ROCK, AbilityId.SAND_RUSH],
+    passives: [AbilityId.SOLID_ROCK, AbilityId.WEAK_ARMOR],
     levelMoves: [
       [1, MoveId.HORN_ATTACK],
       [1, MoveId.TAIL_WHIP],
@@ -11124,7 +11124,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
         evoDelay: [72, 82, 92],
       }),
     ],
-    passives: [AbilityId.SOLID_ROCK, AbilityId.SAND_RUSH],
+    passives: [AbilityId.SOLID_ROCK, AbilityId.WEAK_ARMOR],
     levelMoves: [
       [EVOLVE_MOVE, MoveId.HAMMER_ARM],
       [1, MoveId.HORN_ATTACK],
@@ -11209,7 +11209,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
         evoDelay: [40, 45, 45],
       }),
     ],
-    passives: [AbilityId.FRIEND_GUARD, AbilityId.TRIAGE],
+    passives: [AbilityId.FRIEND_GUARD, AbilityId.SYMBIOSIS],
     levelMoves: [
       [EVOLVE_MOVE, MoveId.SOFT_BOILED],
       [1, MoveId.POUND],
@@ -12817,7 +12817,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     starterCost: 4,
     evolutions: [],
     eggTier: EggTier.RARE,
-    passives: [AbilityId.MOXIE, AbilityId.SPEED_BOOST],
+    passives: [AbilityId.MOXIE, AbilityId.ROCK_HEAD],
     levelMoves: [
       [RELEARN_MOVE, MoveId.FOCUS_ENERGY],
       [1, MoveId.TACKLE],
@@ -14707,7 +14707,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       }),
     ],
     passives: {
-      0: [AbilityId.CHEEK_POUCH, AbilityId.FLUFFY],
+      0: [AbilityId.CHEEK_POUCH, AbilityId.CUD_CHEW],
       1: [AbilityId.RIPEN, AbilityId.THICK_FAT],
     },
     levelMoves: [
@@ -16174,6 +16174,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.SUPERCELL_SLAM,
       MoveId.PSYCHIC_NOISE,
       MoveId.UPPER_HAND,
+      MoveId.YES,
     ],
   };
   return generationOneSpeciesData;

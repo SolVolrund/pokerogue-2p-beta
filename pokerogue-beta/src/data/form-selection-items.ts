@@ -1,8 +1,9 @@
-import { COSPLAY_PIKACHU_BASE_FORM_KEY, COSPLAY_PIKACHU_SCARF_FORMS } from "#data/cosplay-pikachu";
+import { COSPLAY_PIKACHU_BASE_FORM_KEY, COSPLAY_PIKACHU_SCARF_FORMS, isCosplayPikachuScarfItem } from "#data/cosplay-pikachu";
 import { ROTOM_APPLIANCE_FORMS, ROTOM_BASE_FORM_KEY } from "#data/rotom";
 import { FormChangeItem } from "#enums/form-change-item";
 import { SpeciesId } from "#enums/species-id";
 import type { Pokemon } from "#field/pokemon";
+import type { PokemonFormChangeItemModifier } from "#modifiers/modifier";
 
 interface FormSelectionItem {
   item: FormChangeItem;
@@ -75,4 +76,25 @@ export function getFormSelectionTarget(pokemon: Pokemon, item: FormChangeItem) {
   if (target && holdsFormItem(pokemon, item)) {
     return target;
   }
+}
+
+/** The same toggle restrictions are used by the party menu and remote transaction validation. */
+export function getToggleableFormItems(pokemon: Pokemon): PokemonFormChangeItemModifier[] {
+  let items = pokemon.getHeldItems().filter((m): m is PokemonFormChangeItemModifier =>
+    m.is("PokemonFormChangeItemModifier") && !isFormSelectionItem(m.formChangeItem)
+      && !isLegacyFormItemSuperseded(pokemon, m.formChangeItem));
+  const cap = items.find(m => m.active && m.formChangeItem === FormChangeItem.PARTNER_CAP);
+  if (cap) return [cap];
+  const ultra = items.filter(m => m.active && m.formChangeItem === FormChangeItem.ULTRANECROZIUM_Z);
+  if (ultra.length) return ultra;
+  if (pokemon.hasSpecies(SpeciesId.PIKACHU) && items.some(m => m.active && isCosplayPikachuScarfItem(m.formChangeItem))) {
+    return items.filter(m => isCosplayPikachuScarfItem(m.formChangeItem) || m.formChangeItem === FormChangeItem.PARTNER_CAP);
+  }
+  if (items.some(m => m.active)) {
+    items = items.filter(m => m.active || m.formChangeItem === FormChangeItem.ULTRANECROZIUM_Z
+      || m.formChangeItem === FormChangeItem.PARTNER_CAP);
+  } else if (pokemon.species.speciesId === SpeciesId.NECROZMA) {
+    items = items.filter(m => m.formChangeItem !== FormChangeItem.ULTRANECROZIUM_Z);
+  }
+  return items;
 }

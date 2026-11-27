@@ -42,6 +42,7 @@ import {
   regenerateModifierPoolThresholds,
 } from "#modifiers/modifier-type";
 import { PokemonMove } from "#moves/pokemon-move";
+import { canUsePrivateRewards } from "#phases/private-reward-phase";
 import { showEncounterText } from "#mystery-encounters/encounter-dialogue-utils";
 import { getLimitedPartyMysteryEncounterTrainerPokemonLimit } from "#mystery-encounters/mystery-encounter-compatibility";
 import type { MysteryEncounter } from "#mystery-encounters/mystery-encounter";
@@ -67,6 +68,7 @@ type EncounterRewardConfig = {
   eggRewards: IEggOptions[] | undefined;
   preRewardsCallback: (() => void) | undefined;
   playerIndex: PlayerIndex;
+  privateSelection?: boolean;
 };
 
 type EncounterExpConfig = {
@@ -897,17 +899,19 @@ export function selectOptionThenPokemon(
  * @param customShopRewards - adds a shop phase with the specified rewards / reward tiers
  * @param eggRewards
  * @param preRewardsCallback - can execute an arbitrary callback before the new phases if necessary (useful for updating items/party/injecting new phases before {@linkcode MysteryEncounterRewardsPhase})
+ * @param privateSelection - opt audited custom shops into simultaneous reward selection when supported
  */
 export function setEncounterRewards(
   customShopRewards?: CustomModifierSettings,
   eggRewards?: IEggOptions[],
   preRewardsCallback?: () => void,
   playerIndex: PlayerIndex = globalScene.activePlayerIndex,
+  privateSelection = false,
 ): void {
   const encounter = globalScene.currentBattle.mysteryEncounter!;
   encounter.misc ??= {};
   const rewardConfigs = ((encounter.misc[ENCOUNTER_REWARD_CONFIGS_KEY] ??= []) as EncounterRewardConfig[]);
-  rewardConfigs.push({ customShopRewards, eggRewards, preRewardsCallback, playerIndex });
+  rewardConfigs.push({ customShopRewards, eggRewards, preRewardsCallback, playerIndex, privateSelection });
 
   encounter.doEncounterRewards = () => {
     const configs = ((encounter.misc?.[ENCOUNTER_REWARD_CONFIGS_KEY] ?? []) as EncounterRewardConfig[]).slice();
@@ -934,6 +938,17 @@ export function setEncounterRewards(
     const shopRewards = configs.filter(config => config.customShopRewards);
     if (shopRewards.length === 0) {
       globalScene.phaseManager.removeAllPhasesOfType("MysteryEncounterRewardsPhase");
+    }
+
+    // Only audited event rewards opt in; inactive seats wait without receiving a free reward.
+    if (shopRewards.length && shopRewards.every(config => config.privateSelection)
+      && new Set(shopRewards.map(config => config.playerIndex)).size === shopRewards.length
+      && canUsePrivateRewards(true)) {
+      globalScene.phaseManager.unshiftNew("PrivateRewardPhase", undefined, 0, false, {
+        key: `event:${encounter.encounterType}:${encounter.getSeedOffset()}`,
+        settings: Object.fromEntries(shopRewards.map(config => [config.playerIndex, config.customShopRewards!])),
+      });
+      return true;
     }
 
     for (const config of shopRewards) {

@@ -331,7 +331,7 @@ export class PokedexPageUiHandler extends MessageUiHandler {
   private get profileData() {
     const phase = globalScene.phaseManager.getCurrentPhase();
     const seat = globalScene.twoPlayerLocalInputSeat;
-    return typeof seat === "number" && (phase?.is?.("PrivateFightPhase") || phase?.is?.("PrivateRegistrationPhase"))
+    return typeof seat === "number" && (phase?.is?.("PrivateFightPhase") || phase?.is?.("PrivateRegistrationPhase") || phase?.is?.("PrivateRewardPhase"))
       ? globalScene.getPlayerGameData(seat) : globalScene.gameData;
   }
 

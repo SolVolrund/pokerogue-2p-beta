@@ -2,6 +2,10 @@ import { CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES } from "#app/constants";
 import type { PlayerIndex } from "#app/battle-scene";
 import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
+import { getSoulLinkThreadColor, isDestinyKnot, isSoulLinkEnabled } from "#utils/soul-bond";
+import { assignSoulLinkThread } from "#utils/soul-link";
+import { privatePartyBallot, withPrivateChoiceOwner, type PrivatePartyChoice } from "#mystery-encounters/private-party-ballot";
+import { rewardItemKey } from "#utils/private-reward-inventory";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { Gender, getGenderSymbol } from "#data/gender";
 import { getNatureName } from "#data/nature";
@@ -43,6 +47,7 @@ import type { MysteryEncounterOption } from "#mystery-encounters/mystery-encount
 import { MysteryEncounterOptionBuilder } from "#mystery-encounters/mystery-encounter-option";
 import { EncounterSceneRequirement } from "#mystery-encounters/mystery-encounter-requirements";
 import { PokemonData } from "#system/pokemon-data";
+import { hasPenPalBinding } from "#utils/pen-pal-identity";
 import { MusicPreference } from "#system/settings";
 import type { OptionSelectItem } from "#ui/abstract-option-select-ui-handler";
 import { updateWindowType } from "#ui/ui-theme";
@@ -118,6 +123,7 @@ interface GlobalTradeSystemChoice {
 }
 
 interface GlobalTradeSystemData {
+  privateItemKeys?: string[];
   tradeOptionsMap: Map<number, EnemyPokemon[]>;
   tradeOptionsByPlayer?: Partial<Record<PlayerIndex, Map<number, EnemyPokemon[]>>>;
   choices?: GlobalTradeSystemChoice[];
@@ -132,7 +138,8 @@ class GlobalTradeSystemPlayerPartySizeRequirement extends EncounterSceneRequirem
   }
 
   override meetsRequirement(): boolean {
-    return globalScene.getPokemonAllowedInBattle(this.playerIndex).length >= 2;
+    return globalScene.getPokemonAllowedInBattle(this.playerIndex).length >= 2
+      && globalScene.getPlayerParty(this.playerIndex).some(pokemon => !hasPenPalBinding(pokemon));
   }
 
   override getDialogueToken(): [string, string] {
@@ -302,7 +309,7 @@ function getComputerPartnerPokemonTradeChoice(playerIndex: PlayerIndex): GlobalT
     | undefined;
 
   for (const [pokemonIndex, pokemon] of party.entries()) {
-    if (isComputerPartnerAcePokemon(pokemon, profile)) {
+    if (isComputerPartnerAcePokemon(pokemon, profile) || hasPenPalBinding(pokemon)) {
       continue;
     }
 
@@ -410,7 +417,7 @@ function createWonderTradePokemon(pokemon: PlayerPokemon, playerIndex: PlayerInd
 }
 
 async function resolvePokemonTrade(choice: GlobalTradeSystemChoice): Promise<void> {
-  if (!choice.tradedPokemon || !choice.receivedPokemon) {
+  if (!choice.tradedPokemon || !choice.receivedPokemon || hasPenPalBinding(choice.tradedPokemon)) {
     return;
   }
 
@@ -419,6 +426,7 @@ async function resolvePokemonTrade(choice: GlobalTradeSystemChoice): Promise<voi
   setPokemonTradeTokens(choice);
 
   const tradedPokemon = choice.tradedPokemon;
+  const inheritedThread = getSoulLinkThreadColor(tradedPokemon);
   const receivedPokemonData = choice.receivedPokemon;
   const modifiers = tradedPokemon
     .getHeldItems()
@@ -445,9 +453,11 @@ async function resolvePokemonTrade(choice: GlobalTradeSystemChoice): Promise<voi
     dataSource,
   );
   globalScene.getPlayerParty(choice.playerIndex).push(newPlayerPokemon);
+  assignSoulLinkThread(newPlayerPokemon, inheritedThread);
   await newPlayerPokemon.loadAssets();
 
   for (const mod of modifiers) {
+    if (isSoulLinkEnabled() && isDestinyKnot(mod)) continue;
     mod.pokemonId = newPlayerPokemon.id;
     globalScene.addModifier(mod, true, false, false, true, undefined, choice.playerIndex);
   }
@@ -501,6 +511,7 @@ async function resolveItemTrade(choice: GlobalTradeSystemChoice): Promise<void> 
     undefined,
     undefined,
     choice.playerIndex,
+    true,
   );
 
   choice.chosenPokemon.loseHeldItem(modifier, false);
@@ -536,6 +547,15 @@ async function runMultiPlayerGlobalTradeSystemChoices(): Promise<boolean> {
   return true;
 }
 
+function getTradeOfferDescription(pokemon: EnemyPokemon): string {
+  const formName = pokemon.species.forms[pokemon.formIndex]?.formName;
+  const gender = pokemon.getGender() === Gender.GENDERLESS ? ""
+    : `     |     ${i18next.t("pokemonInfoContainer:gender")} ${getGenderSymbol(pokemon.getGender())}`;
+  return `${i18next.t("pokemonInfoContainer:ability")} ${pokemon.getAbility().name}${gender}\n`
+    + `${i18next.t("pokemonInfoContainer:nature")} ${getNatureName(pokemon.getNature())}`
+    + (formName ? `     |     ${i18next.t("pokemonInfoContainer:form")} ${formName}` : "");
+}
+
 function buildCheckTradeOffersOption(playerIndex: PlayerIndex): MysteryEncounterOption {
   return MysteryEncounterOptionBuilder.newOptionWithMode(MysteryEncounterOptionMode.DISABLED_OR_DEFAULT)
     .withSceneRequirement(new GlobalTradeSystemPlayerPartySizeRequirement(playerIndex))
@@ -566,28 +586,15 @@ function buildCheckTradeOffersOption(playerIndex: PlayerIndex): MysteryEncounter
               return true;
             },
             onHover: () => {
-              const formName =
-                tradePokemon.species.forms && tradePokemon.species.forms.length > tradePokemon.formIndex
-                  ? tradePokemon.species.forms[tradePokemon.formIndex].formName
-                  : null;
-              const line1 = `${i18next.t("pokemonInfoContainer:ability")} ${tradePokemon.getAbility().name}${
-                tradePokemon.getGender() === Gender.GENDERLESS
-                  ? ""
-                  : `     |     ${i18next.t("pokemonInfoContainer:gender")} ${getGenderSymbol(tradePokemon.getGender())}`
-              }`;
-              const line2 =
-                i18next.t("pokemonInfoContainer:nature")
-                + " "
-                + getNatureName(tradePokemon.getNature())
-                + (formName ? `     |     ${i18next.t("pokemonInfoContainer:form")} ${formName}` : "");
-              showEncounterText(`${line1}\n${line2}`, 0, 0, false);
+              showEncounterText(getTradeOfferDescription(tradePokemon), 0, 0, false);
             },
           };
           return option;
         });
       };
 
-      const selected = await selectPokemonForOption(onPokemonSelected, undefined, undefined, playerIndex);
+      const selected = await selectPokemonForOption(onPokemonSelected, undefined,
+        pokemon => hasPenPalBinding(pokemon) ? i18next.t("modifier:penPalCannotReplace") : null, playerIndex);
       return selected && (await (storedChoiceResult ?? Promise.resolve(isLastGlobalTradeSystemPlayer(playerIndex))));
     })
     .withOptionPhase(async () => {
@@ -624,7 +631,8 @@ function buildWonderTradeOption(playerIndex: PlayerIndex): MysteryEncounterOptio
         return true;
       };
 
-      const selected = await selectPokemonForOption(onPokemonSelected, undefined, undefined, playerIndex);
+      const selected = await selectPokemonForOption(onPokemonSelected, undefined,
+        pokemon => hasPenPalBinding(pokemon) ? i18next.t("modifier:penPalCannotReplace") : null, playerIndex);
       return selected && (await (storedChoiceResult ?? Promise.resolve(isLastGlobalTradeSystemPlayer(playerIndex))));
     })
     .withOptionPhase(async () => {
@@ -735,6 +743,38 @@ function buildGlobalTradeSystemPlayerOptions(playerIndex: PlayerIndex): MysteryE
 export const GlobalTradeSystemEncounter: MysteryEncounter = MysteryEncounterBuilder.withEncounterType(
   MysteryEncounterType.GLOBAL_TRADE_SYSTEM,
 )
+  .withPrivateOpeningBallot(privatePartyBallot<GlobalTradeSystemChoice>({
+    options: buildGlobalTradeSystemPlayerOptions,
+    choices: playerIndex => {
+      const choices: PrivatePartyChoice<GlobalTradeSystemChoice>[] = [{ optionIndex: 4, value: { playerIndex, optionIndex: 4 } }];
+      const data = getGlobalTradeSystemData();
+      for (const pokemon of globalScene.getPlayerParty(playerIndex)) {
+        if (!hasPenPalBinding(pokemon)) {
+          const offers = getPlayerTradeOptionsMap(playerIndex).get(pokemon.id) ?? [];
+          offers.forEach((offer, id) => choices.push({
+            optionIndex: 1, pokemon, detail: { id, label: offer.getNameToRender(), description: getTradeOfferDescription(offer) },
+            value: { playerIndex, optionIndex: 1, tradedPokemon: pokemon, receivedPokemon: offer },
+          }));
+          choices.push({ optionIndex: 2, pokemon, value: { playerIndex, optionIndex: 2, tradedPokemon: pokemon } });
+        }
+        for (const modifier of getTradeableHeldItems(pokemon)) {
+          const id = data.privateItemKeys?.indexOf(rewardItemKey(modifier)) ?? -1;
+          if (id < 0) continue;
+          choices.push({
+            optionIndex: 3, pokemon, detail: { id, label: modifier.type.name },
+            value: { playerIndex, optionIndex: 3, chosenPokemon: pokemon, chosenModifier: modifier },
+          });
+        }
+      }
+      return choices;
+    },
+    accept: choices => {
+      for (const choice of choices) if (choice.optionIndex === 2)
+        choice.receivedPokemon = withPrivateChoiceOwner(choice.playerIndex,
+          () => createWonderTradePokemon(choice.tradedPokemon!, choice.playerIndex));
+      Object.assign(getGlobalTradeSystemData(), { choices, skipSelectedDialogueOnce: true });
+    },
+  }))
   .withEncounterTier(MysteryEncounterTier.COMMON)
   .withSceneWaveRangeRequirement(...CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES)
   .withAutoHideIntroVisuals(false)
@@ -784,6 +824,8 @@ export const GlobalTradeSystemEncounter: MysteryEncounter = MysteryEncounterBuil
     encounter.misc = {
       tradeOptionsMap,
       tradeOptionsByPlayer,
+      privateItemKeys: [...new Set(getMysteryEncounterPlayerIndexes().flatMap(playerIndex =>
+        globalScene.getPlayerParty(playerIndex).flatMap(pokemon => getTradeableHeldItems(pokemon).map(rewardItemKey))))].sort(),
       choices: [],
       bgmKey,
     } satisfies GlobalTradeSystemData;

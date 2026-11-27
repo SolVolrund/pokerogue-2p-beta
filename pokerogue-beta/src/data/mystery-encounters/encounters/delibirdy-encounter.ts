@@ -3,6 +3,8 @@ import type { PlayerIndex } from "#app/battle-scene";
 import { audioManager } from "#app/global-audio-manager";
 import { timedEventManager } from "#app/global-event-manager";
 import { globalScene } from "#app/global-scene";
+import { privatePartyBallot, type PrivatePartyChoice } from "#mystery-encounters/private-party-ballot";
+import { rewardItemKey } from "#utils/private-reward-inventory";
 import { getPlayerMessageOptions } from "#utils/player-messages";
 import { modifierTypes } from "#data/data-lists";
 import { ModifierTier } from "#enums/modifier-tier";
@@ -72,6 +74,7 @@ interface DelibirdyChoice {
 
 interface DelibirdyData {
   choices: DelibirdyChoice[];
+  privateItemKeys?: string[];
   skipSelectedDialogueOnce?: boolean;
 }
 
@@ -578,6 +581,29 @@ function buildDelibirdyPlayerOptions(playerIndex: PlayerIndex) {
 export const DelibirdyEncounter: MysteryEncounter = MysteryEncounterBuilder.withEncounterType(
   MysteryEncounterType.DELIBIRDY,
 )
+  .withPrivateOpeningBallot(privatePartyBallot<DelibirdyChoice>({
+    options: buildDelibirdyPlayerOptions,
+    choices: playerIndex => {
+      const choices: PrivatePartyChoice<DelibirdyChoice>[] = [{
+        optionIndex: 1, value: { playerIndex, optionIndex: 1, cost: getDelibirdyMoneyPrice() },
+      }];
+      const keys = getDelibirdyData().privateItemKeys ?? [];
+      for (const optionIndex of [2, 3] as const) {
+        for (const pokemon of globalScene.getPlayerParty(playerIndex)) {
+          for (const modifier of getDelibirdyValidItems(pokemon, optionIndex)) {
+            const id = keys.indexOf(rewardItemKey(modifier));
+            if (id < 0) continue;
+            choices.push({
+              optionIndex, pokemon, detail: { id, label: modifier.type.name },
+              value: { playerIndex, optionIndex, chosenPokemon: pokemon, chosenModifier: modifier },
+            });
+          }
+        }
+      }
+      return choices;
+    },
+    accept: choices => Object.assign(getDelibirdyData(), { choices, skipSelectedDialogueOnce: true }),
+  }))
   .withEncounterTier(MysteryEncounterTier.GREAT)
   .withMaxAllowedEncounters(4)
   .withSceneWaveRangeRequirement(...CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES)
@@ -628,6 +654,9 @@ export const DelibirdyEncounter: MysteryEncounter = MysteryEncounterBuilder.with
   ])
   .withOnInit(() => {
     const encounter = globalScene.currentBattle.mysteryEncounter!;
+    getDelibirdyData().privateItemKeys = [...new Set(getMysteryEncounterPlayerIndexes().flatMap(playerIndex =>
+      globalScene.getPlayerParty(playerIndex).flatMap(pokemon =>
+        [2, 3].flatMap(option => getDelibirdyValidItems(pokemon, option as 2 | 3).map(rewardItemKey)))))].sort();
     encounter.setDialogueToken("delibirdName", getPokemonSpecies(SpeciesId.DELIBIRD).getName());
     return true;
   })

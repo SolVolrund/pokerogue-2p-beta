@@ -53,6 +53,8 @@ export interface MedicineCommand {
 }
 
 export interface TurnCommand {
+  /** Friendly targets were chosen from the coordinated post-reposition formation. */
+  targetsAfterAllyReposition?: boolean;
   /** Clone the selected individual, not a replacement switched into its field slot. */
   cloneTargetId?: number;
   medicine?: MedicineCommand;

@@ -286,6 +286,8 @@ export class MysteryEncounter implements IMysteryEncounter {
   privateOpeningBallot?: {
     accept: (choices: number[], seats: PlayerIndex[]) => void;
     menu?: (seat: PlayerIndex) => OptionSelectSettings;
+    partySelection?: Pick<import("#app/phases/private-registration-phase").RegistrationStep, "legal" | "legalOptions" | "selectOption">;
+    optionIndex?: (choice: number) => number;
   };
   /**
    * Can add any asset load promises here during onInit() to make sure the scene awaits the loads properly

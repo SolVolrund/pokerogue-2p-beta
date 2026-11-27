@@ -15,6 +15,7 @@ import { SpeciesId } from "#enums/species-id";
 import { TrainerType } from "#enums/trainer-type";
 import { UiMode } from "#enums/ui-mode";
 import { Unlockables } from "#enums/unlockables";
+import { FINAL_BOSS_SPECIES, getDefeatedFinalBosses } from "#utils/final-boss-settings";
 import type { Pokemon } from "#field/pokemon";
 import { PokemonHeldItemModifier } from "#modifiers/modifier";
 import { BattlePhase } from "#phases/battle-phase";
@@ -219,6 +220,17 @@ export class GameOverPhase extends BattlePhase {
         }
 
         // Commit completion before the ending UI; unlock phases only announce it later.
+        const finalBoss = globalScene.currentBattle.classicFinalBossSpeciesId;
+        if (this.isVictory && globalScene.currentBattle.isClassicFinalBoss
+          && finalBoss !== undefined && FINAL_BOSS_SPECIES.includes(finalBoss)) {
+          for (const playerIndex of victoryProfilePlayerIndexes) {
+            const gameData = globalScene.getPlayerGameData(playerIndex);
+            gameData.defeatedFinalBosses = getDefeatedFinalBosses({
+              unlocks: gameData.unlocks,
+              defeatedFinalBosses: [...gameData.defeatedFinalBosses, finalBoss],
+            });
+          }
+        }
         for (const { unlockable, playerIndexes } of victoryUnlocks) {
           for (const playerIndex of playerIndexes) {
             globalScene.getPlayerGameData(playerIndex).unlocks[unlockable] = true;

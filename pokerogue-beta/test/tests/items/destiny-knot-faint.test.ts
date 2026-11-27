@@ -6,6 +6,7 @@ import { HitResult } from "#enums/hit-result";
 import { MoveId } from "#enums/move-id";
 import { SpeciesId } from "#enums/species-id";
 import { StatusEffect } from "#enums/status-effect";
+import { TrainerSlot } from "#enums/trainer-slot";
 import { Pokemon } from "#field/pokemon";
 import { DestinyKnotModifier, type PersistentModifier, PokemonInstantReviveModifier } from "#modifiers/modifier";
 import type { ModifierTypeGenerator } from "#modifiers/modifier-type";
@@ -263,6 +264,7 @@ describe("Items - Destiny Knot fainting", () => {
     source.hp = 0;
     await resolve([new FaintPhase(source)]);
     expect(source.hp).toBeGreaterThan(0);
+    expect(source.friendship).toBe(250);
     expect(source.getHeldItems()).toContain(seed);
     expect(partner.hp).toBe(partner.getMaxHp());
     expectFaints();
@@ -294,6 +296,33 @@ describe("Items - Destiny Knot fainting", () => {
     expectFaints(source);
     expect(partner.hp).toBe(toDmgValue(partner.getMaxHp() / 2));
     expect(partner.getHeldItems()).toContain(seed);
+    expect(partner.friendship).toBe(250);
+  });
+
+  it.each([false, true])("blocks a low-friendship badge but still allows a seed (on field: %s)", async onField => {
+    const { source, partner } = await setup(onField);
+    giveItem(partner, "SHINY_BADGE");
+    const seed = giveItem(partner, "REVIVER_SEED");
+    partner.friendship = 244;
+    const roll = vi.spyOn(partner, "randBattleSeedInt").mockReturnValue(0);
+    source.hp = 0;
+    await resolve([new FaintPhase(source)]);
+    expect(partner.hp).toBeGreaterThan(0);
+    expect(partner.friendship).toBe(244);
+    expect(partner.getHeldItems()).not.toContain(seed);
+    expect(roll).not.toHaveBeenCalled();
+  });
+
+  it.each([false, true])("charges a successful badge revival at exactly 245 friendship once (on field: %s)", async onField => {
+    const { source, partner } = await setup(onField);
+    giveItem(partner, "SHINY_BADGE");
+    partner.friendship = 245;
+    vi.spyOn(partner, "randBattleSeedInt").mockReturnValue(0);
+    source.hp = 0;
+    await resolve([new FaintPhase(source), new FaintPhase(partner)]);
+    expect(partner.hp).toBeGreaterThan(0);
+    expect(partner.friendship).toBe(240);
+    expectFaints(source);
   });
 
   it("falls back to the benched partner's seed after a failed badge roll", async () => {
@@ -365,9 +394,11 @@ describe("Items - Destiny Knot fainting", () => {
 
   it("ignores duplicate queued faints but permits a new KO after a later revival", async () => {
     const { source, partner } = await setup();
+    source.friendship = partner.friendship = 255;
     source.hp = 0;
     await resolve([new FaintPhase(source), new FaintPhase(source), new FaintPhase(partner)]);
     expectFaints(source, partner);
+    expect([source.friendship, partner.friendship]).toEqual([250, 250]);
     for (const pokemon of [source, partner]) {
       pokemon.resetStatus(true, false, false, false);
       pokemon.hp = pokemon.getMaxHp();
@@ -375,6 +406,21 @@ describe("Items - Destiny Knot fainting", () => {
     source.hp = 0;
     await resolve([new FaintPhase(source)]);
     expectFaints(source, partner, source, partner);
+    expect([source.friendship, partner.friendship]).toEqual([245, 245]);
+  });
+
+  it.each([false, true])("charges enemy completed faints once too (on field: %s)", async onField => {
+    await setup();
+    const enemy = onField ? game.scene.getEnemyParty()[0]
+      : game.scene.addEnemyPokemon(getPokemonSpecies(SpeciesId.MAGIKARP), 5, TrainerSlot.NONE);
+    if (!onField) game.scene.getEnemyParty().push(enemy);
+    enemy.friendship = 255;
+    enemy.hp = 0;
+    await resolve([new FaintPhase(enemy)], onField ? "VictoryPhase" : "TurnEndPhase");
+    expect(enemy.friendship).toBe(250);
+    expect(enemy.isFainted(true)).toBe(true);
+    await resolve([new FaintPhase(enemy)]);
+    expect(enemy.friendship).toBe(250);
   });
 
   it("queues only one Eon Flute rescue when the bonded pair exhausts its owner's party", async () => {

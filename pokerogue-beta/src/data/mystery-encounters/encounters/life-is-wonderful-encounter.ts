@@ -1,8 +1,10 @@
 import { CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES, PLAYER_PARTY_MAX_SIZE } from "#app/constants";
 import type { PlayerIndex } from "#app/battle-scene";
 import { globalScene } from "#app/global-scene";
+import { isDestinyKnot, isSoulLinkEnabled, type ThreadColor } from "#utils/soul-bond";
+import { assignSoulLinkThread } from "#utils/soul-link";
 import { modifierTypes } from "#data/data-lists";
-import { CustomPokemonData } from "#data/pokemon-data";
+import { CustomPokemonData, PokemonBattleData } from "#data/pokemon-data";
 import { AbilityId } from "#enums/ability-id";
 import { BiomeId } from "#enums/biome-id";
 import { MoveId } from "#enums/move-id";
@@ -40,6 +42,8 @@ import type { PartyOption } from "#ui/party-ui-handler";
 import { PartyUiMode } from "#ui/party-ui-handler";
 import { updateWindowType } from "#ui/ui-theme";
 import { getPokemonSpecies } from "#utils/pokemon-utils";
+import { isPenPalBoundItem, isRevealedPenPalMew } from "#utils/pen-pal-identity";
+import { randSeedInt } from "#utils/common";
 import i18next from "i18next";
 
 const namespace = "mysteryEncounters/lifeIsWonderful";
@@ -255,8 +259,14 @@ function createJoyTeam(trainerSlot: TrainerSlot): EnemyPokemonConfig[] {
 }
 
 async function duplicateSelectedPokemon(playerIndex: PlayerIndex, sourcePokemon: PlayerPokemon): Promise<void> {
-  const addToParty = async (slotIndex?: number): Promise<void> => {
-    const dataSource = new PokemonData(sourcePokemon);
+  const addToParty = async (slotIndex?: number, inheritedThread?: ThreadColor): Promise<void> => {
+    const dataSource = new PokemonData(JSON.parse(JSON.stringify(new PokemonData(sourcePokemon))));
+    dataSource.penPal = undefined;
+    dataSource.battleData = new PokemonBattleData();
+    const usedIds = new Set(globalScene.getActivePlayerIndexes().flatMap(owner => globalScene.getPlayerParty(owner).map(p => p.id)));
+    usedIds.add(sourcePokemon.id);
+    dataSource.id = randSeedInt(4294967296);
+    while (usedIds.has(dataSource.id)) dataSource.id = (dataSource.id + 1) >>> 0;
     dataSource.player = true;
     dataSource.boss = false;
     dataSource.bossSegments = 0;
@@ -287,6 +297,7 @@ async function duplicateSelectedPokemon(playerIndex: PlayerIndex, sourcePokemon:
       party.push(newPokemon);
     }
 
+    assignSoulLinkThread(newPokemon, inheritedThread);
     await newPokemon.loadAssets();
     cloneHeldItemsToDuplicate(playerIndex, sourcePokemon, newPokemon);
     await updateCaughtDataForDuplicate(playerIndex, newPokemon);
@@ -307,11 +318,12 @@ function getPartyUiFieldSlotForPlayer(playerIndex: PlayerIndex): number {
 
 function cloneHeldItemsToDuplicate(playerIndex: PlayerIndex, sourcePokemon: PlayerPokemon, newPokemon: PlayerPokemon): void {
   const heldItems = globalScene.findModifiersForPlayer(
-    modifier => modifier instanceof PokemonHeldItemModifier && modifier.pokemonId === sourcePokemon.id,
+    modifier => modifier instanceof PokemonHeldItemModifier && modifier.pokemonId === sourcePokemon.id && !isPenPalBoundItem(modifier),
     playerIndex,
   ) as PokemonHeldItemModifier[];
 
   for (const item of heldItems) {
+    if (isSoulLinkEnabled() && isDestinyKnot(item)) continue;
     const clonedItem = item.clone() as PokemonHeldItemModifier;
     clonedItem.pokemonId = newPokemon.id;
     clonedItem.isTransferable = true;
@@ -322,6 +334,7 @@ function cloneHeldItemsToDuplicate(playerIndex: PlayerIndex, sourcePokemon: Play
 }
 
 async function updateCaughtDataForDuplicate(playerIndex: PlayerIndex, pokemon: PlayerPokemon): Promise<void> {
+  if (isRevealedPenPalMew(pokemon)) return;
   const gameData = globalScene.getPlayerGameData(playerIndex);
   gameData.updateSpeciesDexIvs(pokemon.species.getRootSpeciesId(true), pokemon.ivs, playerIndex);
   await gameData.setPokemonCaught(pokemon, true, false, false);
@@ -330,7 +343,7 @@ async function updateCaughtDataForDuplicate(playerIndex: PlayerIndex, pokemon: P
 function promptReleaseForDuplicate(
   playerIndex: PlayerIndex,
   pokemonName: string,
-  addToParty: (slotIndex?: number) => Promise<void>,
+  addToParty: (slotIndex?: number, inheritedThread?: ThreadColor) => Promise<void>,
 ): Promise<void> {
   return new Promise(resolve => {
     const promptRelease = () => {
@@ -344,10 +357,10 @@ function promptReleaseForDuplicate(
             UiMode.PARTY,
             PartyUiMode.RELEASE,
             getPartyUiFieldSlotForPlayer(playerIndex),
-            (slotIndex: number, _option: PartyOption) => {
+            (slotIndex: number, _option: PartyOption, inheritedThread?: ThreadColor) => {
               globalScene.ui.setMode(UiMode.MESSAGE).then(() => {
                 if (slotIndex < PLAYER_PARTY_MAX_SIZE) {
-                  addToParty(slotIndex).then(() => resolve());
+                  addToParty(slotIndex, inheritedThread).then(() => resolve());
                 } else {
                   promptRelease();
                 }

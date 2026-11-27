@@ -62,4 +62,5 @@ export enum UiMode {
   ONLINE_LOBBY,
   PLAYER_CHARACTER,
   BAG,
+  SETTINGS_BOSSES,
 }

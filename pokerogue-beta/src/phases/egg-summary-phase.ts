@@ -1,4 +1,4 @@
-import type { PlayerIndex } from "#app/battle-scene";
+import type { InputOwner, PlayerIndex } from "#app/battle-scene";
 import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
 import { Phase } from "#app/phase";
@@ -15,6 +15,7 @@ export class EggSummaryPhase extends Phase {
   private eggHatchData: EggHatchData[];
   private playerIndex: PlayerIndex;
   private restorePlayerIndex: PlayerIndex = 0;
+  private restoreInputOwner: InputOwner = "none";
 
   constructor(eggHatchData: EggHatchData[], playerIndex: PlayerIndex = globalScene.activePlayerIndex) {
     super();
@@ -26,8 +27,9 @@ export class EggSummaryPhase extends Phase {
     super.start();
 
     this.restorePlayerIndex = globalScene.activePlayerIndex;
+    this.restoreInputOwner = globalScene.inputOwner;
     if (globalScene.twoPlayerMode) {
-      globalScene.setActivePlayerIndex(this.playerIndex);
+      globalScene.waitForPlayerSideProgressionInput(this.playerIndex);
     }
     const gameData = globalScene.getPlayerGameData(this.playerIndex);
 
@@ -50,6 +52,7 @@ export class EggSummaryPhase extends Phase {
     globalScene.ui.setModeForceTransition(UiMode.MESSAGE).then(() => {
       if (globalScene.twoPlayerMode) {
         globalScene.setActivePlayerIndex(this.restorePlayerIndex);
+        globalScene.setInputOwner(this.restoreInputOwner);
       }
       super.end();
     });

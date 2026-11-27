@@ -2,8 +2,10 @@ import { PLAYER_PARTY_MAX_SIZE } from "#app/constants";
 import { audioManager } from "#app/global-audio-manager";
 import type { PlayerIndex } from "#app/battle-scene";
 import { globalScene } from "#app/global-scene";
+import { getSoulLinkThreadColor, type ThreadColor } from "#utils/soul-bond";
 import { getGreatHauntCaptureBlock } from "#utils/great-haunt-utils";
 import { getPlayerMessageOptions } from "#utils/player-messages";
+import { isRevealedPenPalMew } from "#utils/pen-pal-identity";
 import { IS_TEST, isBeta, isDev } from "#constants/app-constants";
 import { SubstituteTag } from "#data/battler-tags";
 import { Gender } from "#data/gender";
@@ -312,7 +314,7 @@ export class AttemptCapturePhase extends PokemonPhase {
 
     globalScene.pokemonInfoContainer.show(pokemon, true);
 
-    if (!isComputerPartnerCapture) {
+    if (!isComputerPartnerCapture && !isRevealedPenPalMew(pokemon)) {
       const capturingPlayerGameData = globalScene.getPlayerGameData(this.playerIndex);
       capturingPlayerGameData.updateSpeciesDexIvs(pokemon.species.getRootSpeciesId(true), pokemon.ivs, this.playerIndex);
     }
@@ -354,8 +356,8 @@ export class AttemptCapturePhase extends PokemonPhase {
           globalScene.clearEnemyHeldItemModifiers(pokemon);
           pokemon.leaveField(true, true, true);
         };
-        const addToParty = (slotIndex?: number) => {
-          const newPokemon = pokemon.addToParty(this.pokeballType, slotIndex, this.playerIndex);
+        const addToParty = (slotIndex?: number, inheritedThread?: ThreadColor) => {
+          const newPokemon = pokemon.addToParty(this.pokeballType, slotIndex, this.playerIndex, inheritedThread);
           const modifiers = globalScene.findModifiers(
             m => m instanceof PokemonHeldItemModifier && m.pokemonId === pokemon.id,
             false,
@@ -380,6 +382,7 @@ export class AttemptCapturePhase extends PokemonPhase {
           });
         };
         const replacePartnerPokemon = async (released: PlayerPokemon, replacementIndex: number) => {
+          const inheritedThread = getSoulLinkThreadColor(released);
           if (released.isOnField()) {
             releasedLane = { index: released.getFieldIndex(), position: released.fieldPosition };
             released.leaveField(true, false);
@@ -387,7 +390,7 @@ export class AttemptCapturePhase extends PokemonPhase {
           await globalScene.removePartyMemberModifiers(replacementIndex, this.playerIndex, true);
           globalScene.getPlayerParty(this.playerIndex).splice(replacementIndex, 1);
           released.destroy();
-          addToParty(replacementIndex);
+          addToParty(replacementIndex, inheritedThread);
         };
         const resolveComputerPartnerCapture = () => {
           const profile = getComputerPartnerProfile(globalScene.getComputerPartnerKey(this.playerIndex));
@@ -516,10 +519,10 @@ export class AttemptCapturePhase extends PokemonPhase {
                         UiMode.PARTY,
                         PartyUiMode.RELEASE,
                         this.getCapturingPlayerFieldIndex(),
-                        (slotIndex: number, _option: PartyOption) => {
+                        (slotIndex: number, _option: PartyOption, inheritedThread?: ThreadColor) => {
                           globalScene.ui.setMode(UiMode.MESSAGE).then(() => {
                             if (slotIndex < 6) {
-                              addToParty(slotIndex);
+                              addToParty(slotIndex, inheritedThread);
                             } else {
                               promptRelease();
                             }

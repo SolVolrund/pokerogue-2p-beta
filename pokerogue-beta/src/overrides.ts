@@ -53,7 +53,50 @@ import type { IntClosedRange, TupleOf } from "type-fest";
  */
 //const overrides = {} satisfies Partial<InstanceType<OverridesType>>;
 
+// Private reward item testing: change this group, then refresh every client.
+// "off" restores normal rolls. These presets do not apply to packaged builds.
+type RewardTestGroup = "off" | "utility" | "pokeblocks" | "evolution" | "fusion";
+const REWARD_TEST_GROUP: RewardTestGroup = "off";
+// Gives every player a Gold Linking Cord on new development runs. Disable after trade testing.
+const TRADE_TEST_ENABLED = false;
+// Temporary Field Trip test: Player 1's first offer is Mew; all babies start at 250 friendship.
+// Set false after testing. This does not apply to packaged builds or automated tests.
+const FIELD_TRIP_TEST_ENABLED = false;
+const REWARD_TEST_PRESETS: Record<RewardTestGroup, ModifierOverride[]> = {
+  off: [],
+  fusion: [
+    { name: "DNA_SPLICERS" },
+    { name: "POKEBALL" },
+    { name: "RARE_CANDY" },
+  ],
+  utility: [
+    { name: "MEMORY_MUSHROOM" },
+    { name: "MINT", type: Nature.MODEST },
+    { name: "TERA_SHARD", type: PokemonType.FIRE },
+  ],
+  pokeblocks: [
+    { name: "POKEBLOCK_RED" },
+    { name: "POKEBLOCK_RED_PLUS" },
+    { name: "POKEBLOCK_RAINBOW_PLUS" },
+  ],
+  evolution: [
+    { name: "EVOLUTION_ITEM", type: EvolutionItem.WATER_STONE },
+    { name: "EVOLUTION_ITEM", type: EvolutionItem.THUNDER_STONE },
+    { name: "EVOLUTION_ITEM", type: EvolutionItem.LEAF_STONE },
+  ],
+};
+const rewardTestPreset = REWARD_TEST_PRESETS[REWARD_TEST_GROUP];
+if (import.meta.env.DEV && !Array.isArray(rewardTestPreset)) {
+  console.warn(`[Reward test] Unknown preset "${REWARD_TEST_GROUP}". Using normal rewards. Valid groups: ${Object.keys(REWARD_TEST_PRESETS).join(", ")}`);
+}
+
 const overrides: Partial<InstanceType<OverridesType>> = {
+  ...(import.meta.env.DEV && import.meta.env.MODE !== "test" ? {
+    ITEM_REWARD_OVERRIDE: Array.isArray(rewardTestPreset) ? rewardTestPreset : [],
+    STARTING_MODIFIER_OVERRIDE: TRADE_TEST_ENABLED ? [{ name: "LINKING_CORD_GOLD" }] : [],
+    FIELD_TRIP_MEW_SLOT_OVERRIDE: FIELD_TRIP_TEST_ENABLED ? 0 : null,
+    FIELD_TRIP_FRIENDSHIP_OVERRIDE: FIELD_TRIP_TEST_ENABLED ? 250 : null,
+  } : {}),
   ...(import.meta.env.DEV && import.meta.env.VITE_TEST_ASH === "1" ? {
     STARTING_WAVE_OVERRIDE: 2,
     MYSTERY_ENCOUNTER_OVERRIDE: MysteryEncounterType.PALLET_EXHIBITION,
@@ -327,6 +370,10 @@ class DefaultOverrides {
   readonly MYSTERY_ENCOUNTER_RATE_OVERRIDE: number | null = null;
   readonly MYSTERY_ENCOUNTER_TIER_OVERRIDE: MysteryEncounterTier | null = null;
   readonly MYSTERY_ENCOUNTER_OVERRIDE: MysteryEncounterType | null = null;
+  /** Zero-based offer across players (0 = Player 1's first choice); null uses the normal Mew roll. */
+  readonly FIELD_TRIP_MEW_SLOT_OVERRIDE: IntClosedRange<0, 8> | null = null;
+  /** Starting friendship of Field Trip offers; null uses the normal wave-based value. */
+  readonly FIELD_TRIP_FRIENDSHIP_OVERRIDE: IntClosedRange<0, 255> | null = null;
 
   // -------------------------
   // MODIFIER / ITEM OVERRIDES

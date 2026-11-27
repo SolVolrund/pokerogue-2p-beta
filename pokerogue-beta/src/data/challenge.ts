@@ -60,6 +60,7 @@ export abstract class Challenge {
       case Challenges.HARDCORE:
       case Challenges.LIMITED_CATCH:
       case Challenges.LIMITED_SUPPORT:
+      case Challenges.SOUL_LINK:
         return ChallengeCategory.NUZLOCKE;
       case Challenges.PASSIVES:
       case Challenges.INVERSE_BATTLE:
@@ -1404,6 +1405,19 @@ export class PassivesChallenge extends Challenge {
   }
 }
 
+export class SoulLinkChallenge extends Challenge {
+  constructor() {
+    super(Challenges.SOUL_LINK, 1);
+  }
+
+  static override loadChallenge(source: SoulLinkChallenge | any): SoulLinkChallenge {
+    const challenge = new SoulLinkChallenge();
+    challenge.value = source.value;
+    challenge.severity = source.severity;
+    return challenge;
+  }
+}
+
 /**
  * @param source - A challenge to copy, or an object of a challenge's properties. Missing values are treated as defaults.
  * @returns The challenge in question.
@@ -1436,6 +1450,8 @@ export function copyChallenge(source: Challenge | any): Challenge {
       return LimitedSupportChallenge.loadChallenge(source);
     case Challenges.HARDCORE:
       return HardcoreChallenge.loadChallenge(source);
+    case Challenges.SOUL_LINK:
+      return SoulLinkChallenge.loadChallenge(source);
     case Challenges.PASSIVES:
       return PassivesChallenge.loadChallenge(source);
     case Challenges.MOVESET_RANDOMIZER:
@@ -1454,6 +1470,7 @@ export function initChallenges() {
     new HardcoreChallenge(),
     new LimitedCatchChallenge(),
     new LimitedSupportChallenge(),
+    new SoulLinkChallenge(),
     new SingleGenerationChallenge(Challenges.SINGLE_GENERATION_P1),
     new SingleGenerationChallenge(Challenges.SINGLE_GENERATION_P2),
     new SingleGenerationChallenge(Challenges.SINGLE_GENERATION_P3),

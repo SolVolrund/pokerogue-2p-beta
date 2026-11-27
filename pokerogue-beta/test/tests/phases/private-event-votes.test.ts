@@ -7,6 +7,7 @@ import { PrivateRegistrationPhase } from "#phases/private-registration-phase";
 import { CaptureCustomizerEncounter } from "#mystery-encounters/capture-customizer-encounter";
 import { PalletExhibitionEncounter } from "#mystery-encounters/pallet-exhibition-encounter";
 import { SpookyInvitationEncounter } from "#mystery-encounters/spooky-invitation-encounter";
+import { TyingTheKnotEncounter } from "#mystery-encounters/tying-the-knot-encounter";
 import { FarawayIslandTreasureEncounter } from "#mystery-encounters/faraway-island-treasure-encounter";
 import { LifeIsWonderfulEncounter } from "#mystery-encounters/life-is-wonderful-encounter";
 import * as dialogue from "#mystery-encounters/encounter-dialogue-utils";
@@ -22,10 +23,14 @@ beforeAll(() => { phaser = new Phaser.Game({ type: Phaser.HEADLESS }); });
 
 it.each([
   [SpookyInvitationEncounter, [1], 1],
+  [TyingTheKnotEncounter, [0, 0, 0], 0],
+  [TyingTheKnotEncounter, [0, 0, 1], 1],
   [PalletExhibitionEncounter, [0, 0, 0], 0],
   [LifeIsWonderfulEncounter, [0, 0, 1], 1],
   [FarawayIslandTreasureEncounter, [1, 1, 0], 0],
   [CaptureCustomizerEncounter, [2, 0, 3], 2],
+  [CaptureCustomizerEncounter, [0, 0], 0],
+  [CaptureCustomizerEncounter, [1, 1, 1], 1],
   [MiningEncounter, [1, 0], 1],
   [LegendaryConflictEncounter, [1, 2, 2], 1],
 ] as const)("resolves the private prompt for encounter $0.encounterType", async (template, picks, expected) => {
@@ -105,8 +110,8 @@ it.each([
     const before = counts();
     await encounter.selectedOption!.onOptionPhase();
     await encounter.selectedOption!.onOptionPhase();
-    expect(counts()).toEqual([before[0] + 10, before[1] + 10, before[2]]);
-    expect(players.map(p => scene.getPlayerState(p).ballDesign)).toEqual([encounter.misc.offers[2], encounter.misc.offers[0], undefined]);
+    expect(counts()).toEqual(players.map(p => before[p] + (picks[p] === 3 ? 0 : 10)));
+    expect(players.map(p => scene.getPlayerState(p).ballDesign)).toEqual(players.map(p => encounter.misc.offers[p][picks[p]!]));
   }
 });
 

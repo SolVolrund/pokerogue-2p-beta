@@ -3,6 +3,7 @@ import type { PlayerIndex } from "#app/battle-scene";
 import { audioManager } from "#app/global-audio-manager";
 import { timedEventManager } from "#app/global-event-manager";
 import { globalScene } from "#app/global-scene";
+import { privatePartyBallot } from "#mystery-encounters/private-party-ballot";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { NON_LEGEND_PARADOX_POKEMON, NON_LEGEND_ULTRA_BEASTS } from "#balance/special-species-groups";
 import type { PokemonSpecies } from "#data/pokemon-species";
@@ -452,6 +453,12 @@ function generatePokemonSalesmanOffer(): PokemonSalesmanOffer {
 export const ThePokemonSalesmanEncounter: MysteryEncounter = MysteryEncounterBuilder.withEncounterType(
   MysteryEncounterType.THE_POKEMON_SALESMAN,
 )
+  .withPrivateOpeningBallot(privatePartyBallot<PokemonSalesmanChoice>({
+    options: buildPokemonSalesmanPlayerOptions,
+    prepareMenu: setPokemonSalesmanOfferTokens,
+    choices: playerIndex => ([1, 2] as const).map(optionIndex => ({ optionIndex, value: { playerIndex, optionIndex } })),
+    accept: choices => Object.assign(getPokemonSalesmanData(), { choices, skipSelectedDialogueOnce: true }),
+  }))
   .withEncounterTier(MysteryEncounterTier.ULTRA)
   .withSceneWaveRangeRequirement(...CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES)
   .withSceneRequirement(new TwoPlayerAnyPlayerSalesmanMoneyRequirement(0, MAX_POKEMON_PRICE_MULTIPLIER))

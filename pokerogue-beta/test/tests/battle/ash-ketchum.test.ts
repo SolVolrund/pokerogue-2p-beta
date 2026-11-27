@@ -26,6 +26,9 @@ import { createPalletExhibitionParty, PalletExhibitionEncounter } from "#mystery
 import { SelectStarterPhase } from "#phases/select-starter-phase";
 import { PokemonData } from "#system/pokemon-data";
 import { TurnEndPhase } from "#phases/turn-end-phase";
+import { SummonPhase } from "#phases/summon-phase";
+import { SwitchSummonPhase } from "#phases/switch-summon-phase";
+import { SwitchType } from "#enums/switch-type";
 import { ModifierData } from "#system/modifier-data";
 import { getModifierType } from "#utils/modifier-utils";
 import { GameManager } from "#test/framework/game-manager";
@@ -297,6 +300,119 @@ describe("Ash Ketchum's Partner Cap Pikachu", () => {
     new TurnEndPhase()["applyPartyBondRevives"]();
     expect(reserve.hp).toBe(0);
     expect(roll).not.toHaveBeenCalled();
+  });
+
+  it.each(["ash", "companion", "partner-cap", "badge"])("limits %s affection revivals with the same friendship cost and cutoff", async kind => {
+    const scene = game.scene;
+    scene.currentBattle = new Battle(scene.gameMode, { waveIndex: 91, battleType: BattleType.MYSTERY_ENCOUNTER, double: false });
+    scene.currentBattle.mysteryEncounter = new MysteryEncounter(PalletExhibitionEncounter);
+    vi.spyOn(Trainer.prototype, "initSprite").mockImplementation(() => {});
+    vi.spyOn(Trainer.prototype, "loadAssets").mockResolvedValue();
+    await initBattleWithEnemyConfig(createPalletExhibitionParty());
+    const pokemon = kind === "ash" ? scene.getEnemyParty()[0]
+      : kind === "companion" ? scene.getEnemyParty()[1]
+      : scene.addPlayerPokemon(getPokemonSpecies(SpeciesId.PIKACHU), 50);
+    if (pokemon.isPlayer()) {
+      scene.getPlayerParty(0).push(pokemon);
+      if (kind === "partner-cap") {
+        pokemon.formIndex = pokemon.species.forms.findIndex(form => form.formKey === "partner-cap");
+      } else {
+        scene.getPlayerModifiers(0).push(getModifierType(modifierTypes.SHINY_BADGE).newModifier(pokemon) as ShinyBadgeModifier);
+      }
+    }
+    pokemon.friendship = 255;
+    const roll = vi.spyOn(pokemon, "randBattleSeedInt").mockReturnValue(99);
+    vi.spyOn(pokemon, "updateInfo").mockResolvedValue();
+    expect(ShinyBadgeModifier.tryBattleBondRevive(pokemon, false)).toBe(false);
+    expect(pokemon.friendship).toBe(255);
+    roll.mockReturnValue(0);
+    for (const remaining of [250, 245, 240]) {
+      expect(ShinyBadgeModifier.tryBattleBondRevive(pokemon, false)).toBe(true);
+      expect(pokemon.friendship).toBe(remaining);
+    }
+    roll.mockClear();
+    expect(ShinyBadgeModifier.tryBattleBondRevive(pokemon, false)).toBe(false);
+    expect(pokemon.friendship).toBe(240);
+    expect(roll).not.toHaveBeenCalled();
+
+    pokemon.hp = 0;
+    pokemon.status = new Status(StatusEffect.FAINT);
+    pokemon.friendship = 244;
+    ShinyBadgeModifier.tryPartyBondRevive(pokemon);
+    expect(pokemon.hp).toBe(0);
+    expect(roll).not.toHaveBeenCalled();
+    pokemon.friendship = 245;
+    ShinyBadgeModifier.tryPartyBondRevive(pokemon);
+    expect(pokemon.hp).toBeGreaterThan(0);
+    // The completed faint already charged this loss; party revival must not charge twice.
+    expect(pokemon.friendship).toBe(245);
+  });
+
+  it.each([
+    { count: 2, lane: 0, anchorRevives: false },
+    { count: 2, lane: 0, anchorRevives: true },
+    { count: 3, lane: 0, anchorRevives: false },
+    { count: 3, lane: 1, anchorRevives: false },
+    { count: 3, lane: 2, anchorRevives: false },
+    { count: 3, lane: 2, anchorRevives: true },
+  ] as const)("refills defeated lane $lane in $count players after a bond revival (anchor: $anchorRevives)", async ({ count, lane, anchorRevives }) => {
+    const scene = game.scene;
+    scene.configureTwoPlayerMode(true, 6, false, count);
+    scene.currentBattle = new Battle(scene.gameMode, { waveIndex: 91, battleType: BattleType.MYSTERY_ENCOUNTER, double: false });
+    scene.currentBattle.mysteryEncounter = new MysteryEncounter(PalletExhibitionEncounter);
+    vi.spyOn(Trainer.prototype, "initSprite").mockImplementation(() => {});
+    vi.spyOn(Trainer.prototype, "loadAssets").mockResolvedValue();
+    await initBattleWithEnemyConfig(createPalletExhibitionParty());
+    const party = scene.getEnemyParty();
+    const field = scene.getEnemyField();
+    const anchor = field[lane];
+    const reserves = party.slice(count).filter(mon => mon.trainerSlot === anchor.trainerSlot);
+    const revived = anchorRevives ? anchor : reserves[0];
+    for (const mon of party) {
+      vi.spyOn(mon, "randBattleSeedInt").mockReturnValue(99);
+      vi.spyOn(mon, "updateInfo").mockResolvedValue();
+      if (mon.trainerSlot === anchor.trainerSlot) {
+        mon.hp = 0;
+        mon.status = new Status(StatusEffect.FAINT);
+      } else if (field.includes(mon)) {
+        scene.field.add(mon);
+      }
+    }
+    // The trainer has been out for a whole turn, while its companions keep fighting.
+    scene.phaseManager.clearAllPhases();
+    scene.currentBattle.incrementTurn();
+    const queue = vi.spyOn(scene.phaseManager, "pushNew");
+    const turnEnd = new TurnEndPhase();
+    turnEnd["applyPartyBondRevives"]();
+    expect(queue).not.toHaveBeenCalled();
+    vi.mocked(revived.randBattleSeedInt).mockReturnValue(4);
+    turnEnd["applyPartyBondRevives"]();
+    expect(revived.hp).toBe(toDmgValue(revived.getMaxHp() / 2));
+    expect(queue.mock.calls).toEqual(anchorRevives
+      ? [["SummonPhase", lane, false]]
+      : [["SwitchSummonPhase", SwitchType.SWITCH, lane, -1, false, false]]);
+
+    // Additional revivals must not queue a second send-out for the same lane.
+    const secondReserve = reserves.find(mon => mon !== revived)!;
+    vi.mocked(secondReserve.randBattleSeedInt).mockReturnValue(4);
+    turnEnd["applyPartyBondRevives"]();
+    expect(secondReserve.hp).toBeGreaterThan(0);
+    expect(queue).toHaveBeenCalledOnce();
+
+    // Run the existing send-out path and verify the revived Pokemon actually reaches the field.
+    vi.spyOn(scene.currentBattle.trainer!, "getNextSummonIndex").mockReturnValue(party.indexOf(revived));
+    const summon = anchorRevives ? new SummonPhase(lane, false)
+      : new SwitchSummonPhase(SwitchType.SWITCH, lane, -1, false, false);
+    vi.spyOn(summon, "end").mockImplementation(() => summon.onEnd());
+    summon.start();
+    await vi.waitFor(() => expect(summon.end).toHaveBeenCalledOnce(), { timeout: 5000 });
+    expect(scene.getEnemyField()[lane]).toBe(revived);
+    expect(revived.isActive(true)).toBe(true);
+    expect(scene.getEnemyField().filter((_, index) => index !== lane))
+      .toEqual(field.filter((_, index) => index !== lane));
+    queue.mockClear();
+    turnEnd["queueRevivedEnemySummons"]();
+    expect(queue).not.toHaveBeenCalled();
   });
 
   it("toughs out lethal damage in the exhibition on rolls below 25, but not on 25", async () => {

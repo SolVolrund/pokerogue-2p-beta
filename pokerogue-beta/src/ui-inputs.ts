@@ -27,6 +27,7 @@ import { PokedexPageUiHandler } from "#ui/pokedex-page-ui-handler";
 import { PokedexUiHandler } from "#ui/pokedex-ui-handler";
 import { RunInfoUiHandler } from "#ui/run-info-ui-handler";
 import { SettingsAudioUiHandler } from "#ui/settings-audio-ui-handler";
+import { SettingsBossesUiHandler } from "#ui/settings-bosses-ui-handler";
 import { SettingsDisplayUiHandler } from "#ui/settings-display-ui-handler";
 import { SettingsEventsUiHandler } from "#ui/settings-events-ui-handler";
 import { SettingsGamepadUiHandler } from "#ui/settings-gamepad-ui-handler";
@@ -91,6 +92,59 @@ declare global {
 }
 
 export class UiInputs {
+  get privateBattleTeamEditEnabled(): boolean { return this.twoPlayerInputTransport?.battleTeamEdits.enabled === true; }
+  get privateBattleHardcoreReleaseEnabled(): boolean { return this.twoPlayerInputTransport?.battleTeamEdits.hardcoreReleaseEnabled === true; }
+  get privateBattleMoveEditEnabled(): boolean { return this.twoPlayerInputTransport?.battleTeamEdits.moveEditEnabled === true; }
+  get privateRewardMoveEditEnabled(): boolean { return this.twoPlayerInputTransport?.privateRewards.moveEditEnabled === true; }
+  openBattleTeamEdits(key: string, controller: import("#utils/private-rewards").PrivateRewardController): void {
+    this.twoPlayerInputTransport?.battleTeamEdits.open(key, controller);
+  }
+  submitBattleTeamEdit(action: import("#utils/private-rewards").PrivateRewardAction): void {
+    if (!this.twoPlayerInputTransport) throw new Error("No private battle transport");
+    this.twoPlayerInputTransport.battleTeamEdits.submit(action);
+  }
+  closeBattleTeamEdits(): void { this.twoPlayerInputTransport?.battleTeamEdits.discard(); }
+  get privateRewardsEnabled(): boolean { return this.twoPlayerInputTransport?.privateRewards.enabled === true; }
+  get privateMenuObserversEnabled(): boolean { return this.twoPlayerInputTransport?.privateMenuObserversEnabled === true; }
+  get privateRewardProgressionEnabled(): boolean {
+    return this.twoPlayerInputTransport?.privateRewards.progressionEnabled === true;
+  }
+  get privateRewardItemsEnabled(): boolean {
+    return this.twoPlayerInputTransport?.privateRewards.itemsEnabled === true;
+  }
+  get privateRewardFormsEnabled(): boolean {
+    return this.twoPlayerInputTransport?.privateRewards.formsEnabled === true;
+  }
+
+  get privateRewardPenPalFormsEnabled(): boolean {
+    return this.twoPlayerInputTransport?.privateRewards.penPalFormsEnabled === true;
+  }
+  get privateRewardFusionEnabled(): boolean {
+    return this.twoPlayerInputTransport?.privateRewards.fusionEnabled === true;
+  }
+  get privateRewardPartyActionsEnabled(): boolean {
+    return this.twoPlayerInputTransport?.privateRewards.partyActionsEnabled === true;
+  }
+  get privateRewardInventoryEnabled(): boolean {
+    return this.twoPlayerInputTransport?.privateRewards.inventoryEnabled === true;
+  }
+  get privateRewardAlphDowsingEnabled(): boolean {
+    return this.twoPlayerInputTransport?.privateRewards.alphDowsingEnabled === true;
+  }
+  get privateRewardTradeEnabled(): boolean {
+    return this.twoPlayerInputTransport?.privateRewards.tradeEnabled === true;
+  }
+  get privateRewardTeamEditEnabled(): boolean {
+    return this.twoPlayerInputTransport?.privateRewards.teamEditEnabled === true;
+  }
+  openPrivateRewards(key: string, controller: import("#utils/private-rewards").PrivateRewardController): void {
+    if (!this.twoPlayerInputTransport) throw new Error("No private reward transport");
+    this.twoPlayerInputTransport.privateRewards.open(key, controller);
+  }
+  submitPrivateReward(action: import("#utils/private-rewards").PrivateRewardAction): void {
+    if (!this.twoPlayerInputTransport) throw new Error("No private reward transport");
+    this.twoPlayerInputTransport.privateRewards.submit(action);
+  }
   private events: Phaser.Events.EventEmitter;
   private inputsController: InputsController;
   private twoPlayerInputTransport: TwoPlayerInputTransport | undefined;
@@ -101,6 +155,8 @@ export class UiInputs {
     return exchange?.enabled ? exchange.seats : 0;
   }
   get privateTrainerFightsEnabled(): boolean { return this.twoPlayerInputTransport?.privateTrainerFightsEnabled === true; }
+  get privateEpTrainerEncountersEnabled(): boolean { return this.twoPlayerInputTransport?.privateEpTrainerEncountersEnabled === true; }
+  get privateEpWildEncountersEnabled(): boolean { return this.twoPlayerInputTransport?.privateEpWildEncountersEnabled === true; }
   get privateEpSeats(): number {
     const exchange = this.twoPlayerInputTransport?.privateEpTurns;
     return exchange?.enabled ? exchange.seats : 0;
@@ -235,7 +291,8 @@ export class UiInputs {
     checkpoint?: TwoPlayerStateCheckpoint,
   ): boolean {
     const phase = globalScene.phaseManager.getCurrentPhase();
-    if (phase?.phaseName === "PrivateFightPhase" || phase?.phaseName === "PrivateRegistrationPhase") return false;
+    if (phase?.phaseName === "PrivateFightPhase" || phase?.phaseName === "PrivateRegistrationPhase"
+      || phase?.phaseName === "PrivateRewardPhase") return false;
     if (!globalScene.canAcceptRemoteInput(inputSeat)) {
       this.recordInputDebugEvent({
         action: "rejected",
@@ -379,6 +436,21 @@ export class UiInputs {
       }
       return true;
     }
+    const rewardPhase = globalScene.phaseManager.getCurrentPhase();
+    if (rewardPhase?.is?.("PrivateRewardPhase")) {
+      if (!pressed || rewardPhase.pausing) return false;
+      if (button === Button.MENU) { if (!globalScene.disableMenu) rewardPhase.requestPause(); return true; }
+      if (!rewardPhase.locked && globalScene.ui.getMode() === UiMode.MODIFIER_SELECT
+        && (button === Button.STATS || button === Button.CYCLE_TERA) && !globalScene.ui.isOverlayActive()) {
+        (this.privateInfoHolds ??= new Map()).set(button, "visible");
+        this.togglePrivateBattleInfo(button, true);
+        return true;
+      }
+      return !rewardPhase.locked && (MENU_NAVIGATION_BUTTONS.has(button) || [Button.STATS, Button.CYCLE_TERA,
+        Button.CYCLE_ABILITY, Button.CYCLE_FORM, Button.CYCLE_GENDER, Button.CYCLE_SHINY].includes(button)
+        || (globalScene.ui.getMode() === UiMode.FUSION_SUMMARY && [Button.DEV_CUSTOM, Button.CYCLE_NATURE].includes(button)))
+        && globalScene.ui.processInput(button === Button.SUBMIT && globalScene.ui.getMode() !== UiMode.RENAME_POKEMON ? Button.ACTION : button);
+    }
     const phase = globalScene.phaseManager.getCurrentPhase();
     if ((phase?.is?.("PrivateRegistrationPhase") || phase?.is?.("PrivateFightPhase")) && button !== Button.MENU
       && (globalScene.ui.getMode() === UiMode.POKEDEX_PAGE || (globalScene.ui.getMode() === UiMode.OPTION_SELECT
@@ -391,6 +463,7 @@ export class UiInputs {
     if ((phase?.is?.("PrivateRegistrationPhase") || phase?.is?.("PrivateFightPhase"))
       && globalScene.ui.getMode() === UiMode.SUMMARY && button !== Button.MENU) {
       return pressed && !phase.pausing && !(phase.is("PrivateRegistrationPhase") && phase.locked)
+        && !(phase.is("PrivateFightPhase") && phase.teamEditingLocked)
         && (MENU_NAVIGATION_BUTTONS.has(button) || button === Button.STATS)
         && globalScene.ui.processInput(button === Button.SUBMIT ? Button.ACTION : button);
     }
@@ -398,13 +471,14 @@ export class UiInputs {
       if (!pressed || phase.pausing) return false;
       if (button === Button.MENU) return !globalScene.disableMenu && (this.twoPlayerInputTransport?.requestPrivatePause() ?? false);
       return !phase.locked && MENU_NAVIGATION_BUTTONS.has(button)
-        && [UiMode.MYSTERY_ENCOUNTER, UiMode.PARTY, UiMode.CONFIRM].includes(globalScene.ui.getMode())
+        && [UiMode.MYSTERY_ENCOUNTER, UiMode.PARTY, UiMode.CONFIRM, UiMode.OPTION_SELECT].includes(globalScene.ui.getMode())
         && globalScene.ui.processInput(button === Button.SUBMIT ? Button.ACTION : button);
     }
     if (phase?.is?.("PrivateFightPhase")) {
       if (phase.pausing) return false;
       if (button === Button.MENU) return pressed && !globalScene.disableMenu
         && (this.twoPlayerInputTransport?.requestPrivatePause() ?? false);
+      if (phase.teamEditingLocked) return false;
       const mode = globalScene.ui.getMode();
       if (pressed && (button === Button.STATS || button === Button.CYCLE_TERA)
         && (PRIVATE_BATTLE_INFO_MODES.has(mode) || mode === UiMode.CONFIRM || mode === UiMode.MESSAGE)
@@ -413,8 +487,8 @@ export class UiInputs {
         this.togglePrivateBattleInfo(button, true);
         return true;
       }
-      return pressed && [UiMode.COMMAND, UiMode.OPTION_SELECT, UiMode.FIGHT, UiMode.TARGET_SELECT, UiMode.PARTY, UiMode.CONFIRM, UiMode.BALL, UiMode.MESSAGE].includes(mode)
-        && MENU_NAVIGATION_BUTTONS.has(button) && globalScene.ui.processInput(button === Button.SUBMIT ? Button.ACTION : button);
+      return pressed && [UiMode.COMMAND, UiMode.OPTION_SELECT, UiMode.FIGHT, UiMode.TARGET_SELECT, UiMode.PARTY, UiMode.CONFIRM, UiMode.BALL, UiMode.MESSAGE, UiMode.RENAME_POKEMON].includes(mode)
+        && MENU_NAVIGATION_BUTTONS.has(button) && globalScene.ui.processInput(button === Button.SUBMIT && mode !== UiMode.RENAME_POKEMON ? Button.ACTION : button);
     }
     const contestInput = pressed ? this.getContestMoveInput(button) : undefined;
     if (contestInput && (globalScene.ui.isOverlayActive() || !contestInput.isInputReady())) {
@@ -525,6 +599,9 @@ export class UiInputs {
 
     if (debugEvent.action === "desync") {
       console.warn("[PokeRogue 2P desync]", debugEvent);
+    }
+    if (debugEvent.action === "disconnected") {
+      console.warn("[PokeRogue 2P disconnected]", debugEvent);
     }
     if (this.twoPlayerInputDebugEnabled || debugEvent.action === "desync") {
       console.debug("[PokeRogue 2P input]", debugEvent);
@@ -963,6 +1040,7 @@ export class UiInputs {
       `Phase: ${String(status.phase)}   UI: ${summary?.uiMode ?? "unknown"}   Fingerprint: ${fingerprint}`,
       `Profiles: ${profileReady}`,
       `Transport: ${transport?.networkRole ?? "unknown"} ${transport?.mode ?? ""} ${transport?.enabled ? "open" : "closed"}`,
+      ...(transport?.lastDisconnect ? [`Last disconnect: ${JSON.stringify(transport.lastDisconnect)}`] : []),
       status.lastDesync
         ? `Last desync: ${(status.lastDesync as TwoPlayerInputDebugEvent).reason ?? "desync"}`
         : "Last desync: none recorded",
@@ -1154,6 +1232,7 @@ export class UiInputs {
       SettingsDisplayUiHandler,
       SettingsAudioUiHandler,
       SettingsEventsUiHandler,
+      SettingsBossesUiHandler,
       SettingsItemsUiHandler,
       SettingsGamepadUiHandler,
       SettingsKeyboardUiHandler,

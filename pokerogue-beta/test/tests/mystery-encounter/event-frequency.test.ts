@@ -256,11 +256,12 @@ describe("Mystery encounter frequency", () => {
       expect(getScheduledEncounterSetting({ [key]: 123 })).toBe(type);
     }
     for (const type of [MysteryEncounterType.DEJA_VU, MysteryEncounterType.GTS_MALFUNCTION,
-      MysteryEncounterType.CONTEST_HALL, MysteryEncounterType.FARAWAY_ISLAND_TREASURE,
-      MysteryEncounterType.FIELD_TRIP]) {
+      MysteryEncounterType.CONTEST_HALL, MysteryEncounterType.FARAWAY_ISLAND_TREASURE]) {
       expect(canReserveEncounter(type)).toBe(false);
       expect(getMysteryEncounterEventSettings().find(s => s.key === getMysteryEncounterSettingKey(type))?.options).toHaveLength(2);
     }
+    expect(canReserveEncounter(MysteryEncounterType.FIELD_TRIP)).toBe(true);
+    expect(getMysteryEncounterEventSettings().find(s => s.key === getMysteryEncounterSettingKey(MysteryEncounterType.FIELD_TRIP))?.options).toHaveLength(3);
   });
 
   it("leaves Lost at Sea random when On and waits for a legal Sea wave when Scheduled", () => {

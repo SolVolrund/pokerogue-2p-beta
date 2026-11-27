@@ -154,6 +154,7 @@ export class Animation {
   public doSpray(
     transformationBaseBg: Phaser.GameObjects.Image,
     transformationContainer: Phaser.GameObjects.Container,
+    randomInt: (range: number) => number = randSeedInt,
   ): void {
     let f = 0;
 
@@ -163,10 +164,10 @@ export class Animation {
       onRepeat: () => {
         if (!f) {
           for (let i = 0; i < 8; i++) {
-            this.doSprayParticle(i, transformationBaseBg, transformationContainer);
+            this.doSprayParticle(i, transformationBaseBg, transformationContainer, randomInt);
           }
         } else if (f < 50) {
-          this.doSprayParticle(randSeedInt(8), transformationBaseBg, transformationContainer);
+          this.doSprayParticle(randomInt(8), transformationBaseBg, transformationContainer, randomInt);
         }
         f++;
       },
@@ -412,6 +413,7 @@ export class Animation {
     trigIndex: number,
     transformationBaseBg: Phaser.GameObjects.Image,
     transformationContainer: Phaser.GameObjects.Container,
+    randomInt: (range: number) => number,
   ): void {
     const initialX = transformationBaseBg.displayWidth / 2;
     const initialY = transformationBaseBg.displayHeight / 2;
@@ -420,8 +422,8 @@ export class Animation {
 
     let f = 0;
     let yOffset = 0;
-    const speed = 3 - randSeedInt(8);
-    const amp = 48 + randSeedInt(64);
+    const speed = 3 - randomInt(8);
+    const amp = 48 + randomInt(64);
 
     const particleTimer = globalScene.tweens.addCounter({
       repeat: -1,

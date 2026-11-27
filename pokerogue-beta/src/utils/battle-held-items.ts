@@ -83,7 +83,7 @@ export function canRestoreConsumedHeldItem(pokemon: Pokemon, data: BattleHeldIte
     const owner = globalScene.getPlayerIndexForPokemon(pokemon);
     if (owner === undefined || !globalScene.canReceiveCooldownHeldItem(getCooldownHeldItemId(item), owner)) return false;
   }
-  const existing = pokemon.getHeldItems().find(held => held.matchType(item));
+  const existing = pokemon.getHeldItems().find(held => held.match(item));
   return (existing?.getStackCount() ?? 0) < item.getMaxStackCount();
 }
 

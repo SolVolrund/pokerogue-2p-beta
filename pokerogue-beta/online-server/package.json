@@ -4,6 +4,6 @@
   "private": true,
   "type": "module",
   "engines": { "node": ">=24.9" },
-  "scripts": { "start": "node server.mjs", "test": "node --test server.test.mjs" },
+  "scripts": { "start": "node server.mjs", "test": "node --test server.test.mjs private-rewards.test.mjs" },
   "dependencies": { "ws": "^8.18.3" }
 }

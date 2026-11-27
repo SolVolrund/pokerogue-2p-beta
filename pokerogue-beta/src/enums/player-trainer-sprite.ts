@@ -38,6 +38,9 @@ export enum PlayerTrainerSprite {
   CALEM,
   ELIO,
   ASH_KETCHUM,
+  WINONA,
+  JANINE,
+  MISTY,
 }
 
 export interface PlayerTrainerSpriteOption {
@@ -364,6 +367,36 @@ export const PLAYER_TRAINER_SPRITE_OPTIONS: PlayerTrainerSpriteOption[] = [
     gender: PlayerGender.MALE,
     yOffset: -54,
   },
+  {
+    sprite: PlayerTrainerSprite.WINONA,
+    label: "Winona",
+    artist: "gopokenohito",
+    atlasKey: "winona_back",
+    backAtlasFile: "winona_pb_gopokenohito",
+    pokeballAtlasFile: "winona_pb_gopokenohito",
+    gender: PlayerGender.FEMALE,
+    yOffset: -54,
+  },
+  {
+    sprite: PlayerTrainerSprite.JANINE,
+    label: "Janine",
+    artist: "mid117",
+    atlasKey: "janine_back",
+    backAtlasFile: "janine_pb_mid117",
+    pokeballAtlasFile: "janine_pb_mid117",
+    gender: PlayerGender.FEMALE,
+    yOffset: -54,
+  },
+  {
+    sprite: PlayerTrainerSprite.MISTY,
+    label: "Misty",
+    artist: "mid117",
+    atlasKey: "misty_back",
+    backAtlasFile: "misty_pb_mid_117",
+    pokeballAtlasFile: "misty_pb_mid_117",
+    gender: PlayerGender.FEMALE,
+    yOffset: -54,
+  },
 ];
 
 // CPU-only appearances must load and round-trip as run identities, but aren't player costumes.
@@ -379,7 +412,7 @@ export const ALL_TRAINER_SPRITE_OPTIONS: PlayerTrainerSpriteOption[] = [
     scale: 0.5,
     yOffset: -54,
   },
-];
+].sort((a, b) => a.sprite - b.sprite);
 
 export const PLAYER_BOY_TRAINER_SPRITES: PlayerTrainerSprite[] = [
   PlayerTrainerSprite.BASE_BOY,
@@ -417,6 +450,9 @@ export const PLAYER_GIRL_TRAINER_SPRITES: PlayerTrainerSprite[] = [
   PlayerTrainerSprite.JASMINE,
   PlayerTrainerSprite.ACEROLA,
   PlayerTrainerSprite.VALERIE,
+  PlayerTrainerSprite.WINONA,
+  PlayerTrainerSprite.JANINE,
+  PlayerTrainerSprite.MISTY,
   PlayerTrainerSprite.JOY,
   PlayerTrainerSprite.KRIS,
   PlayerTrainerSprite.MAY,
@@ -453,6 +489,9 @@ const PLAYER_TRAINER_FRONT_SPRITE_KEYS: Record<PlayerTrainerSprite, string> = {
   [PlayerTrainerSprite.BROCK]: "brock",
   [PlayerTrainerSprite.ACEROLA]: "acerola",
   [PlayerTrainerSprite.VALERIE]: "valerie",
+  [PlayerTrainerSprite.WINONA]: "winona",
+  [PlayerTrainerSprite.JANINE]: "janine",
+  [PlayerTrainerSprite.MISTY]: "misty",
   [PlayerTrainerSprite.JOY]: "joy",
   [PlayerTrainerSprite.KRIS]: "kris",
   [PlayerTrainerSprite.RED]: "red",

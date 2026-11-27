@@ -2,6 +2,7 @@ import { CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES } from "#app/constants";
 import type { PlayerIndex } from "#app/battle-scene";
 import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
+import { privatePartyBallot } from "#mystery-encounters/private-party-ballot";
 import { getPokemonNameWithAffix } from "#app/messages";
 import { modifierTypes } from "#data/data-lists";
 import { BattlerTagType } from "#enums/battler-tag-type";
@@ -323,6 +324,18 @@ function buildTeleportingHijinksPlayerOptions(playerIndex: PlayerIndex): Mystery
 export const TeleportingHijinksEncounter: MysteryEncounter = MysteryEncounterBuilder.withEncounterType(
   MysteryEncounterType.TELEPORTING_HIJINKS,
 )
+  .withPrivateOpeningBallot(privatePartyBallot<TeleportingHijinksChoice>({
+    options: buildTeleportingHijinksPlayerOptions,
+    prepareMenu: setTeleportingHijinksPlayerOptionTokens,
+    choices: playerIndex => {
+      const helperPokemon = getMachineInterfacePokemon(playerIndex);
+      return ([1, 2, 3] as const).map(optionIndex => ({
+        optionIndex, value: { playerIndex, optionIndex,
+          ...(optionIndex === 2 && helperPokemon ? { helperPokemon } : {}) },
+      }));
+    },
+    accept: choices => Object.assign(getTeleportingHijinksData(), { choices, skipSelectedDialogueOnce: true }),
+  }))
   .withEncounterTier(MysteryEncounterTier.COMMON)
   .withSceneWaveRangeRequirement(...CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES)
   .withSceneRequirement(new WaveModulusRequirement([2, 3, 4], 10)) // Must be in first 3 waves after boss wave

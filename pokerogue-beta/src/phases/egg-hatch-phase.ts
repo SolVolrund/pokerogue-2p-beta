@@ -67,6 +67,7 @@ export class EggHatchPhase extends Phase {
   /** The sound effect being played when the egg is hatched */
   private evolutionBgm: BackgroundMusic | null;
   private eggLapsePhase: EggLapsePhase;
+  private ending = false;
 
   constructor(hatchScene: EggLapsePhase, egg: Egg, eggsToHatchCount: number, playerIndex: PlayerIndex = 0) {
     super();
@@ -80,7 +81,7 @@ export class EggHatchPhase extends Phase {
     super.start();
 
     if (globalScene.twoPlayerMode) {
-      globalScene.setActivePlayerIndex(this.playerIndex);
+      globalScene.waitForPlayerSideProgressionInput(this.playerIndex);
     }
 
     // Hide previous candy bar if it exists
@@ -235,14 +236,24 @@ export class EggHatchPhase extends Phase {
   }
 
   end() {
+    if (this.ending) {
+      return;
+    }
+    this.ending = true;
+    this.pokemon?.destroy();
+    this.eggHatchOverlay?.destroy();
     if (globalScene.phaseManager.hasPhaseOfType("EggHatchPhase")) {
-      this.eggHatchHandler.clear();
+      this.eggHatchHandler?.clear();
+      this.eggLapsePhase.restoreActivePlayer();
+      super.end();
     } else {
       globalScene.time.delayedCall(250, () => globalScene.setModifiersVisible(true));
+      // Clear the final hatch before an option overlay can take ownership of the UI.
+      globalScene.ui.setModeForceTransition(UiMode.MESSAGE).then(() => {
+        this.eggLapsePhase.restoreActivePlayer();
+        super.end();
+      });
     }
-    this.pokemon?.destroy();
-    this.eggLapsePhase.restoreActivePlayer();
-    super.end();
   }
 
   /**

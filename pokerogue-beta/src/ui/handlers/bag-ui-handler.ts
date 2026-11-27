@@ -32,6 +32,9 @@ import {
   withdrawBagItem,
 } from "#utils/item-bag";
 import i18next from "i18next";
+import type { PrivateRewardPhase } from "#phases/private-reward-phase";
+
+export interface BagViewState { pocket: number; column: number; selections: number[]; scrollOffsets: number[] }
 
 const POCKETS = ["balls", "held", "berries", "key", "medicine", "tms"] as const;
 type BagPocket = (typeof POCKETS)[number];
@@ -96,6 +99,9 @@ export class BagUiHandler extends UiHandler {
   private selections = [0, 0];
   private scrollOffsets = [0, 0];
   private pending: { item: PokemonHeldItemModifier; quantity: number; maximum: number; column: number } | undefined;
+  private privateReward: PrivateRewardPhase | undefined;
+  private rewardRevision = 0;
+  private menuRevision = 0;
 
   constructor() {
     super(UiMode.BAG);
@@ -179,18 +185,22 @@ export class BagUiHandler extends UiHandler {
   }
 
   show(args: any[]): boolean {
-    const [owner, pokemon, onClose] = args as [PlayerIndex, PlayerPokemon, (() => void) | undefined];
+    const [owner, pokemon, onClose, view] = args as [PlayerIndex, PlayerPokemon, (() => void) | undefined, BagViewState?];
     if (!globalScene.getActivePlayerIndexes().includes(owner) || !globalScene.getPlayerParty(owner).includes(pokemon)) {
       return false;
     }
     super.show(args);
+    const phase = globalScene.phaseManager.getCurrentPhase();
+    this.privateReward = phase.is("PrivateRewardPhase") ? phase : undefined;
+    this.rewardRevision = this.privateReward?.rewardRevision ?? 0;
+    this.menuRevision++;
     this.playerIndex = owner;
     this.pokemon = pokemon;
     this.onClose = onClose;
-    this.pocket = 1;
-    this.column = 0;
-    this.selections = [0, 0];
-    this.scrollOffsets = [0, 0];
+    this.pocket = view?.pocket ?? 1;
+    this.column = view?.column ?? 0;
+    this.selections = view?.selections.slice() ?? [0, 0];
+    this.scrollOffsets = view?.scrollOffsets.slice() ?? [0, 0];
     this.pending = undefined;
     this.container.setVisible(true);
     this.getUi().bringToTop(this.container);
@@ -392,7 +402,7 @@ export class BagUiHandler extends UiHandler {
   }
 
   processInput(button: Button): boolean {
-    if (!this.active) {
+    if (!this.isCurrentMenu()) {
       return false;
     }
     if (this.pending) {
@@ -403,6 +413,11 @@ export class BagUiHandler extends UiHandler {
         this.pending.quantity = Math.max(1, Math.min(this.pending.maximum, this.pending.quantity + delta));
       } else if (button === Button.ACTION || button === Button.SUBMIT) {
         const { item, quantity, column } = this.pending;
+        if (this.privateReward) {
+          const success = this.privateReward.manageHeldItems(column ? "deposit" : "withdraw", this.pokemon.id, [{ item, quantity }]);
+          if (!success) { this.getUi().playError(); this.pending = undefined; this.render(); }
+          return success;
+        }
         const success = column
           ? depositBagItem(this.playerIndex, this.pokemon, item, quantity)
           : withdrawBagItem(this.playerIndex, this.pokemon, item, quantity);
@@ -462,13 +477,19 @@ export class BagUiHandler extends UiHandler {
     if (!type) {
       return;
     }
+    const revision = this.menuRevision;
+    const alive = () => this.isCurrentMenu() && revision === this.menuRevision;
     const close = () => {
+      if (!alive()) return false;
       void this.getUi()
         .revertMode()
         .then(() => this.render());
       return true;
     };
     const apply = (moveIndex?: number) => {
+      if (!alive()) return false;
+      if (this.privateReward) return this.privateReward.submitInventory({ kind: "bag-medicine", revision: this.rewardRevision,
+        pokemonId: this.pokemon.id, typeId: medicine.typeId, ...(moveIndex === undefined ? {} : { moveIndex }) });
       if (!useBagMedicine(this.playerIndex, this.pokemon, medicine, moveIndex)) {
         return false;
       }
@@ -496,11 +517,17 @@ export class BagUiHandler extends UiHandler {
       return;
     }
     const ui = this.getUi();
+    const revision = this.menuRevision;
+    const alive = () => this.isCurrentMenu() && revision === this.menuRevision;
     const cancel = () => {
+      if (!alive()) return false;
       void ui.revertMode().then(() => this.render());
       return true;
     };
     const apply = () => {
+      if (!alive()) return false;
+      if (this.privateReward) return this.privateReward.submitInventory({ kind: "bag-tm", revision: this.rewardRevision,
+        pokemonId: this.pokemon.id, moveId: tm.moveId });
       if (!canUseBagTm(this.playerIndex, this.pokemon, tm)) {
         return false;
       }
@@ -543,6 +570,16 @@ export class BagUiHandler extends UiHandler {
     };
   }
 
+  getViewState(): BagViewState {
+    return { pocket: this.pocket, column: this.column, selections: this.selections.slice(), scrollOffsets: this.scrollOffsets.slice() };
+  }
+
+  private isCurrentMenu(): boolean {
+    return this.active && (!this.privateReward || (globalScene.phaseManager.getCurrentPhase() === this.privateReward
+      && this.privateReward.canManageItems && this.privateReward.rewardRevision === this.rewardRevision
+      && this.privateReward.seat === this.playerIndex));
+  }
+
   getTwoPlayerInputContextPromptState(): Record<string, unknown> {
     return { playerIndex: this.playerIndex, pokemonId: this.pokemon?.id };
   }
@@ -557,6 +594,7 @@ export class BagUiHandler extends UiHandler {
 
   clear(): void {
     super.clear();
+    this.menuRevision++;
     this.container.setVisible(false);
     this.cursorObj.setVisible(false);
     this.pending = undefined;

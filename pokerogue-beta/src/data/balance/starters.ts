@@ -12,6 +12,8 @@ export const FRIENDSHIP_GAIN_FROM_BATTLE = 3;
 export const FRIENDSHIP_GAIN_FROM_RARE_CANDY = 6;
 /** The amount of friendship lost upon fainting. */
 export const FRIENDSHIP_LOSS_FROM_FAINT = 5;
+/** Minimum friendship for immediate or end-of-turn affection revival. */
+export const BOND_REVIVE_MIN_FRIENDSHIP = 245;
 /** The minimum friendship value for enemy trainers at wave 1. */
 export const TRAINER_MIN_FRIENDSHIP = 50;
 /** The wave at which enemy trainers reach the maximum friendship value of 255. */

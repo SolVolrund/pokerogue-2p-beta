@@ -8,7 +8,6 @@ const unavailable = new Set([
   MysteryEncounterType.DEJA_VU,
   MysteryEncounterType.GTS_MALFUNCTION,
   MysteryEncounterType.FARAWAY_ISLAND_TREASURE,
-  MysteryEncounterType.FIELD_TRIP,
 ]);
 
 export function isReservableEncounter(value: unknown): value is MysteryEncounterType {

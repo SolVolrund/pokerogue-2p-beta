@@ -3,7 +3,7 @@ import { KURT_OFFER_POOL, designBagFrame, designBattleFrame } from "#data/ball-d
 import { modifierTypes } from "#data/data-lists";
 import { Gender } from "#data/gender";
 import { Status } from "#data/status-effect";
-import { getPokeballAtlasKey, getPokeballCatchMultiplier, getPokeballCatchRate, getPokeballDescription } from "#data/pokeball";
+import { getPokeballAtlasKey, getPokeballCatchMultiplier, getPokeballCatchRate, getPokeballDescription, getPokeballDisplayName } from "#data/pokeball";
 import { BattleType } from "#enums/battle-type";
 import { AbilityId } from "#enums/ability-id";
 import { BiomeId } from "#enums/biome-id";
@@ -13,6 +13,7 @@ import { PokeballType } from "#enums/pokeball";
 import { SpeciesId } from "#enums/species-id";
 import { StatusEffect } from "#enums/status-effect";
 import { TrainerSlot } from "#enums/trainer-slot";
+import { UiMode } from "#enums/ui-mode";
 import { PlayerPokemon, Pokemon } from "#field/pokemon";
 import { PokemonMove } from "#moves/pokemon-move";
 import { PokemonData } from "#system/pokemon-data";
@@ -21,7 +22,9 @@ import * as Dialogue from "#mystery-encounters/encounter-dialogue-utils";
 import * as Phases from "#mystery-encounters/encounter-phase-utils";
 import * as Menus from "#mystery-encounters/encounter-player-utils";
 import { MysteryEncounter } from "#mystery-encounters/mystery-encounter";
+import { MysteryEncounterPhase } from "#phases/mystery-encounter-phases";
 import { GameManager } from "#test/framework/game-manager";
+import { randSeedShuffle } from "#utils/common";
 import { getPokemonSpecies } from "#utils/pokemon-utils";
 import { readFileSync } from "node:fs";
 import Phaser from "phaser";
@@ -62,7 +65,7 @@ describe("Capture Customizer", () => {
 
   it("offers three different designs once per run and has art and descriptions for every candidate", () => {
     expect(encounter.maxAllowedEncounters).toBe(1);
-    expect(new Set(encounter.misc.offers).size).toBe(3);
+    expect(new Set(encounter.misc.offers[0]).size).toBe(3);
     expect(encounter.options).toHaveLength(4);
     const frames = (path: string): Set<string> =>
       new Set(
@@ -72,7 +75,7 @@ describe("Capture Customizer", () => {
       );
     const throws = frames("assets/images/pb.json");
     const icons = frames("assets/images/items/kurt/kurt_ball_icons.json");
-    for (const [index, design] of encounter.misc.offers.entries()) {
+    for (const [index, design] of encounter.misc.offers[0].entries()) {
       expect(encounter.options[index].dialogue?.buttonIcon?.()).toEqual({ texture: "pb", frame: designBattleFrame(design) });
     }
     expect(encounter.options[3].dialogue?.buttonIcon).toBeUndefined();
@@ -83,6 +86,81 @@ describe("Capture Customizer", () => {
     }
   });
 
+  it.each([1, 2, 3] as const)("rolls three offers per player deterministically for %i players", count => {
+    const scene = game.scene;
+    scene.configureTwoPlayerMode(count > 1, 6, false, count);
+    const players = Menus.getMysteryEncounterPlayerIndexes();
+    Phaser.Math.RND.sow(["kurt-per-player-offers"]);
+    const initialRng = Phaser.Math.RND.state();
+    const expected = Object.fromEntries(players.map(player => [player, randSeedShuffle([...KURT_OFFER_POOL]).slice(0, 3)]));
+    const expectedRng = Phaser.Math.RND.state();
+    for (const localSeat of players) {
+      scene.twoPlayerLocalInputSeat = localSeat;
+      Phaser.Math.RND.state(initialRng);
+      encounter.onInit!();
+      expect(encounter.misc.offers).toEqual(expected);
+      expect(Phaser.Math.RND.state()).toBe(expectedRng);
+      expect(encounter.misc.choices).toEqual({});
+    }
+    for (const offers of Object.values(expected)) {
+      expect(offers).toHaveLength(3);
+      expect(new Set(offers).size).toBe(3);
+    }
+    // This fixed seed yields distinct sets, catching accidental reuse of player one's roll.
+    expect(new Set(Object.values(expected).map(offers => [...offers].sort().join(","))).size).toBe(count);
+  });
+
+  it("keeps private labels, icons and descriptions tied to each owner's offers without rerolling", () => {
+    const scene = game.scene;
+    const ballot = encounter.privateOpeningBallot!;
+    const rng = Phaser.Math.RND.state();
+    const data = JSON.stringify(encounter.misc);
+    const tokens = { ...encounter.dialogueTokens };
+    scene.setActivePlayerIndex(2);
+    for (const owner of [2, 0, 1, 2, 1, 0] as const) {
+      const options = ballot.menu!(owner).overrideOptions!;
+      expect(options).toHaveLength(4);
+      for (const [slot, design] of encounter.misc.offers[owner].entries()) {
+        expect(Dialogue.getEncounterText(options[slot].dialogue?.buttonLabel)).toBe(getPokeballDisplayName(base, design));
+        expect(Dialogue.getEncounterText(options[slot].dialogue?.buttonTooltip)).toContain(getPokeballDescription(base, design));
+        expect(options[slot].dialogue?.buttonIcon?.()).toEqual({ texture: "pb", frame: designBattleFrame(design) });
+      }
+      expect(options[3].dialogue?.buttonIcon).toBeUndefined();
+    }
+    expect(Phaser.Math.RND.state()).toBe(rng);
+    expect(JSON.stringify(encounter.misc)).toBe(data);
+    expect(encounter.dialogueTokens).toEqual(tokens);
+    expect(scene.activePlayerIndex).toBe(2);
+  });
+
+  it("keeps restricted players' current design and inventory when committing private choices", async () => {
+    vi.spyOn(game.scene, "canPlayerReceivePokeballRewards").mockImplementation(player => player !== 1);
+    game.scene.getPlayerState(1).ballDesign = "luxury";
+    const before = game.scene.getPlayerPokeballCounts(1)[base];
+    encounter.privateOpeningBallot!.accept([0, 0, 0], [0, 1, 2]);
+    await encounter.options[0].onOptionPhase();
+    expect(game.scene.getPlayerState(0).ballDesign).toBe(encounter.misc.offers[0][0]);
+    expect(game.scene.getPlayerState(1).ballDesign).toBe("luxury");
+    expect(game.scene.getPlayerPokeballCounts(1)[base]).toBe(before);
+    expect(game.scene.getPlayerState(2).ballDesign).toBe(encounter.misc.offers[2][0]);
+  });
+
+  it("uses sequential per-player menus when the relay lacks player-specific private ballots", () => {
+    const scene = game.scene;
+    scene.privateTurnSelection = true;
+    Object.defineProperties(scene.uiInputs, {
+      privateContestSeats: { configurable: true, value: 3 },
+      privateEventVotesEnabled: { configurable: true, value: true },
+      privateEventVotesV2Enabled: { configurable: true, value: false },
+    });
+    const ui = vi.spyOn(scene.ui, "setMode").mockResolvedValue();
+    const push = vi.spyOn(scene.phaseManager, "pushPhase").mockImplementation(() => {});
+    expect(encounter.acceptPrivateChoices).toBeUndefined();
+    new MysteryEncounterPhase().start();
+    expect(push).not.toHaveBeenCalled();
+    expect(ui).toHaveBeenCalledWith(UiMode.MYSTERY_ENCOUNTER, undefined);
+  });
+
   it("keeps a solo player's design on newly caught Pokémon without painting older catches", async () => {
     game.scene.twoPlayerMode = false;
     const counts = game.scene.getPlayerPokeballCounts();
@@ -90,7 +168,7 @@ describe("Capture Customizer", () => {
     expect(await encounter.options[1].onPreOptionPhase!()).toBe(true);
     await encounter.options[1].onOptionPhase();
     expect(counts[base]).toBe(14);
-    const design = encounter.misc.offers[1];
+    const design = encounter.misc.offers[0][1];
     const caught = game.scene
       .addEnemyPokemon(getPokemonSpecies(SpeciesId.MAGIKARP), 20, TrainerSlot.NONE)
       .addToParty(base)!;
@@ -307,7 +385,7 @@ describe("Capture Customizer", () => {
     expect(await encounter.options[3].onPreOptionPhase!()).toBe(true);
     await encounter.options[3].onOptionPhase();
     expect(game.scene.getPlayerState(0).ballDesign).toBeUndefined();
-    expect(game.scene.getPlayerState(1).ballDesign).toBe(encounter.misc.offers[1]);
+    expect(game.scene.getPlayerState(1).ballDesign).toBe(encounter.misc.offers[1][1]);
     expect(game.scene.getPlayerPokeballCounts(1)[base]).toBe(before + 10);
     expect(game.scene.getPlayerPokeballCounts(2)[base]).toBe(restricted);
     expect(game.scene.getPlayerState(2).ballDesign).toBeUndefined();
@@ -320,12 +398,18 @@ describe("Capture Customizer", () => {
     game.scene.getPlayerPokeballCounts(2)[base] = 12;
     const ultra = game.scene.getPlayerPokeballCounts(0)[PokeballType.ULTRA_BALL];
     expect(await encounter.options[0].onPreOptionPhase!()).toBe(false);
+    for (const [slot, design] of encounter.misc.offers[1].entries()) {
+      const nextOption = menu.mock.calls[0][0].overrideOptions![slot];
+      expect(Dialogue.getEncounterText(nextOption.dialogue?.buttonLabel)).toBe(getPokeballDisplayName(base, design));
+      expect(Dialogue.getEncounterText(nextOption.dialogue?.buttonTooltip)).toContain(getPokeballDescription(base, design));
+      expect(nextOption.dialogue?.buttonIcon?.()).toEqual({ texture: "pb", frame: designBattleFrame(design) });
+    }
     expect(await menu.mock.calls[0][0].overrideOptions![2].onPreOptionPhase!()).toBe(false);
     expect(await menu.mock.calls[1][0].overrideOptions![3].onPreOptionPhase!()).toBe(true);
     await encounter.options[3].onOptionPhase();
     await encounter.options[3].onOptionPhase();
     const owners = game.scene.getActivePlayerIndexes();
-    const expected = [encounter.misc.offers[0], encounter.misc.offers[2], undefined];
+    const expected = [encounter.misc.offers[0][0], encounter.misc.offers[1][2], undefined];
     expect(owners.map(p => game.scene.getPlayerState(p).ballDesign)).toEqual(expected);
     expect(owners.map(p => game.scene.getPlayerPokeballCounts(p)[base])).toEqual([10, 99, 12]);
     expect(game.scene.getPlayerPokeballCounts(0)[PokeballType.ULTRA_BALL]).toBe(ultra);

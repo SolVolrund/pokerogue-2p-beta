@@ -206,7 +206,8 @@ export class MoveEffectPhase extends PokemonPhase {
       || move.getAttrs("MoveEffectAttr").some(attr => attr.trigger === MoveEffectTrigger.POST_TARGET)
     ) {
       const moveTargets = this.getTargets();
-      const targetsForAnimation = moveTargets.length > 0 ? moveTargets : [user];
+      // Yes has one fullscreen sequence, regardless of how many battlers it hits.
+      const targetsForAnimation = move.id !== MoveId.YES && moveTargets.length > 0 ? moveTargets : [user];
       let animationsLeft = targetsForAnimation.length;
 
       for (const target of targetsForAnimation) {

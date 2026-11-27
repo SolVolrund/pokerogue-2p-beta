@@ -20,7 +20,8 @@ import { PartyOption, PartyUiMode } from "#ui/party-ui-handler";
 import { getAiEmergencyRepositionTarget } from "#utils/ai-targeting";
 import { chooseTrainerMedicine } from "#utils/battle-medicine-ai";
 import { getAvailableTrainerMedicine, getEnemyRecoveryItem } from "#utils/enemy-trainer-medicine";
-import { getPlannerRepositionTarget, getPlannerSwitchIndex } from "#utils/battle-planner-ai";
+import { getPlannerRepositionPlan, getPlannerSwitchIndex } from "#utils/battle-planner-ai";
+import { hasPlannerRepositionCommand, queuePlannerReposition } from "#utils/planner-reposition";
 import { isMysteryEncounterSwitchProtectedPokemon } from "#utils/mystery-encounter-switch-protection";
 import { getZMoveForPokemonMove, shouldSpendZMoveForTurnMove } from "#utils/z-move-utils";
 
@@ -85,6 +86,10 @@ export class EnemyCommandPhase extends FieldPhase {
       return;
     }
 
+    if (hasPlannerRepositionCommand(enemyPokemon)) {
+      return this.end();
+    }
+
     const moveLocked = enemyPokemon.getMoveQueue().length > 0;
     const emergencyPosition = !moveLocked && !this.skipTurn ? getAiEmergencyRepositionTarget(enemyPokemon) : undefined;
     if (!globalScene.isVsLaneBattle() && emergencyPosition !== undefined) {
@@ -99,21 +104,12 @@ export class EnemyCommandPhase extends FieldPhase {
 
     const usePlannerAi = globalScene.plannerAiEnabled && enemyPokemon.aiType === AiType.PLANNER;
     if (!moveLocked && !globalScene.isVsLaneBattle() && !this.skipTurn && usePlannerAi) {
-      const allyAlreadyRepositioning = globalScene.getEnemyField().some((fieldPokemon, fieldIndex) => {
-        if (fieldPokemon === enemyPokemon) {
-          return false;
-        }
-
-        return battle.turnCommands[globalScene.getEnemyBattlerIndex(fieldIndex)]?.command === Command.REPOSITION;
-      });
-      const repositionTarget = getPlannerRepositionTarget(enemyPokemon, allyAlreadyRepositioning);
-      if (repositionTarget !== undefined) {
-        battle.turnCommands[globalScene.getEnemyBattlerIndex(this.fieldIndex)] = {
-          command: Command.REPOSITION,
-          cursor: repositionTarget,
-          skip: this.skipTurn,
-        };
-
+      const reposition = getPlannerRepositionPlan(
+        enemyPokemon,
+        pokemon => pokemon.isEnemy() && pokemon.aiType === AiType.PLANNER && !this.shouldAskEnemyPlayerForCommand(pokemon),
+      );
+      if (reposition) {
+        queuePlannerReposition(reposition);
         return this.end();
       }
     }

@@ -50,6 +50,7 @@ import { getTrainerSlotForFieldIndex } from "#enums/trainer-slot";
 import { TrainerVariant } from "#enums/trainer-variant";
 import { UiMode } from "#enums/ui-mode";
 import { Unlockables } from "#enums/unlockables";
+import { getDefeatedFinalBosses, normalizeFinalBossPool } from "#utils/final-boss-settings";
 import { ArenaTagAddedEvent, TerrainChangedEvent, WeatherChangedEvent } from "#events/arena";
 import type { EnemyPokemon, PlayerPokemon, Pokemon } from "#field/pokemon";
 // biome-ignore lint/performance/noNamespaceImport: Something weird is going on here and I don't want to touch it
@@ -64,6 +65,7 @@ import { GameStats } from "#system/game-stats";
 import { ModifierData as PersistentModifierData } from "#system/modifier-data";
 import { restoreBagItems, restoreBagMedicines, restoreBagTms } from "#utils/item-bag";
 import { PokemonData } from "#system/pokemon-data";
+import { isRevealedPenPalMew } from "#utils/pen-pal-identity";
 import type { PokeballType } from "#enums/pokeball";
 import { readBallDesign } from "#data/ball-design";
 import { RibbonData } from "#system/ribbons/ribbon-data";
@@ -221,6 +223,7 @@ export class GameData {
 
   public voucherUnlocks: VoucherUnlocks;
   public computerPartnerUnlocks: Partial<Record<ComputerPartnerKey, number>>;
+  public defeatedFinalBosses: SpeciesId[] = [];
   public computerPartnerProgress: Partial<Record<ComputerPartnerKey, ComputerPartnerProgressData>>;
   public dejaVuGhosts: Partial<Record<string, DejaVuGhostData>>;
   public voucherCounts: VoucherCounts;
@@ -296,6 +299,7 @@ export class GameData {
       achvUnlocks: this.achvUnlocks,
       voucherUnlocks: this.voucherUnlocks,
       computerPartnerUnlocks: this.computerPartnerUnlocks,
+      defeatedFinalBosses: getDefeatedFinalBosses(this),
       computerPartnerProgress: this.computerPartnerProgress,
       dejaVuGhosts: this.dejaVuGhosts,
       voucherCounts: this.voucherCounts,
@@ -487,6 +491,8 @@ export class GameData {
       }
     }
 
+    // Loading replaces the profile; progress reconciliation belongs to saveAll's explicit merge.
+    this.achvUnlocks = {};
     if (systemData.achvUnlocks) {
       for (const a of Object.keys(systemData.achvUnlocks)) {
         if (Object.hasOwn(achvs, a)) {
@@ -503,6 +509,7 @@ export class GameData {
       this.unlocks[Unlockables.ENDLESS_MODE] = true;
     }
 
+    this.voucherUnlocks = {};
     if (systemData.voucherUnlocks) {
       for (const v of Object.keys(systemData.voucherUnlocks)) {
         if (Object.hasOwn(vouchers, v)) {
@@ -511,6 +518,9 @@ export class GameData {
       }
     }
 
+    this.defeatedFinalBosses = getDefeatedFinalBosses(systemData);
+
+    this.computerPartnerUnlocks = {};
     if (systemData.computerPartnerUnlocks) {
       for (const key of COMPUTER_PARTNER_KEYS) {
         if (Object.hasOwn(systemData.computerPartnerUnlocks, key)) {
@@ -700,6 +710,10 @@ export class GameData {
     GameData.mergeGameStatsProgress(target.gameStats, source.gameStats);
     target.eggGenerationCount = Math.max(target.eggGenerationCount ?? 0, source.eggGenerationCount ?? 0);
     GameData.mergeBooleanUnlocks(target.unlocks, source.unlocks);
+    target.defeatedFinalBosses = getDefeatedFinalBosses({
+      unlocks: target.unlocks,
+      defeatedFinalBosses: [...getDefeatedFinalBosses(target), ...getDefeatedFinalBosses(source)],
+    });
     GameData.mergeTimestampUnlocks(target.achvUnlocks, source.achvUnlocks);
     GameData.mergeTimestampUnlocks(target.voucherUnlocks, source.voucherUnlocks);
 
@@ -1607,6 +1621,7 @@ export class GameData {
       mysteryEncounterType: globalScene.currentBattle.mysteryEncounter?.encounterType
         ?? globalScene.currentBattle.mysteryEncounterType ?? -1,
       mysteryEncounterSaveData: globalScene.mysteryEncounterSaveData,
+      finalBossPool: [...globalScene.finalBossPool],
       seasonalEncounters: globalScene.seasonalEncounters,
       playerFaints: globalScene.arena.playerFaints,
     } as SessionSaveData;
@@ -1870,6 +1885,7 @@ export class GameData {
     globalScene.updateScoreText();
 
     globalScene.mysteryEncounterSaveData = new MysteryEncounterSaveData(fromSession.mysteryEncounterSaveData);
+    globalScene.finalBossPool = normalizeFinalBossPool(fromSession.finalBossPool, globalScene.twoPlayerVsMode);
     globalScene.seasonalEncounters = new SeasonalEncounterState(fromSession.seasonalEncounters);
     globalScene.unownCrystalMollyAppeared = fromSession.unownCrystalMollyAppeared ?? false;
     await globalScene.loadBiomeAssets(fromSession.arena.biome);
@@ -1892,6 +1908,10 @@ export class GameData {
         e,
         fromSession.trainer?.variant === TrainerVariant.DOUBLE,
       ) as EnemyPokemon;
+      // Finale clones are wild battlers, but still need their saved trainer lanes.
+      if (battle.isClassicFinalBoss && enemyData.trainerSlot !== undefined) {
+        enemyPokemon.trainerSlot = enemyData.trainerSlot;
+      }
       battle.enemyParty[e] = enemyPokemon;
       savedHp.set(enemyPokemon, enemyData.hp);
       if (battleType === BattleType.WILD) {
@@ -1902,6 +1922,19 @@ export class GameData {
     });
     battle.mewtwoFinalBossState =
       fromSession.mewtwoFinalBossState ?? this.recoverMewtwoFinalBossStateFromLoadedBattle();
+    if (battle.mewtwoFinalBossState) {
+      const lanes = [...battle.mewtwoFinalBossState.lanes].sort((a, b) => a.fieldIndex - b.fieldIndex);
+      battle.classicFinalBossSpeciesId = SpeciesId.MEWTWO;
+      battle.playerFieldOwners = lanes.map(lane => lane.playerIndex);
+      battle.double = lanes.length > 1;
+      for (const lane of lanes) {
+        for (const pokemon of battle.enemyParty) {
+          if (lane.clonePokemonIds.includes(pokemon.id)) {
+            pokemon.trainerSlot = lane.trainerSlot;
+          }
+        }
+      }
+    }
 
     // #region Arena stuff
     const {
@@ -2904,7 +2937,7 @@ export class GameData {
   }
 
   setPokemonSeen(pokemon: Pokemon, incrementCount = true, trainer = false): void {
-    if (pokemon.isBioInstabilityEevee()) {
+    if (pokemon.isBioInstabilityEevee() || isRevealedPenPalMew(pokemon)) {
       return;
     }
     // Some Mystery Encounters block updates to these stats
@@ -2949,7 +2982,7 @@ export class GameData {
     fromEgg = false,
     showMessage = true,
   ): Promise<boolean> {
-    if (pokemon.isBioInstabilityEevee()) {
+    if (pokemon.isBioInstabilityEevee() || isRevealedPenPalMew(pokemon)) {
       return false;
     }
     // If incrementCount === false (not a catch scenario), only update the pokemon's dex data if the Pokemon has already been marked as caught in dex
@@ -3254,6 +3287,7 @@ export class GameData {
   }
 
   public recordComputerPartnerPokemonCaught(key: ComputerPartnerKey, pokemon: Pokemon, fromEgg = false): void {
+    if (isRevealedPenPalMew(pokemon)) return;
     const speciesId = pokemon.species.getRootSpeciesId(true);
     const species = getPokemonSpecies(speciesId);
     const dexEntry = this.getComputerPartnerDexProgressEntry(key, speciesId);

@@ -12,6 +12,7 @@ export class ModifierData {
   public stackCount: number;
 
   public className: string;
+  public penPalGift: string | undefined;
   public recoverableBattleTransfer: { pokemonId: number; playerIndex: number } | undefined;
 
   constructor(source: PersistentModifier | any, player: boolean) {
@@ -28,6 +29,7 @@ export class ModifierData {
     this.args = sourceModifier ? sourceModifier.getArgs() : source.args || [];
     this.stackCount = source.stackCount;
     this.className = sourceModifier ? sourceModifier.constructor.name : source.className;
+    this.penPalGift = typeof source.penPalGift === "string" ? source.penPalGift : undefined;
     // The old berry generator overwrote Mirror Herb's type ID when it rolled one.
     if (this.className === "MirrorHerbModifier" && this.typeId === "BERRY") {
       this.typeId = "MIRROR_HERB";
@@ -68,6 +70,10 @@ export class ModifierData {
       ) as PersistentModifier;
 
       if (ret instanceof PokemonHeldItemModifier) {
+        ret.penPalGift = this.penPalGift;
+        if (ret.penPalGift) {
+          ret.isTransferable = false;
+        }
         ret.recoverableBattleTransfer = this.recoverableBattleTransfer
           ? { ...this.recoverableBattleTransfer }
           : undefined;

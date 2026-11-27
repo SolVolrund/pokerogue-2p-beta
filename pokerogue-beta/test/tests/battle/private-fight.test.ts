@@ -1,4 +1,6 @@
 import { MoveId } from "#enums/move-id";
+import { moveEditKey } from "#utils/private-move-edits";
+import type { PrivateRewardController } from "#utils/private-rewards";
 import { BattlerIndex } from "#enums/battler-index";
 import { MoveUseMode } from "#enums/move-use-mode";
 import { TerrainType } from "#data/terrain";
@@ -28,6 +30,9 @@ import * as moveUtils from "#moves/move-utils";
 import type { PrivateTurnPick, PrivateTurnBatch, ReviewPrivateTurn } from "#utils/private-turn";
 import { canPlanPrivateTurn } from "#phases/turn-init-phase";
 import { BattleType } from "#enums/battle-type";
+import { MysteryEncounterMode } from "#enums/mystery-encounter-mode";
+import { MysteryEncounter } from "#mystery-encounters/mystery-encounter";
+import { PalletExhibitionEncounter } from "#mystery-encounters/pallet-exhibition-encounter";
 import { FieldPosition } from "#enums/field-position";
 import { AttemptCapturePhase } from "#phases/attempt-capture-phase";
 import { EnemyCommandPhase } from "#phases/enemy-command-phase";
@@ -44,6 +49,63 @@ import { beforeAll, expect, it, onTestFinished, vi } from "vitest";
 
 let phaser: Phaser.Game;
 beforeAll(() => { phaser = new Phaser.Game({ type: Phaser.HEADLESS }); });
+
+it.each([2, 3] as const)("refreshes reordered battle slots and replays the intended attack (%i players)", async count => {
+  const game = new GameManager(phaser);
+  await game.runToTitle();
+  const scene = game.scene;
+  scene.configureTwoPlayerMode(true, 6, false, count);
+  scene.newBattle();
+  scene.currentBattle.double = true;
+  scene.twoPlayerLocalInputSeat = 1;
+  scene.privateTurnSelection = true;
+  const actors = scene.getActivePlayerIndexes().map(owner => {
+    const p = scene.addPlayerPokemon(getPokemonSpecies(SpeciesId.BULBASAUR), 20);
+    const e = scene.addEnemyPokemon(getPokemonSpecies(SpeciesId.MAGIKARP), 20, TrainerSlot.NONE);
+    scene.getPlayerParty(owner).push(p); scene.getEnemyParty().push(e);
+    p.moveset = [new PokemonMove(MoveId.GROWTH), new PokemonMove(MoveId.PROTECT)];
+    for (const mon of [p, e]) {
+      mon.fieldPosition = [FieldPosition.LEFT, FieldPosition.CENTER, FieldPosition.RIGHT][owner];
+      vi.spyOn(mon, "getFieldIndex").mockReturnValue(owner);
+      vi.spyOn(mon, "isActive").mockReturnValue(true);
+      vi.spyOn(mon, "isOnField").mockReturnValue(true);
+    }
+    return p;
+  });
+  const plans = new Map<number, PlannedFight>();
+  const phase = new PrivateFightPhase(plans);
+  let controller: PrivateRewardController;
+  vi.spyOn(scene.phaseManager, "getCurrentPhase").mockReturnValue(phase);
+  vi.spyOn(scene.ui, "setMode").mockResolvedValue();
+  vi.spyOn(scene.ui, "showText").mockImplementation(() => {});
+  const end = vi.spyOn(phase, "end").mockImplementation(() => {});
+  vi.spyOn(scene.uiInputs, "privateBattleTeamEditEnabled", "get").mockReturnValue(true);
+  vi.spyOn(scene.uiInputs, "privateBattleMoveEditEnabled", "get").mockReturnValue(true);
+  scene.uiInputs.beginPrivateDraft = vi.fn();
+  scene.uiInputs.openBattleTeamEdits = vi.fn((_key, c) => { controller = c; c.ready(); });
+  const expected = actors.map((p, owner) => ({ actor: p.id, slot: 0,
+    move: owner === 1 ? MoveId.PROTECT : MoveId.GROWTH, target: p.getBattlerIndex() }));
+  scene.uiInputs.submitPrivateFight = vi.fn(async (_key, pick, review) => {
+    expect(pick).toEqual(expected[1]);
+    const stale = expected.map(p => ({ ...p })); stale[1].move = MoveId.GROWTH;
+    expect(review(stale)).toBe(false);
+    expect(review(expected)).toBe(true);
+    return expected;
+  });
+  phase.start();
+  const action = { kind: "swap-moves", revision: 0, pokemonId: actors[1].id,
+    movesKey: moveEditKey(actors[1]), from: 0, to: 1 } as const;
+  expect(controller!.review(1, action).accepted).toBe(true);
+  await controller!.apply(1, action);
+  expect(phase.chooseMove(0)).toBe(true);
+  await vi.waitFor(() => expect(end).toHaveBeenCalledOnce());
+  for (let i = 0; i < count; i++) {
+    const replay = new CommandPhase(i, plans);
+    vi.spyOn(replay, "end").mockImplementation(() => {});
+    replay.start();
+    expect(scene.currentBattle.turnCommands[actors[i].getBattlerIndex()]?.move?.move).toBe(expected[i].move);
+  }
+});
 
 function setupTowerFloor(scene: GameManager["scene"], floor: number) {
   const previousInputs = scene.uiInputs;
@@ -84,15 +146,30 @@ it.each([false, true])("keeps the Great Haunt sequential but permits ordinary To
   }
 });
 
-it.each([1, 2, 3] as const)("drafts enemy commands privately opposite %i player seats", async count => {
+it.each([
+  { count: 1 as const, event: false }, { count: 2 as const, event: false }, { count: 3 as const, event: false },
+  { count: 2 as const, event: true }, { count: 3 as const, event: true },
+])("drafts enemy commands privately opposite $count player seats (event=$event)", async ({ count, event }) => {
   const game = new GameManager(phaser);
   await game.runToTitle();
   const scene = game.scene;
   scene.configureTwoPlayerMode(true, 6, false, count, undefined, false, true);
+  const previousInputs = scene.uiInputs;
+  scene.uiInputs = Object.create(previousInputs ?? null);
+  onTestFinished(() => { scene.uiInputs = previousInputs; });
   scene.newBattle();
   scene.currentBattle.double = true;
   scene.currentBattle.battleType = BattleType.TRAINER;
   const trainer = scene.currentBattle.trainer = new Trainer(TrainerType.BROCK, TrainerVariant.DEFAULT);
+  if (event) {
+    scene.currentBattle.battleType = BattleType.MYSTERY_ENCOUNTER;
+    scene.currentBattle.mysteryEncounter = new MysteryEncounter(PalletExhibitionEncounter);
+    scene.currentBattle.mysteryEncounter.encounterMode = MysteryEncounterMode.TRAINER_BATTLE;
+    Object.defineProperties(scene.uiInputs, {
+      privateEpTrainerEncountersEnabled: { configurable: true, value: true },
+      privateDeferredMovesEnabled: { configurable: true, value: true },
+    });
+  }
   scene.twoPlayerLocalInputSeat = "ep";
   scene.privateTurnSelection = true;
   scene.uiInputs ??= {} as typeof scene.uiInputs;
@@ -115,9 +192,9 @@ it.each([1, 2, 3] as const)("drafts enemy commands privately opposite %i player 
     enemy.hp = 1;
     enemy.fieldPosition = [FieldPosition.LEFT, FieldPosition.CENTER, FieldPosition.RIGHT][i];
     playerGroups[owner].push({ actor: player.id, slot: 0, move: MoveId.GROWTH, target: player.getBattlerIndex() });
-    enemyGroup.push(i === 0 ? { actor: enemy.id, kind: "medicine", typeId: "POTION", targetId: enemy.id }
+    enemyGroup.push(i === 0 && !event ? { actor: enemy.id, kind: "medicine", typeId: "POTION", targetId: enemy.id }
       : count === 3 && i === 1 ? { actor: enemy.id, kind: "reposition", position: FieldPosition.LEFT }
-      : count === 3 ? { actor: enemy.id, kind: "pass" }
+      : count === 3 && i === 2 ? { actor: enemy.id, kind: "pass" }
       : { actor: enemy.id, slot: 0, move: MoveId.GROWTH, target: enemy.getBattlerIndex() });
   }
   trainer.medicineBags[TrainerSlot.TRAINER] = ["POTION", "POTION"];
@@ -148,7 +225,8 @@ it.each([1, 2, 3] as const)("drafts enemy commands privately opposite %i player 
   const enemies = scene.getEnemyParty();
   expect(phase.getPokemon()).toBe(enemies[0]);
   expect(phase.chooseBall(PokeballType.POKEBALL)).toBe(false);
-  expect(phase.handleMedicineCommand("POTION", enemies[0].id)).toBe(true);
+  expect(phase.handleMedicineCommand("POTION", enemies[0].id)).toBe(!event);
+  if (event) expect(phase.chooseMove(0)).toBe(true);
   for (let i = 1; i < enemies.length; i++) {
     await vi.waitFor(() => expect(phase.getPokemon()).toBe(enemies[i]));
     expect(phase.canUseEnemyCommand(Command.BALL)).toBe(false);
@@ -176,9 +254,9 @@ it.each([1, 2, 3] as const)("drafts enemy commands privately opposite %i player 
     current.mockReturnValue(replay);
     vi.spyOn(replay, "end").mockImplementation(() => {});
     replay.start();
-    expect(scene.currentBattle.turnCommands[enemy.getBattlerIndex()]).toMatchObject(i === 0 ? { command: Command.MEDICINE }
+    expect(scene.currentBattle.turnCommands[enemy.getBattlerIndex()]).toMatchObject(i === 0 && !event ? { command: Command.MEDICINE }
       : count === 3 && i === 1 ? { command: Command.REPOSITION, cursor: FieldPosition.LEFT }
-      : count === 3 ? { command: Command.FIGHT, skip: true } : { command: Command.FIGHT });
+      : count === 3 && i === 2 ? { command: Command.FIGHT, skip: true } : { command: Command.FIGHT });
   });
   expect(trainer.medicineBags[TrainerSlot.TRAINER]).toHaveLength(2);
   if (count === 3) {

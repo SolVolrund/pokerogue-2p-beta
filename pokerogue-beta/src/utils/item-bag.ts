@@ -143,6 +143,7 @@ export function useBagMedicine(
   pokemon: PlayerPokemon,
   item: BagMedicineData,
   moveIndex?: number,
+  broadcast = true,
 ): boolean {
   if (!canUseBagMedicine(playerIndex, pokemon, item, moveIndex)) {
     return false;
@@ -160,7 +161,7 @@ export function useBagMedicine(
     medicines.splice(medicines.indexOf(item), 1);
   }
   globalScene.dismissEonFluteGuestIfOwnerRevived(playerIndex);
-  globalScene.uiInputs?.broadcastTwoPlayerCheckpoint("bag-medicine-used");
+  if (broadcast) globalScene.uiInputs?.broadcastTwoPlayerCheckpoint("bag-medicine-used");
   return true;
 }
 
@@ -268,7 +269,7 @@ function storeItem(playerIndex: PlayerIndex, item: Modifiers.PokemonHeldItemModi
   }
 }
 
-export function depositBagItem(
+export function canDepositBagItem(
   playerIndex: PlayerIndex,
   pokemon: PlayerPokemon,
   item: Modifiers.PokemonHeldItemModifier,
@@ -287,6 +288,17 @@ export function depositBagItem(
   ) {
     return false;
   }
+  return true;
+}
+
+export function depositBagItem(
+  playerIndex: PlayerIndex,
+  pokemon: PlayerPokemon,
+  item: Modifiers.PokemonHeldItemModifier,
+  quantity: number,
+): boolean {
+  if (!canDepositBagItem(playerIndex, pokemon, item, quantity)) return false;
+  const inventory = globalScene.getPlayerModifiers(playerIndex);
   storeItem(playerIndex, item, quantity);
   item.stackCount -= quantity;
   if (!item.stackCount) {

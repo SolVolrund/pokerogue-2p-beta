@@ -50,6 +50,17 @@ describe("Trainer throw animation", () => {
     ]);
   });
 
+  it("maps Winona's supplied image into five complete 80x88 poses", () => {
+    const atlas = JSON.parse(readFileSync("assets/images/trainer/winona_pb_gopokenohito.json", "utf8"));
+    const texture = atlas.textures[0];
+    const png = readFileSync("assets/images/trainer/winona_pb_gopokenohito.png");
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([400, 88]);
+    expect(texture.image).toBe("winona_pb_gopokenohito.png");
+    expect(texture.frames.map((f: { frame: unknown }) => f.frame)).toEqual(
+      Array.from({ length: 5 }, (_, i) => ({ x: i * 80, y: 0, w: 80, h: 88 })),
+    );
+  });
+
   it.each([
     { releaseDelay: 750, windupDelay: 562, frameDuration: 64 },
     { releaseDelay: 512, windupDelay: 512, frameDuration: 256 },
@@ -81,6 +92,9 @@ describe("Trainer throw animation", () => {
     "brock_back_pb",
     "acerola_back_pb",
     "valerie_back_pb",
+    "winona_pb_gopokenohito",
+    "janine_pb_mid117",
+    "misty_pb_mid_117",
     "joy_back_pb",
     "kris_back_pb",
     "red_back_pb",
@@ -176,9 +190,9 @@ describe("Trainer throw animation", () => {
     }
   });
 
-  it("uses Acerola's five native 80x80 cells without the magenta borders", () => {
-    const atlas = JSON.parse(readFileSync("assets/images/trainer/acerola_back_pb.json", "utf8"));
-    const png = readFileSync("assets/images/trainer/acerola_back_pb.png");
+  it.each(["acerola_back_pb", "janine_pb_mid117"])("uses %s five native 80x80 cells without the magenta borders", key => {
+    const atlas = JSON.parse(readFileSync(`assets/images/trainer/${key}.json`, "utf8"));
+    const png = readFileSync(`assets/images/trainer/${key}.png`);
     expect(atlas.textures[0].size).toEqual({ w: png.readUInt32BE(16), h: png.readUInt32BE(20) });
     expect(atlas.textures[0].size).toEqual({ w: 406, h: 82 });
     expect(atlas.textures[0].frames.map(({ frame }) => frame)).toEqual([
@@ -187,6 +201,25 @@ describe("Trainer throw animation", () => {
       { x: 163, y: 1, w: 80, h: 80 },
       { x: 244, y: 1, w: 80, h: 80 },
       { x: 325, y: 1, w: 80, h: 80 },
+    ]);
+    for (const { sourceSize, spriteSourceSize } of atlas.textures[0].frames) {
+      expect(sourceSize).toEqual({ w: 80, h: 80 });
+      expect(spriteSourceSize).toEqual({ x: 0, y: 0, w: 80, h: 80 });
+    }
+  });
+
+  it("uses Misty's native cells without the borders or extra transparent column", () => {
+    const key = "misty_pb_mid_117";
+    const atlas = JSON.parse(readFileSync(`assets/images/trainer/${key}.json`, "utf8"));
+    const png = readFileSync(`assets/images/trainer/${key}.png`);
+    expect(atlas.textures[0].size).toEqual({ w: png.readUInt32BE(16), h: png.readUInt32BE(20) });
+    expect(atlas.textures[0].size).toEqual({ w: 407, h: 82 });
+    expect(atlas.textures[0].frames.map(({ frame }) => frame)).toEqual([
+      { x: 1, y: 1, w: 80, h: 80 },
+      { x: 82, y: 1, w: 80, h: 80 },
+      { x: 163, y: 1, w: 80, h: 80 },
+      { x: 245, y: 1, w: 80, h: 80 },
+      { x: 326, y: 1, w: 80, h: 80 },
     ]);
     for (const { sourceSize, spriteSourceSize } of atlas.textures[0].frames) {
       expect(sourceSize).toEqual({ w: 80, h: 80 });

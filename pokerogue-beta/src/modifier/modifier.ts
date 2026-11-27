@@ -9,7 +9,7 @@ import { STARTING_WAVE } from "#balance/misc";
 import { FusionSpeciesFormEvolution } from "#balance/pokemon-evolutions";
 import { TrainerSlot } from "#enums/trainer-slot";
 import { TrainerType } from "#enums/trainer-type";
-import { FRIENDSHIP_GAIN_FROM_RARE_CANDY } from "#balance/starters";
+import { BOND_REVIVE_MIN_FRIENDSHIP, FRIENDSHIP_GAIN_FROM_RARE_CANDY, FRIENDSHIP_LOSS_FROM_FAINT } from "#balance/starters";
 import { canBerryTriggerInContext, getBerryEffectFunc, getBerryPredicate, type BerryUseContext } from "#data/berry";
 import { allMoves, modifierTypes } from "#data/data-lists";
 import type { AlphLegendaryHelperId } from "#data/alph/legendary-helpers";
@@ -21,6 +21,7 @@ import type { FusionOptions } from "#data/fusion-options";
 import { SpeciesFormChangeItemTrigger, SpeciesFormChangeManualTrigger } from "#data/form-change-triggers";
 import { getReplacementFormItem, isFormSelectionItem, isLegacyFormItemSuperseded } from "#data/form-selection-items";
 import { MAX_PER_TYPE_POKEBALLS } from "#data/pokeball";
+import type { PenPalDelivery } from "#data/pen-pal";
 import { SpeciesFormChange } from "#data/pokemon-forms";
 import { isRotomApplianceItem } from "#data/rotom";
 import { BattleType } from "#enums/battle-type";
@@ -78,7 +79,7 @@ import { addTextObject } from "#ui/text";
 import { hslToHex } from "#utils/color-utils";
 import { BooleanHolder, NumberHolder, randSeedFloat, toDmgValue } from "#utils/common";
 import { areHeldItemEffectsSuppressed } from "#utils/held-item-suppression-state";
-import { canReceiveThread, type ThreadColor } from "#utils/soul-bond";
+import { canReceiveThread, isSoulLinkEnabled, type ThreadColor } from "#utils/soul-bond";
 import { getEnumValues } from "#utils/enums";
 import { getModifierType } from "#utils/modifier-utils";
 import { ValueHolder } from "#utils/value-holder";
@@ -856,6 +857,8 @@ export abstract class PokemonHeldItemModifier extends PersistentModifier {
   public pokemonId: number;
   /** Whether this item can be transfered to or stolen by another Pokemon. */
   public isTransferable = true;
+  /** Gifts stay on their recipient without binding ordinary copies of the same item. */
+  public penPalGift: string | undefined;
   /** The original player-side owner for battle-only item recovery after transfers. */
   public recoverableBattleTransfer: { pokemonId: number; playerIndex: number } | undefined;
 
@@ -868,7 +871,12 @@ export abstract class PokemonHeldItemModifier extends PersistentModifier {
   abstract matchType(_modifier: Modifier): boolean;
 
   override add(modifiers: PersistentModifier[], virtual: boolean): boolean {
-    if (!this.getPokemon()?.battleData.removedHeldItems.length) {
+    if (
+      !this.penPalGift
+      && !modifiers.some(m => m instanceof PokemonHeldItemModifier && m.penPalGift
+        && m.pokemonId === this.pokemonId && this.matchType(m))
+      && !this.getPokemon()?.battleData.removedHeldItems.length
+    ) {
       return super.add(modifiers, virtual);
     }
     const existing = modifiers.find(modifier => this.match(modifier));
@@ -879,7 +887,11 @@ export abstract class PokemonHeldItemModifier extends PersistentModifier {
   }
 
   match(modifier: Modifier) {
-    return this.matchType(modifier) && (modifier as PokemonHeldItemModifier).pokemonId === this.pokemonId;
+    return (
+      this.matchType(modifier)
+      && (modifier as PokemonHeldItemModifier).pokemonId === this.pokemonId
+      && (modifier as PokemonHeldItemModifier).penPalGift === this.penPalGift
+    );
   }
 
   getArgs(): any[] {
@@ -921,6 +933,7 @@ export abstract class PokemonHeldItemModifier extends PersistentModifier {
       || this instanceof PokemonFriendshipBoosterModifier
       || this instanceof DamageMoneyRewardModifier
       || this instanceof BerryPotModifier
+      || this instanceof PenPalLetterModifier
       || this instanceof UnownBoxModifier
     );
   }
@@ -985,7 +998,10 @@ export abstract class PokemonHeldItemModifier extends PersistentModifier {
         .map(p => this.getMaxHeldItemCount(p))
         .reduce((stackCount: number, maxStackCount: number) => Math.max(stackCount, maxStackCount), 0);
     }
-    return Math.max(0, this.getMaxHeldItemCount(pokemon) - pokemon.getReservedHeldItemCount(this));
+    const otherStacks = pokemon.getHeldItems()
+      .filter(item => item !== this && this.matchType(item) && item.penPalGift !== this.penPalGift)
+      .reduce((total, item) => total + item.getStackCount(), 0);
+    return Math.max(0, this.getMaxHeldItemCount(pokemon) - pokemon.getReservedHeldItemCount(this) - otherStacks);
   }
 
   getSpecies(): SpeciesId | null {
@@ -993,6 +1009,30 @@ export abstract class PokemonHeldItemModifier extends PersistentModifier {
   }
 
   abstract getMaxHeldItemCount(pokemon?: Pokemon): number;
+}
+
+/** Bound and ordinary equipment use one combined effect, but remain separate inventory stacks. */
+export function combinePenPalGiftEffects<T extends PersistentModifier>(modifiers: T[]): T[] {
+  const combined = [...modifiers];
+  for (const gift of modifiers) {
+    if (!(gift instanceof PokemonHeldItemModifier) || !gift.penPalGift || gift instanceof BerryModifier) {
+      continue;
+    }
+    const matches = combined.filter(item =>
+      item instanceof PokemonHeldItemModifier && item.pokemonId === gift.pokemonId && gift.matchType(item));
+    if (matches.length < 2) {
+      continue;
+    }
+    const effect = gift.clone() as T;
+    effect.stackCount = matches.reduce((count, item) => count + item.getStackCount(), 0);
+    effect.virtualStackCount = 0;
+    const index = combined.indexOf(matches[0]);
+    for (const item of matches) {
+      combined.splice(combined.indexOf(item), 1);
+    }
+    combined.splice(index, 0, effect);
+  }
+  return combined;
 }
 
 export abstract class LapsingPokemonHeldItemModifier extends PokemonHeldItemModifier {
@@ -2492,6 +2532,7 @@ export class DestinyKnotModifier extends PokemonHeldItemModifier {
     stackCount?: number,
   ) {
     super(type, pokemonId, stackCount);
+    this.isTransferable = !isSoulLinkEnabled();
   }
 
   matchType(modifier: Modifier): boolean {
@@ -2574,7 +2615,7 @@ export class BerryModifier extends PokemonHeldItemModifier {
 
     // Update berry eaten trackers for Belch, Harvest, Cud Chew, etc.
     // Don't recover it if we proc berry pouch (no item duplication)
-    pokemon.recordEatenBerry(this.berryType, this.consumed);
+    pokemon.recordEatenBerry(this.berryType, this.consumed, this);
 
     return true;
   }
@@ -2584,6 +2625,43 @@ export class BerryModifier extends PokemonHeldItemModifier {
       return 2;
     }
     return 3;
+  }
+}
+
+export class PenPalLetterModifier extends PokemonHeldItemModifier {
+  public isTransferable = false;
+
+  constructor(
+    type: ModifierType,
+    pokemonId: number,
+    public student: string,
+    public delivery?: PenPalDelivery,
+    stackCount = 1,
+  ) {
+    super(type, pokemonId, stackCount);
+  }
+
+  matchType(modifier: Modifier): boolean {
+    return modifier instanceof PenPalLetterModifier;
+  }
+
+  clone(): PenPalLetterModifier {
+    return new PenPalLetterModifier(
+      this.type, this.pokemonId, this.student,
+      this.delivery ? structuredClone(this.delivery) : undefined, this.stackCount,
+    );
+  }
+
+  getArgs(): any[] {
+    return [this.pokemonId, this.student, this.delivery ? structuredClone(this.delivery) : undefined];
+  }
+
+  getMaxHeldItemCount(): number {
+    return 1;
+  }
+
+  apply(): boolean {
+    return true;
   }
 }
 
@@ -2627,35 +2705,28 @@ export class BerryPotModifier extends PokemonHeldItemModifier {
       return false;
     }
 
-    const availableBerries = getEnumValues(BerryType).filter(berryType => this.canAddBerry(pokemon, berryType));
+    const berryGenerator = getModifierType(modifierTypes.BERRY) as ModifierType & {
+      generateType: (party: readonly Pokemon[], pregenArgs?: unknown[]) => ModifierType | null;
+    };
+    const availableBerries = getEnumValues(BerryType).flatMap(berryType => {
+      const type = berryGenerator.generateType([pokemon], [berryType]);
+      if (!type) {
+        return [];
+      }
+      const berry = new BerryModifier(type, pokemon.id, berryType, 1);
+      return this.canAddBerry(pokemon, berry) ? [berry] : [];
+    });
     if (availableBerries.length === 0) {
       return false;
     }
 
     this.wavesSinceBerry = 0;
-    const berryType = availableBerries[pokemon.randBattleSeedInt(availableBerries.length)];
-    const existingBerry = globalScene.findModifierForPokemon(
-      m => m instanceof BerryModifier && m.pokemonId === pokemon.id && m.berryType === berryType,
-      pokemon,
-    ) as BerryModifier | undefined;
-
-    let berryName: string;
-    if (existingBerry) {
-      berryName = existingBerry.type.name;
-      existingBerry.stackCount++;
+    const newBerry = availableBerries[pokemon.randBattleSeedInt(availableBerries.length)];
+    const playerIndex = pokemon.isPlayer() ? globalScene.getPlayerIndexForPokemon(pokemon) : undefined;
+    if (pokemon.isPlayer()) {
+      globalScene.addModifier(newBerry, true, false, false, true, undefined, playerIndex);
     } else {
-      const berryModifierType = (
-        modifierTypes.BERRY() as { generateType: (party: readonly Pokemon[], pregenArgs?: unknown[]) => ModifierType }
-      ).generateType([pokemon], [berryType]);
-      berryName = berryModifierType.name;
-      const newBerry = new BerryModifier(berryModifierType, pokemon.id, berryType, 1);
-      const playerIndex = pokemon.isPlayer() ? globalScene.getPlayerIndexForPokemon(pokemon) : undefined;
-
-      if (pokemon.isPlayer()) {
-        globalScene.addModifier(newBerry, true, false, false, true, undefined, playerIndex);
-      } else {
-        globalScene.addEnemyModifier(newBerry, true, false);
-      }
+      globalScene.addEnemyModifier(newBerry, true, false);
     }
 
     globalScene.updateModifiers(
@@ -2666,24 +2737,16 @@ export class BerryPotModifier extends PokemonHeldItemModifier {
     globalScene.phaseManager.queueMessage(
       i18next.t("modifier:berryPotGrowBerry", {
         pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),
-        berryName,
+        berryName: newBerry.type.name,
         typeName: this.type.name,
       }),
     );
     return true;
   }
 
-  private canAddBerry(pokemon: Pokemon, berryType: BerryType): boolean {
-    const existingBerry = globalScene.findModifierForPokemon(
-      m => m instanceof BerryModifier && m.pokemonId === pokemon.id && m.berryType === berryType,
-      pokemon,
-    ) as BerryModifier | undefined;
-
-    if (!existingBerry) {
-      return true;
-    }
-
-    return existingBerry.stackCount < existingBerry.getMaxHeldItemCount(pokemon);
+  private canAddBerry(pokemon: Pokemon, berry: BerryModifier): boolean {
+    const existingBerry = pokemon.getHeldItems().find(item => berry.match(item));
+    return (existingBerry?.getStackCount() ?? 0) < berry.getMaxStackCount();
   }
 }
 
@@ -3254,7 +3317,11 @@ export class PokemonLevelIncrementModifier extends ConsumablePokemonModifier {
    * @param levelCount The amount of levels to increment
    * @returns always `true`
    */
-  override apply(playerPokemon: PlayerPokemon, levelCount: NumberHolder = new NumberHolder(1)): boolean {
+  override apply(
+    playerPokemon: PlayerPokemon,
+    levelCount: NumberHolder = new NumberHolder(1),
+    onLevelUp?: (pokemon: PlayerPokemon, lastLevel: number) => void,
+  ): boolean {
     const playerIndex = globalScene.getPlayerIndexForPokemon(playerPokemon) ?? globalScene.activePlayerIndex;
     const party = globalScene.getPlayerParty(playerIndex);
     globalScene.applyModifiersForPlayer(LevelIncrementBoosterModifier, playerIndex, levelCount);
@@ -3266,7 +3333,9 @@ export class PokemonLevelIncrementModifier extends ConsumablePokemonModifier {
 
     playerPokemon.addFriendship(FRIENDSHIP_GAIN_FROM_RARE_CANDY, true);
 
-    globalScene.phaseManager.unshiftNew(
+    if (onLevelUp) {
+      onLevelUp(playerPokemon, playerPokemon.level - levelCount.value);
+    } else globalScene.phaseManager.unshiftNew(
       "LevelUpPhase",
       party.indexOf(playerPokemon),
       playerPokemon.level - levelCount.value,
@@ -3332,26 +3401,26 @@ export class RememberMoveModifier extends ConsumablePokemonModifier {
 
 export class EvolutionItemModifier extends ConsumablePokemonModifier {
   public declare type: EvolutionItemModifierType;
+  getEvolution(playerPokemon: PlayerPokemon) {
+    let evolution = speciesDataRegistry.hasEvolutions(playerPokemon.species.speciesId)
+      ? speciesDataRegistry.getEvolutions(playerPokemon.species.speciesId)
+          .find(e => e.evoItem === this.type.evolutionItem && e.validate(playerPokemon, false, e.item!))
+      : undefined;
+    if (!evolution && playerPokemon.fusionSpecies
+      && speciesDataRegistry.hasEvolutions(playerPokemon.fusionSpecies.speciesId)) {
+      const fusionEvolution = speciesDataRegistry.getEvolutions(playerPokemon.fusionSpecies.speciesId)
+        .find(e => e.evoItem === this.type.evolutionItem && e.validate(playerPokemon, true, e.item!));
+      if (fusionEvolution) evolution = new FusionSpeciesFormEvolution(playerPokemon.species.speciesId, fusionEvolution);
+    }
+    return evolution;
+  }
   /**
    * Applies {@linkcode EvolutionItemModifier}
    * @param playerPokemon The {@linkcode PlayerPokemon} that should evolve via item
    * @returns `true` if the evolution was successful
    */
   override apply(playerPokemon: PlayerPokemon): boolean {
-    let matchingEvolution = speciesDataRegistry.hasEvolutions(playerPokemon.species.speciesId)
-      ? speciesDataRegistry
-          .getEvolutions(playerPokemon.species.speciesId)
-          .find(e => e.evoItem === this.type.evolutionItem && e.validate(playerPokemon, false, e.item!))
-      : null;
-
-    if (!matchingEvolution && playerPokemon.isFusion()) {
-      matchingEvolution = speciesDataRegistry
-        .getEvolutions(playerPokemon.fusionSpecies!.speciesId)
-        .find(e => e.evoItem === this.type.evolutionItem && e.validate(playerPokemon, true, e.item!));
-      if (matchingEvolution) {
-        matchingEvolution = new FusionSpeciesFormEvolution(playerPokemon.species.speciesId, matchingEvolution);
-      }
-    }
+    const matchingEvolution = this.getEvolution(playerPokemon);
 
     if (matchingEvolution) {
       const playerIndex = globalScene.getPlayerIndexForPokemon(playerPokemon) ?? globalScene.activePlayerIndex;
@@ -3389,7 +3458,10 @@ export class FusePokemonModifier extends ConsumablePokemonModifier {
    */
   override shouldApply(playerPokemon?: PlayerPokemon, playerPokemon2?: PlayerPokemon): boolean {
     return (
+      !isSoulLinkEnabled() &&
       super.shouldApply(playerPokemon, playerPokemon2) && !!playerPokemon2 && this.fusePokemonId === playerPokemon2.id
+      && !playerPokemon?.penPal && !playerPokemon2.penPal
+      && !playerPokemon?.penPalMewNoDex && !playerPokemon2.penPalMewNoDex
     );
   }
 
@@ -3400,6 +3472,8 @@ export class FusePokemonModifier extends ConsumablePokemonModifier {
    * @returns always Promise<true>
    */
   override apply(playerPokemon: PlayerPokemon, playerPokemon2: PlayerPokemon): boolean {
+    if (isSoulLinkEnabled()) return false;
+    if (playerPokemon.penPal || playerPokemon2.penPal || playerPokemon.penPalMewNoDex || playerPokemon2.penPalMewNoDex) return false;
     playerPokemon.fuse(playerPokemon2, this.fusionOptions);
     return true;
   }
@@ -3698,10 +3772,12 @@ export class ShinyBadgeModifier extends PokemonHeldItemModifier {
   }
 
   private static applyRevive(pokemon: Pokemon, badgeName?: string): boolean {
-    if (!ShinyBadgeModifier.rollFriendshipChance(pokemon, 1)) {
+    if (pokemon.friendship < BOND_REVIVE_MIN_FRIENDSHIP || !ShinyBadgeModifier.rollFriendshipChance(pokemon, 1)) {
       return false;
     }
 
+    // Immediate revival bypasses the completed faint, so charge its penalty here.
+    pokemon.loseFriendship(FRIENDSHIP_LOSS_FROM_FAINT);
     globalScene.phaseManager.unshiftNew(
       "PokemonHealPhase",
       pokemon.getBattlerIndex(),
@@ -3730,7 +3806,7 @@ export class ShinyBadgeModifier extends PokemonHeldItemModifier {
   }
 
   private static applyPartyRevive(pokemon: Pokemon, badgeName?: string): boolean {
-    if (!pokemon.isFainted(true) || pokemon.isOnField() || pokemon.friendship < 245 || pokemon.randBattleSeedInt(100) >= 5) {
+    if (!pokemon.isFainted(true) || pokemon.isOnField() || pokemon.friendship < BOND_REVIVE_MIN_FRIENDSHIP || pokemon.randBattleSeedInt(100) >= 5) {
       return false;
     }
 
@@ -4128,7 +4204,7 @@ export class PokemonFormChangeItemModifier extends PokemonHeldItemModifier {
    * @param active `true` if the form change item is active
    * @returns `true` if the form change item was applied
    */
-  override apply(pokemon: Pokemon, active: boolean): boolean {
+  override apply(pokemon: Pokemon, active: boolean, onFormChange?: (formChange: SpeciesFormChange) => void): boolean {
     if (isFormSelectionItem(this.formChangeItem) || isLegacyFormItemSuperseded(pokemon, this.formChangeItem)) {
       return false;
     }
@@ -4140,7 +4216,7 @@ export class PokemonFormChangeItemModifier extends PokemonHeldItemModifier {
       this.deactivateOtherExclusiveFormChangeItems(pokemon);
     }
 
-    let ret = globalScene.triggerPokemonFormChange(pokemon, SpeciesFormChangeItemTrigger);
+    let ret = globalScene.triggerPokemonFormChange(pokemon, SpeciesFormChangeItemTrigger, false, false, undefined, onFormChange);
     if (
       !ret
       && active
@@ -4149,17 +4225,15 @@ export class PokemonFormChangeItemModifier extends PokemonHeldItemModifier {
       && !pokemon.hasSpecies(SpeciesId.ARCEUS, "legend")
     ) {
       const currentFormKey = pokemon.species.forms[pokemon.formIndex]?.formKey ?? "";
-      globalScene.phaseManager.unshiftNew(
-        "QuietFormChangePhase",
-        pokemon,
-        new SpeciesFormChange({
-          speciesId: SpeciesId.ARCEUS,
-          preFormKey: currentFormKey,
-          evoFormKey: "legend",
-          trigger: new SpeciesFormChangeManualTrigger(),
-          quiet: true,
-        }),
-      );
+      const formChange = new SpeciesFormChange({
+        speciesId: SpeciesId.ARCEUS,
+        preFormKey: currentFormKey,
+        evoFormKey: "legend",
+        trigger: new SpeciesFormChangeManualTrigger(),
+        quiet: true,
+      });
+      if (onFormChange) onFormChange(formChange);
+      else globalScene.phaseManager.unshiftNew("QuietFormChangePhase", pokemon, formChange);
       ret = true;
     }
 
@@ -5342,6 +5416,7 @@ const ModifierClassMap = Object.freeze({
   LevelIncrementBoosterModifier,
   BerryModifier,
   BerryPotModifier,
+  PenPalLetterModifier,
   PreserveBerryModifier,
   PokemonInstantReviveModifier,
   ResetNegativeStatStageModifier,

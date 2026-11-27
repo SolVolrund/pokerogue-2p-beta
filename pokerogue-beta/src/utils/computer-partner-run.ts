@@ -1,11 +1,15 @@
 import type { PlayerIndex } from "#app/battle-scene";
 import { globalScene } from "#app/global-scene";
+import { isSoulLinkEnabled } from "#utils/soul-bond";
+import { assignSoulLinkThread } from "#utils/soul-link";
+import i18next from "i18next";
 import { Gender } from "#data/gender";
 import { allMoves } from "#data/data-lists";
 import { LearnMoveType } from "#enums/learn-move-type";
 import { ChallengeType } from "#enums/challenge-type";
 import { Challenges } from "#enums/challenges";
 import type { PlayerPokemon } from "#field/pokemon";
+import { getPlayerShopModifierTypeOptionsForWave, PokemonModifierType } from "#modifiers/modifier-type";
 import type { Starter } from "#types/save-data";
 import { chooseComputerPartnerMoveLearningDecision } from "#utils/computer-partner-move-ai";
 import { applyChallenges, checkSpeciesValidForChallenge } from "#utils/challenge-utils";
@@ -18,6 +22,12 @@ import {
   isComputerPartnerStarterAce,
 } from "#utils/computer-partner-profile";
 import { getPokemonSpecies } from "#utils/pokemon-utils";
+import { storeRewardInBag } from "#utils/item-bag";
+
+const COMPUTER_PARTNER_JOIN_ITEMS = new Set([
+  "EXP_CHARM", "SUPER_EXP_CHARM", "GOLDEN_EXP_CHARM", "EXP_SHARE",
+  "HEALING_CHARM", "BERRY_POUCH", "MEGA_BRACELET", "DYNAMAX_BAND", "TERA_ORB", "Z_RING",
+]);
 
 export function canInviteComputerPartnerToRun(): boolean {
   return getNextComputerPartnerInviteIndex() != null;
@@ -47,6 +57,10 @@ export async function inviteComputerPartnerToRun(key: ComputerPartnerKey): Promi
   if (starters.length === 0) {
     return;
   }
+  if (isSoulLinkEnabled() && starters.length < 2) {
+    globalScene.phaseManager.queueMessage(i18next.t("challenges:soulLink.cpuInviteUnavailable"));
+    return;
+  }
 
   hostGameData.saveSystemLocal();
 
@@ -55,6 +69,10 @@ export async function inviteComputerPartnerToRun(key: ComputerPartnerKey): Promi
 
   const party = globalScene.getPlayerParty(playerIndex);
   party.splice(0, party.length);
+  globalScene.getPlayerModifiers(playerIndex).splice(0);
+  globalScene.getPlayerBag(playerIndex).splice(0);
+  globalScene.getPlayerBagMedicines(playerIndex).splice(0);
+  globalScene.getPlayerBagTms(playerIndex).splice(0);
 
   const loadPokemonAssets = starters.map((starter, index) => {
     const starterPokemon = createPartnerPokemon(
@@ -68,7 +86,36 @@ export async function inviteComputerPartnerToRun(key: ComputerPartnerKey): Promi
   });
 
   await Promise.all(loadPokemonAssets);
+  provisionComputerPartner(playerIndex);
   globalScene.setActivePlayerIndex(0);
+}
+
+function provisionComputerPartner(playerIndex: PlayerIndex): void {
+  for (const modifier of globalScene.getPlayerModifiers(0)) {
+    if (COMPUTER_PARTNER_JOIN_ITEMS.has(modifier.type.id)) {
+      globalScene.addModifier(modifier.clone(), true, false, false, true, undefined, playerIndex);
+    }
+  }
+  globalScene.updateModifiers(true, true, playerIndex);
+  globalScene.setPlayerMoney(
+    Math.max(globalScene.gameMode.getStartingMoney(), globalScene.getWaveMoneyAmount(6)),
+    playerIndex,
+  );
+
+  const wave = globalScene.currentBattle.waveIndex;
+  // Boss waves hide the shop; use its most recent stock without unlocking the next tier early.
+  const options = getPlayerShopModifierTypeOptionsForWave(wave % 10 ? wave : Math.max(1, wave - 1), 0);
+  for (const priorities of [
+    ["FULL_RESTORE", "MAX_POTION", "HYPER_POTION", "SUPER_POTION", "POTION"],
+    ["MAX_REVIVE", "REVIVE"],
+  ]) {
+    const type = priorities.map(id => options.find(option => option.type.id === id)?.type).find(Boolean);
+    if (type instanceof PokemonModifierType) {
+      for (let i = 0; i < 2; i++) {
+        storeRewardInBag(playerIndex, type);
+      }
+    }
+  }
 }
 
 export function dismissComputerPartnerFromRun(playerIndex: PlayerIndex = 1): string {
@@ -173,6 +220,7 @@ function createPartnerPokemon(
     }
   }
   pokemon.setVisible(false);
+  assignSoulLinkThread(pokemon);
 
   return pokemon;
 }

@@ -2,6 +2,9 @@ import type { Ability } from "#abilities/ability";
 import { CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES } from "#app/constants";
 import type { PlayerIndex } from "#app/battle-scene";
 import { globalScene } from "#app/global-scene";
+import { canReleaseSoulLinkPokemon, isSoulLinkPartyChangeSafe } from "#utils/soul-link";
+import { isDestinyKnot, isSoulLinkEnabled } from "#utils/soul-bond";
+import { privatePartyBallot, type PrivatePartyChoice } from "#mystery-encounters/private-party-ballot";
 import { Challenges } from "#enums/challenges";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { allAbilities } from "#data/data-lists";
@@ -35,6 +38,8 @@ import type { MysteryEncounterOption } from "#mystery-encounters/mystery-encount
 import { MysteryEncounterOptionBuilder } from "#mystery-encounters/mystery-encounter-option";
 import { EncounterSceneRequirement } from "#mystery-encounters/mystery-encounter-requirements";
 import { PokemonData } from "#system/pokemon-data";
+import { PokemonBattleData } from "#data/pokemon-data";
+import { isPenPalBoundItem, isRevealedPenPalMew } from "#utils/pen-pal-identity";
 import type { HeldModifierConfig } from "#types/held-modifier-config";
 import type { OptionSelectItem } from "#ui/abstract-option-select-ui-handler";
 import { updateWindowType } from "#ui/ui-theme";
@@ -102,7 +107,9 @@ function storeTrainingChoice(choice: TrainingChoice): void {
 }
 
 function getTrainingSelectableFilter() {
-  return (pokemon: Pokemon) => isPokemonValidForEncounterOptionSelection(pokemon, `${namespace}:invalidSelection`);
+  return (pokemon: Pokemon) => !canReleaseSoulLinkPokemon(pokemon)
+    ? i18next.t("challenges:soulLink.unsafePartyChange")
+    : isPokemonValidForEncounterOptionSelection(pokemon, `${namespace}:invalidSelection`);
 }
 
 function getTrainableParty(playerIndex: PlayerIndex): PlayerPokemon[] {
@@ -474,7 +481,9 @@ function applyLightTrainingReward(choice: TrainingChoice): void {
 
   if (improvedCount > 0) {
     playerPokemon.calculateStats();
-    gameData.updateSpeciesDexIvs(playerPokemon.species.getRootSpeciesId(true), playerPokemon.ivs, choice.playerIndex);
+    if (!isRevealedPenPalMew(playerPokemon)) {
+      gameData.updateSpeciesDexIvs(playerPokemon.species.getRootSpeciesId(true), playerPokemon.ivs, choice.playerIndex);
+    }
     gameData.setPokemonCaught(playerPokemon, false);
   }
 
@@ -590,6 +599,14 @@ async function runTrainingSession(): Promise<boolean | void> {
   const data = getTrainingSessionData();
   const sortedChoices = data.trainingChoices.toSorted((a, b) => a.playerIndex - b.playerIndex);
   const choices = sortedChoices.filter(choice => choice.optionIndex !== 4 && choice.playerPokemon);
+
+  const remainingParties = new Map(choices.map(choice => [choice.playerIndex,
+    globalScene.getPlayerParty(choice.playerIndex).filter(p => p !== choice.playerPokemon)]));
+  if (!isSoulLinkPartyChangeSafe(remainingParties)) {
+    await showEncounterText(i18next.t("challenges:soulLink.unsafePartyChange"));
+    leaveEncounterWithoutBattle(true);
+    return true;
+  }
 
   if (choices.length === 0) {
     if (globalScene.twoPlayerMode) {
@@ -718,6 +735,36 @@ function buildTrainingSessionPlayerOptions(playerIndex: PlayerIndex): MysteryEnc
 export const TrainingSessionEncounter: MysteryEncounter = MysteryEncounterBuilder.withEncounterType(
   MysteryEncounterType.TRAINING_SESSION,
 )
+  .withPrivateOpeningBallot(privatePartyBallot<TrainingChoice>({
+    options: buildTrainingSessionPlayerOptions,
+    choices: playerIndex => {
+      const choices: PrivatePartyChoice<TrainingChoice>[] = [{ optionIndex: 4, value: { playerIndex, optionIndex: 4 } }];
+      for (const pokemon of getTrainableParty(playerIndex)) {
+        choices.push({ optionIndex: 1, pokemon, value: { playerIndex, optionIndex: 1, playerPokemon: pokemon } });
+        for (const nature of getEnumValues(Nature)) choices.push({
+          optionIndex: 2, pokemon, detail: { id: nature, label: getNatureName(nature, true, true, true) },
+          value: { playerIndex, optionIndex: 2, playerPokemon: pokemon, chosenNature: nature },
+        });
+        const form = pokemon.getFusionSpeciesForm() ?? pokemon.getSpeciesForm();
+        const seen = new Set<string>();
+        for (let i = 0; i < form.getAbilityCount(); i++) {
+          const ability = allAbilities[form.getAbility(i)];
+          if (seen.has(ability.name)) continue;
+          seen.add(ability.name);
+          choices.push({
+            optionIndex: 3, pokemon, detail: { id: i, label: ability.name, description: ability.description },
+            value: { playerIndex, optionIndex: 3, playerPokemon: pokemon, abilityIndex: i },
+          });
+        }
+      }
+      return choices;
+    },
+    accept: choices => {
+      const data = getTrainingSessionData();
+      Object.assign(data, { trainingChoices: choices, skipSelectedDialogueOnce: true });
+      delete data.selectingPlayerIndex;
+    },
+  }))
   .withEncounterTier(MysteryEncounterTier.ULTRA)
   .withDisallowedChallenges(Challenges.ABILITY_RANDOMIZER)
   .withSceneWaveRangeRequirement(...CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES)
@@ -755,7 +802,8 @@ function getEnemyConfig(playerPokemon: PlayerPokemon, segments: number, modifier
 
   // Passes modifiers by reference
   modifiers.value = playerPokemon.getHeldItems();
-  const modifierConfigs = modifiers.value.map(mod => {
+  const modifierConfigs = modifiers.value.filter(mod => !isPenPalBoundItem(mod)
+    && !(isSoulLinkEnabled() && isDestinyKnot(mod))).map(mod => {
     return {
       modifier: mod.clone(),
       isTransferable: false,
@@ -764,6 +812,8 @@ function getEnemyConfig(playerPokemon: PlayerPokemon, segments: number, modifier
   }) as HeldModifierConfig[];
 
   const data = new PokemonData(playerPokemon);
+  data.penPal = undefined;
+  data.battleData = new PokemonBattleData();
   return {
     pokemonConfigs: [
       {

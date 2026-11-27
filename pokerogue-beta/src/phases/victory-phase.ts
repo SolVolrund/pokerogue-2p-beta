@@ -1,5 +1,6 @@
 import { timedEventManager } from "#app/global-event-manager";
 import { globalScene } from "#app/global-scene";
+import { canUsePrivateRewards } from "#phases/private-reward-phase";
 import { modifierTypes } from "#data/data-lists";
 import { BattleType } from "#enums/battle-type";
 import type { BattlerIndex } from "#enums/battler-index";
@@ -87,7 +88,8 @@ export class VictoryPhase extends PokemonPhase {
 
       if (globalScene.seasonalEncounters.tower) {
         // Tower floors grant ordinary rewards, never main-wave milestone rewards or route advances.
-        for (const player of globalScene.getActivePlayerIndexes()) {
+        if (canUsePrivateRewards()) globalScene.phaseManager.pushNew("PrivateRewardPhase");
+        else for (const player of globalScene.getActivePlayerIndexes()) {
           globalScene.phaseManager.pushNew("SelectModifierPhase", undefined, undefined, undefined, false, player);
         }
         globalScene.phaseManager.pushNew("NewBattlePhase");
@@ -118,7 +120,16 @@ export class VictoryPhase extends PokemonPhase {
           }
         }
         if (currentWaveIndex % 10) {
-          if (globalScene.twoPlayerMode) {
+          if (canUsePrivateRewards()) {
+            globalScene.phaseManager.pushNew(
+              "PrivateRewardPhase",
+              undefined,
+              undefined,
+              false,
+              undefined,
+              gameMode.getFixedBattle(currentWaveIndex)?.customModifierRewardSettings,
+            );
+          } else if (globalScene.twoPlayerMode) {
             globalScene.getActivePlayerIndexes().forEach(playerIndex => {
               globalScene.phaseManager.pushNew(
                 "SelectModifierPhase",

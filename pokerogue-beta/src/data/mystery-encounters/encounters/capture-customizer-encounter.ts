@@ -24,7 +24,7 @@ const base = PokeballType.POKEBALL;
 const gift = 10;
 
 interface Visit {
-  offers: BallDesign[];
+  offers: Partial<Record<PlayerIndex, BallDesign[]>>;
   choices: Partial<Record<PlayerIndex, number>>;
   finished?: boolean;
 }
@@ -55,7 +55,7 @@ async function finish(): Promise<void> {
   visit().finished = true;
   for (const player of getMysteryEncounterPlayerIndexes()) {
     const choice = visit().choices[player];
-    const design = choice === undefined ? undefined : visit().offers[choice];
+    const design = choice === undefined ? undefined : visit().offers[player]?.[choice];
     globalScene.waitForPlayerSideProgressionInput(globalScene.isComputerPartnerPlayer(player) ? 0 : player);
     encounter.setDialogueToken("playerName", globalScene.getPlayerDisplayName(player));
     if (!design) {
@@ -78,9 +78,9 @@ async function finish(): Promise<void> {
 function option(slot: number, owner: PlayerIndex = 0) {
   return MysteryEncounterOptionBuilder.newOptionWithMode(MysteryEncounterOptionMode.DEFAULT)
     .withDialogue({
-      buttonLabel: slot === 3 ? `${ns}:noThanks` : `{{ball${slot}}}`,
-      ...(slot < 3 && { buttonIcon: () => ({ texture: "pb", frame: designBattleFrame(visit().offers[slot]) }) }),
-      buttonTooltip: slot === 3 ? `${ns}:keep` : `${ns}:tooltip${slot}`,
+      buttonLabel: slot === 3 ? `${ns}:noThanks` : `{{ball${owner}_${slot}}}`,
+      ...(slot < 3 && { buttonIcon: () => ({ texture: "pb", frame: designBattleFrame(visit().offers[owner]![slot]) }) }),
+      buttonTooltip: slot === 3 ? `${ns}:keep` : `{{tooltip${owner}_${slot}}}`,
     })
     .withPreOptionPhase(() => choose(slot, owner))
     .withOptionPhase(finish)
@@ -93,16 +93,30 @@ export const CaptureCustomizerEncounter = MysteryEncounterBuilder.withEncounterT
   .withEncounterTier(MysteryEncounterTier.GREAT)
   .withSceneWaveRangeRequirement(...CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES)
   .withMaxAllowedEncounters(1)
+  .withPrivateOpeningBallot({
+    menu: owner => ({ overrideOptions: [0, 1, 2, 3].map(i => option(i, owner)) }),
+    accept: (choices, players) => {
+      players.forEach((player, index) => {
+        visit().choices[player] = globalScene.canPlayerReceivePokeballRewards(player) ? choices[index] : 3;
+      });
+    },
+  })
   .withIntroSpriteConfigs([{ spriteKey: "kurt_kyledove", fileRoot: "mystery-encounters", hasShadow: true }])
   .withAutoHideIntroVisuals(false)
   .withIntroDialogue([{ text: `${ns}:intro` }, { text: `${ns}:greeting`, speaker: `${ns}:speaker` }])
   .withOnInit(() => {
     const encounter = globalScene.currentBattle.mysteryEncounter!;
-    const offers = randSeedShuffle([...KURT_OFFER_POOL]).slice(0, 3);
+    const offers: Visit["offers"] = {};
     encounter.misc = { offers, choices: {} } satisfies Visit;
-    offers.forEach((design, i) => {
-      encounter.setDialogueToken(`ball${i}`, getPokeballDisplayName(base, design));
-      encounter.setDialogueToken(`detail${i}`, getPokeballDescription(base, design));
+    // Roll every seat together; private menu browsing must never consume shared RNG.
+    getMysteryEncounterPlayerIndexes().forEach(player => {
+      offers[player] = randSeedShuffle([...KURT_OFFER_POOL]).slice(0, 3);
+      offers[player].forEach((design, i) => {
+        encounter.setDialogueToken(`ball${player}_${i}`, getPokeballDisplayName(base, design));
+        encounter.setDialogueToken(`tooltip${player}_${i}`, i18next.t(`${ns}:tooltip${i}`, {
+          [`detail${i}`]: getPokeballDescription(base, design),
+        }));
+      });
     });
     return true;
   })
@@ -115,9 +129,3 @@ export const CaptureCustomizerEncounter = MysteryEncounterBuilder.withEncounterT
   .withOption(option(2))
   .withOption(option(3))
   .build();
-
-CaptureCustomizerEncounter.acceptPrivateChoices = choices => {
-  for (const player of getMysteryEncounterPlayerIndexes()) {
-    visit().choices[player] = globalScene.canPlayerReceivePokeballRewards(player) ? choices[player] : 3;
-  }
-};

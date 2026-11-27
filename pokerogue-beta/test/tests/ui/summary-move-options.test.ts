@@ -8,6 +8,7 @@ import type { Pokemon } from "#field/pokemon";
 import { SelectModifierPhase } from "#phases/select-modifier-phase";
 import { PrivateFightPhase, PrivatePauseMenuPhase } from "#phases/private-fight-phase";
 import { PrivateRegistrationPhase } from "#phases/private-registration-phase";
+import { PrivateRewardPhase } from "#phases/private-reward-phase";
 import { UiInputs } from "#app/ui-inputs";
 import { PartyOption, PartyUiMode, type PartyUiHandler } from "#ui/party-ui-handler";
 import { GameManager } from "#test/framework/game-manager";
@@ -62,13 +63,15 @@ describe("UI - Summary move options", () => {
     return game.scene.ui.getHandler<BaseOptionSelectUiHandler>();
   }
 
-  it.each(["battle", "ep", "vote", "entrant"])("inspects a private %s party without committing a choice", async context => {
+  it.each(["battle", "ep", "vote", "entrant", "reward"])("inspects a private %s party without committing a choice", async context => {
     const scene = game.scene;
     const ui = scene.ui;
     scene.twoPlayerLocalInputSeat = context === "ep" ? "ep" : 0;
-    const phase = context === "battle" || context === "ep" ? new PrivateFightPhase(new Map()) : new PrivateRegistrationPhase({
+    const phase = context === "reward" ? new PrivateRewardPhase()
+      : context === "battle" || context === "ep" ? new PrivateFightPhase(new Map()) : new PrivateRegistrationPhase({
       name: "test", legal: () => [0], queueSequential: vi.fn(), queueCommit: vi.fn(),
     });
+    if (phase instanceof PrivateRewardPhase) phase.locked = false;
     vi.spyOn(scene.phaseManager, "getCurrentPhase").mockReturnValue(phase);
     // Exercise actual Party/Summary transitions without waiting for Phaser's clock.
     vi.spyOn(ui, "fadeOut").mockResolvedValue();
@@ -82,7 +85,7 @@ describe("UI - Summary move options", () => {
     const pick = vi.fn();
     const party = ui.handlers[UiMode.PARTY] as PartyUiHandler;
     await ui.setMode(UiMode.PARTY, context === "ep" ? PartyUiMode.ENEMY_SWITCH : context === "battle" ? PartyUiMode.SWITCH
-      : context === "vote" ? PartyUiMode.CHECK : PartyUiMode.SELECT, 0, pick);
+      : context === "vote" || context === "reward" ? PartyUiMode.CHECK : PartyUiMode.SELECT, 0, pick);
     const pokemon = context === "ep" ? game.field.getEnemyPokemon() : game.field.getPlayerPokemon();
     const original = [...pokemon.moveset];
     const inputs: UiInputs = Object.create(UiInputs.prototype);

@@ -1,6 +1,8 @@
 import type { PlayerIndex } from "#app/battle-scene";
 import { PLAYER_PARTY_MAX_SIZE } from "#app/constants";
 import { globalScene } from "#app/global-scene";
+import { getSoulLinkThreadColor, isDestinyKnot, isSoulLinkEnabled, type ThreadColor } from "#utils/soul-bond";
+import { assignSoulLinkThread } from "#utils/soul-link";
 import { createEmptyAceEvSpread } from "#data/ace-evs";
 import { Gender } from "#data/gender";
 import { PokemonBattleData, PokemonSummonData } from "#data/pokemon-data";
@@ -19,6 +21,7 @@ import {
   getComputerPartnerReplacementScores,
 } from "#utils/computer-partner-profile";
 import { getPokemonSpecies } from "#utils/pokemon-utils";
+import { isPenPalBoundItem, isRevealedPenPalMew } from "#utils/pen-pal-identity";
 
 export function getCloneBallBattleBlockMessage(): string | undefined {
   const battle = globalScene.currentBattle;
@@ -47,6 +50,7 @@ export function getCloneBallTargets(playerIndex: PlayerIndex): Pokemon[] {
 /** A copy owns all its mutable data and is never another trainer's Ace or borrowed Pokemon. */
 export function createCloneBallCopy(source: Pokemon): PlayerPokemon {
   const data = new PokemonData(JSON.parse(JSON.stringify(new PokemonData(source))));
+  data.penPal = undefined;
   const usedIds = new Set([
     ...globalScene.getActivePlayerIndexes().flatMap(index => globalScene.getPlayerParty(index).map(p => p.id)),
     ...globalScene.getEnemyParty().map(p => p.id),
@@ -98,7 +102,8 @@ export function createCloneBallCopy(source: Pokemon): PlayerPokemon {
 export function getCloneBallHeldItems(source: Pokemon): PokemonHeldItemModifier[] {
   return (
     globalScene.findModifiersForPokemon(
-      modifier => modifier instanceof PokemonHeldItemModifier && modifier.pokemonId === source.id,
+      modifier => modifier instanceof PokemonHeldItemModifier && modifier.pokemonId === source.id && !isPenPalBoundItem(modifier)
+        && !(isSoulLinkEnabled() && isDestinyKnot(modifier)),
       source,
     ) as PokemonHeldItemModifier[]
   ).map(item => {
@@ -182,15 +187,19 @@ export async function keepCloneBallCopy(
   playerIndex: PlayerIndex,
   replacementIndex?: number,
   insertionIndex?: number,
+  inheritedThread?: ThreadColor,
 ): Promise<void> {
   await pokemon.loadAssets();
   const party = globalScene.getPlayerParty(playerIndex);
   if (replacementIndex !== undefined) {
+    inheritedThread = getSoulLinkThreadColor(party[replacementIndex]);
     await globalScene.removePartyMemberModifiers(replacementIndex, playerIndex, true);
     globalScene.removePokemonFromPlayerParty(party[replacementIndex]);
   }
   party.splice(insertionIndex ?? replacementIndex ?? party.length, 0, pokemon);
+  assignSoulLinkThread(pokemon, inheritedThread);
   for (const item of items) {
+    if (isSoulLinkEnabled() && isDestinyKnot(item)) continue;
     item.pokemonId = pokemon.id;
     await globalScene.addModifier(item, true, false, false, true, undefined, playerIndex);
   }
@@ -207,7 +216,9 @@ export async function keepCloneBallCopy(
       globalScene.validateAchvForPlayer(achvs.SHINY_PARTY, playerIndex);
     }
     const gameData = globalScene.getPlayerGameData(playerIndex);
-    gameData.updateSpeciesDexIvs(pokemon.species.getRootSpeciesId(true), pokemon.ivs, playerIndex);
+    if (!isRevealedPenPalMew(pokemon)) {
+      gameData.updateSpeciesDexIvs(pokemon.species.getRootSpeciesId(true), pokemon.ivs, playerIndex);
+    }
     await gameData.setPokemonCaught(pokemon, true, false, false);
     await globalScene.savePlayerSystemSave(playerIndex);
   }

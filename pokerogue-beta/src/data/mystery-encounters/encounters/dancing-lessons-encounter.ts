@@ -1,6 +1,7 @@
 import { CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES } from "#app/constants";
 import type { PlayerIndex } from "#app/battle-scene";
 import { globalScene } from "#app/global-scene";
+import { privatePartyBallot, type PrivatePartyChoice } from "#mystery-encounters/private-party-ballot";
 import { EncounterBattleAnim } from "#data/battle-anims";
 import { allMoves, modifierTypes } from "#data/data-lists";
 import { BattlerTagType } from "#enums/battler-tag-type";
@@ -724,6 +725,23 @@ function buildDancingLessonsPlayerOptions(playerIndex: PlayerIndex): MysteryEnco
 export const DancingLessonsEncounter: MysteryEncounter = MysteryEncounterBuilder.withEncounterType(
   MysteryEncounterType.DANCING_LESSONS,
 )
+  .withPrivateOpeningBallot(privatePartyBallot<DancingLessonsChoice>({
+    options: buildDancingLessonsPlayerOptions,
+    choices: playerIndex => {
+      const choices: PrivatePartyChoice<DancingLessonsChoice>[] = [{ optionIndex: 1, value: { playerIndex, optionIndex: 1 } }];
+      for (const pokemon of globalScene.getPlayerParty(playerIndex).filter(p => p.isAllowedInBattle())) {
+        choices.push({ optionIndex: 2, pokemon, value: { playerIndex, optionIndex: 2, selectedPokemon: pokemon } });
+        for (const move of pokemon.moveset) {
+          if (move && DANCING_MOVES.includes(move.moveId)) choices.push({
+            optionIndex: 3, pokemon, detail: { id: move.moveId, label: move.getName() },
+            value: { playerIndex, optionIndex: 3, selectedPokemon: pokemon, selectedMove: move },
+          });
+        }
+      }
+      return choices;
+    },
+    accept: choices => Object.assign(getDancingLessonsData(), { choices, skipSelectedDialogueOnce: true }),
+  }))
   .withEncounterTier(MysteryEncounterTier.GREAT)
   .withSceneWaveRangeRequirement(...CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES)
   .withIntroSpriteConfigs([]) // Uses a real Pokemon sprite instead of ME Intro Visuals

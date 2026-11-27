@@ -1,6 +1,9 @@
 import { CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES } from "#app/constants";
 import type { PlayerIndex } from "#app/battle-scene";
 import { globalScene } from "#app/global-scene";
+import { isDestinyKnot, isSoulLinkEnabled } from "#utils/soul-bond";
+import { canReleaseSoulLinkPokemon } from "#utils/soul-link";
+import { privatePartyBallot } from "#mystery-encounters/private-party-ballot";
 import { modifierTypes } from "#data/data-lists";
 import { Challenges, isSingleTypeChallenge } from "#enums/challenges";
 import { getChallengesForPlayer } from "#utils/challenge-utils";
@@ -65,7 +68,8 @@ class PlayerHealthyPokemonRequirement extends EncounterSceneRequirement {
   }
 
   override meetsRequirement(): boolean {
-    return globalScene.getPokemonAllowedInBattle(this.playerIndex).length >= MIN_HEALTHY_POKEMON_FOR_DARK_DEAL;
+    return globalScene.getPokemonAllowedInBattle(this.playerIndex).length >= MIN_HEALTHY_POKEMON_FOR_DARK_DEAL
+      && (!isSoulLinkEnabled() || getDarkDealSacrificeCandidates(this.playerIndex).some(canReleaseSoulLinkPokemon));
   }
 
   override getDialogueToken(): [string, string] {
@@ -270,7 +274,7 @@ function getDarkDealSacrificeCandidates(playerIndex: PlayerIndex): PlayerPokemon
 function chooseComputerPartnerDarkDealSacrifice(playerIndex: PlayerIndex): PlayerPokemon | undefined {
   const profile = getComputerPartnerProfile(globalScene.getComputerPartnerKey(playerIndex));
   const candidates = getDarkDealSacrificeCandidates(playerIndex).filter(
-    pokemon => !isComputerPartnerAcePokemon(pokemon, profile),
+    pokemon => !isComputerPartnerAcePokemon(pokemon, profile) && canReleaseSoulLinkPokemon(pokemon),
   );
   return candidates.length ? candidates[randSeedInt(candidates.length)] : undefined;
 }
@@ -283,6 +287,11 @@ function chooseDarkDealSacrifice(playerIndex: PlayerIndex): PlayerPokemon | unde
     return chooseComputerPartnerDarkDealSacrifice(playerIndex);
   }
 
+  if (isSoulLinkEnabled()) {
+    const candidates = getDarkDealSacrificeCandidates(playerIndex).filter(canReleaseSoulLinkPokemon);
+    return candidates.length ? candidates[randSeedInt(candidates.length)] : undefined;
+  }
+
   return getRandomPlayerPokemon(true, false, true);
 }
 
@@ -292,7 +301,8 @@ function acceptDarkDealForPlayer(playerIndex: PlayerIndex): DarkDealAcceptedPlay
     return undefined;
   }
 
-  const modifiers = removedPokemon.getHeldItems().filter(m => !(m instanceof PokemonFormChangeItemModifier));
+  const modifiers = removedPokemon.getHeldItems().filter(m => !(m instanceof PokemonFormChangeItemModifier)
+    && !(isSoulLinkEnabled() && isDestinyKnot(m)));
   const removedPokemonName = removedPokemon.getNameToRender();
 
   globalScene.removePokemonFromPlayerParty(removedPokemon);
@@ -361,10 +371,12 @@ function buildDarkDealAcceptOption(playerIndex: PlayerIndex) {
 
       // Removes random pokemon (including fainted) from party and adds name to dialogue data tokens
       // Will never return last battle able mon and instead pick fainted/unable to battle
-      const removedPokemon = getRandomPlayerPokemon(true, false, true);
+      const removedPokemon = chooseDarkDealSacrifice(playerIndex);
+      if (!removedPokemon) return false;
 
       // Get all the pokemon's held items
-      const modifiers = removedPokemon.getHeldItems().filter(m => !(m instanceof PokemonFormChangeItemModifier));
+      const modifiers = removedPokemon.getHeldItems().filter(m => !(m instanceof PokemonFormChangeItemModifier)
+        && !(isSoulLinkEnabled() && isDestinyKnot(m)));
       globalScene.removePokemonFromPlayerParty(removedPokemon);
 
       const encounter = globalScene.currentBattle.mysteryEncounter!;
@@ -536,6 +548,16 @@ async function runOnePlayerDarkDeal(): Promise<void> {
 export const DarkDealEncounter: MysteryEncounter = MysteryEncounterBuilder.withEncounterType(
   MysteryEncounterType.DARK_DEAL,
 )
+  .withPrivateOpeningBallot(privatePartyBallot<DarkDealChoice>({
+    options: playerIndex => [buildDarkDealAcceptOption(playerIndex), buildDarkDealRefuseOption(playerIndex)],
+    choices: playerIndex => [true, false].map((acceptDeal, index) => ({
+      optionIndex: index + 1, value: { playerIndex, acceptDeal },
+    })),
+    accept: choices => {
+      Object.assign(getDarkDealData(), { choices, skipSelectedDialogueOnce: true });
+      for (const choice of choices) if (!choice.acceptDeal) hideDarkDealTrainer(choice.playerIndex);
+    },
+  }))
   .withEncounterTier(MysteryEncounterTier.ROGUE)
   .withDisallowedChallenges(Challenges.HARDCORE)
   .withIntroSpriteConfigs([

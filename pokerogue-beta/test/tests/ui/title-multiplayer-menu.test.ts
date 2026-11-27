@@ -80,7 +80,7 @@ describe("Multiplayer menu preparation", () => {
       ["Riley", "Duplica?", "Raihan", "Acerola", "Sabrina", "May", "Florian"],
       ["Mira", "Molly", "Iono", "Gardenia", "Brock", "Dawn", "-"],
       ["Buck", "AmberTwo", "Valerie", "Clay", "Jasmine", "Rosa", "-"],
-      ["Marley", "Joy", "Korrina", "Grusha", "Misty", "Calem", "-"],
+      ["Marley", "Joy", "Korrina", "Grusha", "Nessa", "Calem", "-"],
     ]);
     expect(entries).toHaveLength(43);
     expect(entries.at(-1)!.label).toBe(i18next.t("menu:cancel"));
@@ -92,7 +92,7 @@ describe("Multiplayer menu preparation", () => {
       centerLastOption: true,
     });
     for (const entry of entries.slice(10, 42).filter(entry =>
-      !["AmberTwo", "Joy", "Whitney", "Sabrina", "Gardenia", "Blaine", "Jasmine", "Brock", "Acerola", "Valerie", "Kris", "Red", "May", "Dawn", "Rosa", "Calem", "Elio"].includes(entry.label),
+      !["Winona", "AmberTwo", "Joy", "Whitney", "Sabrina", "Gardenia", "Blaine", "Jasmine", "Brock", "Acerola", "Valerie", "Kris", "Red", "May", "Dawn", "Rosa", "Calem", "Elio"].includes(entry.label),
     )) {
       expect(entry.disabled).toBe(true);
       expect(entry.style).toBe(TextStyle.SETTINGS_LOCKED);
@@ -257,6 +257,88 @@ describe("Multiplayer menu preparation", () => {
     expect(Object.keys(game.scene.gameData.computerPartnerUnlocks)).toEqual(["ash_ketchum"]);
   });
 
+  it.each(["ally", "opponent", "ep"] as const)("cycles Roxie's placeholder to Janine with the Poison unlock in the %s picker", picker => {
+    const show = () => picker === "ep"
+      ? title["showEnemyPlayerCpuProfileSelect"](GameModes.CLASSIC, 1)
+      : title["showComputerPartnerSelect"](GameModes.CLASSIC, 2, undefined, undefined, undefined, picker === "opponent");
+    show();
+    let slot = options()[25];
+    expect(slot.label).toBe("Roxie");
+    expect(slot.disabled).toBe(true);
+    expect(slot.onCycle?.()).toBe(true);
+    expect(slot.label).toBe("Janine");
+    expect(slot.disabled).toBe(true);
+    expect(slot.handler()).toBe(false);
+    game.scene.gameData.achvUnlocks.MONO_POISON = 1;
+    show();
+    slot = options()[25];
+    expect(slot.label).toBe("Janine");
+    expect(slot.disabled).not.toBe(true);
+    slot.onCycle!();
+    expect(slot.label).toBe("Roxie");
+    expect(slot.disabled).toBe(true);
+    expect(slot.handler()).toBe(false);
+    slot.onCycle!();
+    expect(slot.label).toBe("Janine");
+    expect(slot.disabled).not.toBe(true);
+  });
+
+  it("selects Janine from Roxie's slot and disallows selecting her twice", () => {
+    game.scene.gameData.achvUnlocks.MONO_POISON = 1;
+    title["showComputerPartnerSelect"](GameModes.CLASSIC, 3);
+    options()[25].onCycle!();
+    select("Janine");
+    expect(options()[25].label).toBe("Janine");
+    expect(options()[25].disabled).toBe(true);
+    expect(options()[25].handler()).toBe(false);
+    const nextMenu = vi.spyOn(title as any, "showTwoPlayerModeSelect").mockImplementation(() => {});
+    select("Cheryl");
+    expect(game.scene.getComputerPartnerKey(1)).toBe("janine");
+    expect(game.scene.getComputerPartnerKey(2)).toBe("cheryl");
+    expect(nextMenu).toHaveBeenCalledWith(GameModes.CLASSIC, 3, [1, 2]);
+  });
+
+  it.each(["ally", "opponent", "ep"] as const)("cycles Nessa's placeholder to Misty with the Water unlock in the %s picker", picker => {
+    const show = () => picker === "ep"
+      ? title["showEnemyPlayerCpuProfileSelect"](GameModes.CLASSIC, 1)
+      : title["showComputerPartnerSelect"](GameModes.CLASSIC, 2, undefined, undefined, undefined, picker === "opponent");
+    show();
+    let slot = options()[29];
+    expect(slot.label).toBe("Nessa");
+    expect(slot.disabled).toBe(true);
+    expect(slot.onCycle?.()).toBe(true);
+    expect(slot.label).toBe("Misty");
+    expect(slot.disabled).toBe(true);
+    expect(slot.handler()).toBe(false);
+    game.scene.gameData.achvUnlocks.MONO_WATER = 1;
+    show();
+    slot = options()[29];
+    expect(slot.label).toBe("Misty");
+    expect(slot.disabled).not.toBe(true);
+    slot.onCycle!();
+    expect(slot.label).toBe("Nessa");
+    expect(slot.disabled).toBe(true);
+    expect(slot.handler()).toBe(false);
+    slot.onCycle!();
+    expect(slot.label).toBe("Misty");
+    expect(slot.disabled).not.toBe(true);
+  });
+
+  it("selects Misty from Nessa's slot and disallows selecting her twice", () => {
+    game.scene.gameData.achvUnlocks.MONO_WATER = 1;
+    title["showComputerPartnerSelect"](GameModes.CLASSIC, 3);
+    options()[29].onCycle!();
+    select("Misty");
+    expect(options()[29].label).toBe("Misty");
+    expect(options()[29].disabled).toBe(true);
+    expect(options()[29].handler()).toBe(false);
+    const nextMenu = vi.spyOn(title as any, "showTwoPlayerModeSelect").mockImplementation(() => {});
+    select("Cheryl");
+    expect(game.scene.getComputerPartnerKey(1)).toBe("misty");
+    expect(game.scene.getComputerPartnerKey(2)).toBe("cheryl");
+    expect(nextMenu).toHaveBeenCalledWith(GameModes.CLASSIC, 3, [1, 2]);
+  });
+
   it("enables Whitney in her existing slot only after a Normal monotype clear", () => {
     title["showComputerPartnerSelect"](GameModes.CLASSIC, 2);
     expect(options()[24].label).toBe("Whitney");
@@ -358,6 +440,19 @@ describe("Multiplayer menu preparation", () => {
     const nextMenu = vi.spyOn(title as any, "showTwoPlayerModeSelect").mockImplementation(() => {});
     select("Valerie");
     expect(game.scene.getComputerPartnerKey(1)).toBe("valerie");
+    expect(nextMenu).toHaveBeenCalledWith(GameModes.CLASSIC, 2, [1]);
+  });
+
+  it("enables Winona in her existing slot only after a Flying monotype clear", () => {
+    title["showComputerPartnerSelect"](GameModes.CLASSIC, 2);
+    expect(options()[19].label).toBe("Winona");
+    expect(options()[19].disabled).toBe(true);
+    expect(options()[19].handler()).toBe(false);
+    game.scene.gameData.achvUnlocks.MONO_FLYING = 1;
+    title["showComputerPartnerSelect"](GameModes.CLASSIC, 2);
+    const nextMenu = vi.spyOn(title as any, "showTwoPlayerModeSelect").mockImplementation(() => {});
+    select("Winona");
+    expect(game.scene.getComputerPartnerKey(1)).toBe("winona");
     expect(nextMenu).toHaveBeenCalledWith(GameModes.CLASSIC, 2, [1]);
   });
 

@@ -27,6 +27,8 @@ import { withBioInstabilityForecast } from "#utils/bio-instability-ai";
 import { BooleanHolder, NumberHolder } from "#utils/common";
 import { getJoyBattleSupportBonus, isJoyComputerPartner } from "#utils/computer-partner-support";
 import { evaluateItemSuppression, isItemSuppressionMove } from "#utils/held-item-suppression-ai";
+import { evaluatePlannerProtection, isPlannerProtectionMove, type ProtectionForecastContext } from "#utils/planner-protection";
+import { evaluatePlannerReposition, type PlannerRepositionPlan } from "#utils/planner-reposition";
 
 const FAIL_SCORE = -100_000;
 const KO_SCORE = 220;
@@ -398,76 +400,56 @@ export function getPlannerSwitchIndex(
   return chosenPartyIndex;
 }
 
+/** Compare staying with both possible initiators, using the same opposing choices. */
+export function getPlannerRepositionPlan(
+  activePokemon: Pokemon,
+  canControl: (pokemon: Pokemon) => boolean = pokemon => pokemon === activePokemon,
+): PlannerRepositionPlan | undefined {
+  const context = createPlannerProtectionContext();
+  const damageCache = new Map<string, number>();
+  const damage = context.damage;
+  context.damage = (source, target, move) => {
+    const key = `${source.id}:${source.fieldPosition}:${target.id}:${target.fieldPosition}:${move.id}`;
+    if (!damageCache.has(key)) {
+      damageCache.set(key, damage(source, target, move));
+    }
+    return damageCache.get(key)!;
+  };
+  context.allyActions = ally =>
+    ally
+      .getMoveset()
+      .filter(slot => slot.isUsable(ally, false, true)[0])
+      .flatMap(slot => scorePlannerMoveCandidates(ally, slot))
+      .filter(choice => choice.score > FAIL_SCORE / 2)
+      .map(choice => scorePlannerChoiceByOneTurnSearch(ally, choice))
+      .map(choice => ({
+        user: ally,
+        move: choice.move.getMove(),
+        targets: choice.targets.map(i => globalScene.getField()[i]).filter((p): p is Pokemon => !!p),
+        score: choice.score,
+      }));
+  const plan = evaluatePlannerReposition(activePokemon, context, canControl);
+  if (isPlannerDebugEnabled()) {
+    console.debug(
+      "[Planner AI] team reposition",
+      plan
+        ? {
+            initiator: getPlannerPokemonLabel(plan.actor),
+            ally: getPlannerPokemonLabel(plan.ally),
+            retainedMove: plan.allyMove ? allMoves[plan.allyMove.move].name : "preserve existing action",
+            gain: plan.score,
+          }
+        : "keep normal actions",
+    );
+  }
+  return plan;
+}
+
 export function getPlannerRepositionTarget(
   activePokemon: Pokemon,
   allyAlreadyRepositioning = false,
 ): FieldPosition | undefined {
-  installPlannerDebugConsoleHelper();
-
-  if (
-    globalScene.isVsLaneBattle()
-    || (globalScene.currentBattle?.getBattlerCount() ?? 1) < 3
-    || getAiRelevantOpponents(activePokemon).length === 0
-  ) {
-    return;
-  }
-
-  const activeAllies = getActiveSidePokemon(activePokemon, true).filter(
-    ally => ally !== activePokemon && ally.fieldPosition !== activePokemon.fieldPosition,
-  );
-  if (activeAllies.length === 0) {
-    return;
-  }
-
-  const activeBefore = getPlannerLaneState(activePokemon);
-  const activeCanContribute = activeBefore.pressure >= 0.22 || activeBefore.canKo;
-  const activeNeedsHelp =
-    activeBefore.likelyFaints
-    || activeBefore.incomingDamage >= activePokemon.hp * 0.55
-    || activeBefore.matchupScore < 2.2
-    || !activeCanContribute;
-
-  const candidates = activeAllies
-    .map(ally => scorePlannerRepositionCandidate(activePokemon, ally, activeBefore))
-    .sort((a, b) => b.score - a.score);
-
-  const viableCandidates = candidates.filter(candidate => candidate.score > FAIL_SCORE);
-  const bestCandidate = viableCandidates[0];
-  const shouldReposition =
-    !allyAlreadyRepositioning
-    && activeNeedsHelp
-    && bestCandidate
-    && bestCandidate.debug.activeGain >= (activeBefore.likelyFaints ? 0.7 : 1.2)
-    && bestCandidate.debug.totalGain >= (activeBefore.likelyFaints ? 0.4 : 1.4);
-
-  if (!shouldReposition || !bestCandidate) {
-    logPlannerRepositionEvaluations(activePokemon, {
-      activeBefore,
-      allyAlreadyRepositioning,
-      decision: "stay",
-      reason: allyAlreadyRepositioning
-        ? "ally already repositioning"
-        : activeNeedsHelp
-          ? "no safe ally lane swap"
-          : "current lane is acceptable",
-      candidates,
-    });
-    return;
-  }
-
-  const bestScore = bestCandidate.score;
-  const bestTargets = viableCandidates.filter(candidate => candidate.score >= bestScore - 0.4);
-  const chosenCandidate = bestTargets[globalScene.randBattleSeedInt(bestTargets.length)];
-  logPlannerRepositionEvaluations(activePokemon, {
-    activeBefore,
-    allyAlreadyRepositioning,
-    decision: `switch to ${formatPlannerFieldPosition(chosenCandidate.targetPosition)}`,
-    reason: "active ally has a better lane matchup",
-    candidates,
-    chosenTargetPosition: chosenCandidate.targetPosition,
-  });
-
-  return chosenCandidate.targetPosition;
+  return allyAlreadyRepositioning ? undefined : getPlannerRepositionPlan(activePokemon)?.targetPosition;
 }
 
 interface PlannerSwitchCandidate {
@@ -514,49 +496,6 @@ interface PlannerSwitchDebugSummary {
 interface PlannerActiveEscapeOption {
   label: string;
   projectedIncomingDamage: number;
-}
-
-interface PlannerLaneState {
-  score: number;
-  matchupScore: number;
-  incomingDamage: number;
-  incomingThreats: string;
-  hpAfter: number;
-  hpAfterRatio: number;
-  pressure: number;
-  canKo: boolean;
-  likelyFaints: boolean;
-  canTakeFollowup: boolean;
-}
-
-interface PlannerRepositionCandidate {
-  targetPosition: FieldPosition;
-  ally: Pokemon;
-  score: number;
-  debug: PlannerRepositionCandidateDebug;
-}
-
-interface PlannerRepositionCandidateDebug {
-  allyName: string;
-  from: FieldPosition;
-  to: FieldPosition;
-  activeBefore: PlannerLaneState;
-  activeAfter: PlannerLaneState;
-  allyBefore: PlannerLaneState;
-  allyAfter: PlannerLaneState;
-  activeGain: number;
-  allyDelta: number;
-  totalGain: number;
-  reasons: string[];
-}
-
-interface PlannerRepositionDebugSummary {
-  activeBefore: PlannerLaneState;
-  allyAlreadyRepositioning: boolean;
-  decision: string;
-  reason: string;
-  candidates: PlannerRepositionCandidate[];
-  chosenTargetPosition?: FieldPosition;
 }
 
 interface PlannerSwitchCandidateContext {
@@ -612,117 +551,6 @@ function scorePositiveStatStageMomentum(pokemon: Pokemon, stat: BattleStat, weig
   }
 
   return (getStatStageMultiplier(stage) - 1) * weight;
-}
-
-function scorePlannerRepositionCandidate(
-  activePokemon: Pokemon,
-  ally: Pokemon,
-  activeBefore: PlannerLaneState,
-): PlannerRepositionCandidate {
-  const allyBefore = getPlannerLaneState(ally);
-  const targetPosition = ally.fieldPosition;
-  const debug: PlannerRepositionCandidateDebug = {
-    allyName: getPlannerPokemonLabel(ally),
-    from: activePokemon.fieldPosition,
-    to: targetPosition,
-    activeBefore,
-    activeAfter: activeBefore,
-    allyBefore,
-    allyAfter: allyBefore,
-    activeGain: 0,
-    allyDelta: 0,
-    totalGain: 0,
-    reasons: [],
-  };
-
-  const swapResult = withPlannerFieldPositionSimulation(activePokemon, ally, () => ({
-    activeAfter: getPlannerLaneState(activePokemon),
-    allyAfter: getPlannerLaneState(ally),
-  }));
-
-  debug.activeAfter = swapResult.activeAfter;
-  debug.allyAfter = swapResult.allyAfter;
-  debug.activeGain = swapResult.activeAfter.score - activeBefore.score;
-  debug.allyDelta = swapResult.allyAfter.score - allyBefore.score;
-  debug.totalGain = debug.activeGain + debug.allyDelta * 0.75;
-
-  const sacrificesHealthyAlly =
-    swapResult.allyAfter.likelyFaints && !allyBefore.likelyFaints && !swapResult.allyAfter.canKo;
-  const cripplesAlly =
-    swapResult.allyAfter.hpAfterRatio < 0.35
-    && swapResult.allyAfter.hpAfterRatio < allyBefore.hpAfterRatio - 0.2
-    && !swapResult.allyAfter.canKo;
-  const worsensActive =
-    swapResult.activeAfter.hpAfterRatio < activeBefore.hpAfterRatio - 0.15 && !swapResult.activeAfter.canKo;
-
-  if (sacrificesHealthyAlly) {
-    debug.reasons.push("would sacrifice ally");
-    return { targetPosition, ally, score: FAIL_SCORE, debug };
-  }
-
-  if (cripplesAlly) {
-    debug.reasons.push("would leave ally too low");
-    return { targetPosition, ally, score: FAIL_SCORE, debug };
-  }
-
-  if (worsensActive) {
-    debug.reasons.push("worsens active lane");
-    return { targetPosition, ally, score: FAIL_SCORE, debug };
-  }
-
-  let score = debug.totalGain;
-  score += activeBefore.likelyFaints && !swapResult.activeAfter.likelyFaints ? 3 : 0;
-  score += swapResult.activeAfter.canKo && !activeBefore.canKo ? 1.5 : 0;
-  score += swapResult.allyAfter.canKo && !allyBefore.canKo ? 0.8 : 0;
-  score -= swapResult.allyAfter.likelyFaints ? 2.5 : 0;
-  debug.reasons.push("viable");
-
-  return { targetPosition, ally, score, debug };
-}
-
-function getPlannerLaneState(pokemon: Pokemon): PlannerLaneState {
-  const incoming = estimateIncomingDamageDetailed(pokemon);
-  const offensivePressure = getBestOffensivePressure(pokemon);
-  const hpAfter = pokemon.hp - incoming.incomingDamage;
-  const hpAfterRatio = pokemon.getMaxHp() > 0 ? hpAfter / pokemon.getMaxHp() : 0;
-  const incomingRatio = pokemon.hp > 0 ? incoming.incomingDamage / pokemon.hp : 0;
-  const likelyFaints = incoming.incomingDamage >= pokemon.hp;
-  const canTakeFollowup = hpAfter > incoming.incomingDamage && hpAfterRatio >= 0.25;
-  const matchupScore = getAverageMatchupScore(pokemon);
-  const score =
-    matchupScore * 2.2
-    + offensivePressure.maxDamageRatio * 5
-    + (offensivePressure.canKo ? 3.2 : 0)
-    + clampPlannerScore(hpAfterRatio, 0, 1) * 2
-    - clampPlannerScore(incomingRatio * 5, 0, 10)
-    - (likelyFaints ? 6 : 0)
-    + (canTakeFollowup ? 0.8 : 0);
-
-  return {
-    score,
-    matchupScore,
-    incomingDamage: incoming.incomingDamage,
-    incomingThreats: incoming.incomingThreats,
-    hpAfter,
-    hpAfterRatio,
-    pressure: offensivePressure.maxDamageRatio,
-    canKo: offensivePressure.canKo,
-    likelyFaints,
-    canTakeFollowup,
-  };
-}
-
-function withPlannerFieldPositionSimulation<T>(activePokemon: Pokemon, ally: Pokemon, callback: () => T): T {
-  const activePosition = activePokemon.fieldPosition;
-  const allyPosition = ally.fieldPosition;
-  activePokemon.fieldPosition = allyPosition;
-  ally.fieldPosition = activePosition;
-  try {
-    return callback();
-  } finally {
-    activePokemon.fieldPosition = activePosition;
-    ally.fieldPosition = allyPosition;
-  }
 }
 
 function scoreSwitchCandidate(context: PlannerSwitchCandidateContext): PlannerSwitchCandidate | undefined {
@@ -959,6 +787,22 @@ function scorePlannerMoveCandidates(user: Pokemon, pokemonMove: PokemonMove): Pl
   const { targetSet } = targetData;
   const targets = targetSet.multiple ? targetData.allTargets : targetData.selectableTargets;
 
+  if (isPlannerProtectionMove(move)) {
+    // Wide Guard's "last action" condition belongs to execution, when MovePhases
+    // exist. During command selection the forecast determines whether it helps.
+    const works =
+      move.id === MoveId.WIDE_GUARD
+        ? move.applyConditions(user, user, 2) && move.applyConditions(user, user, 4)
+        : doesMoveWork(user, user, move);
+    return works
+      ? [{
+          move: pokemonMove,
+          targets: move.id === MoveId.WIDE_GUARD ? targets.map(target => target.getBattlerIndex()) : [user.getBattlerIndex()],
+          score: 0,
+        }]
+      : [];
+  }
+
   if (isItemSuppressionMove(move)) {
     // Room effects are one field-wide decision, not a benefit repeated for every target.
     const choices = move.id === MoveId.MAGIC_ROOM ? [user] : targets;
@@ -1052,8 +896,86 @@ function scorePlannerMoveCandidates(user: Pokemon, pokemonMove: PokemonMove): Pl
   }));
 }
 
+function createPlannerProtectionContext(): ProtectionForecastContext {
+  return {
+    damage: (source, target, attack) =>
+      doesMoveWork(source, target, attack)
+        ? estimateDamage(source, target, attack).damage * getAccuracyFactor(source, target, attack)
+        : 0,
+    visibleMoves: (viewer, source) =>
+      getPlannerVisibleMoves(viewer, source).filter(
+        attack =>
+          shouldUsePlannerIllusion(viewer, source)
+          || source.getMoveset().some(slot => slot.moveId === attack.id && slot.isUsable(source, false, true)[0]),
+      ),
+    allyActions: ally =>
+      ally
+        .getMoveset()
+        .filter(slot => slot.isUsable(ally, false, true)[0] && !isPlannerProtectionMove(slot.getMove()))
+        .flatMap(slot => scorePlannerMoveCandidates(ally, slot))
+        .filter(candidate => candidate.score > FAIL_SCORE / 2)
+        .map(candidate => ({
+          user: ally,
+          move: candidate.move.getMove(),
+          targets: candidate.targets.map(index => globalScene.getField()[index]).filter((p): p is Pokemon => !!p),
+          score: candidate.score,
+        })),
+    heal: (action, target) =>
+      getProjectedDirectHealAmount(
+        action.user,
+        target,
+        action.move,
+        action.targets.map(pokemon => ({
+          pokemon,
+          battlerIndex: pokemon.getBattlerIndex(),
+          damage: 0,
+          hpAfterAction: pokemon.hp,
+          actsBeforeUser: false,
+        })),
+      ),
+    residual: estimateEndOfTurnResidualDamage,
+    statusBenefit: (source, target, statusMove) => {
+      if (!doesMoveWork(source, target, statusMove)) {
+        return 0;
+      }
+      const opponent = source.isOpponent(target);
+      return clampPlannerScore(
+        getBenefitScore(source, target, statusMove, opponent)
+          + getFutureStatusMoveValue(
+            source,
+            target,
+            statusMove,
+            opponent,
+            opponent ? getTargetThreatScore(source, target) : 0,
+          ),
+        0,
+        150,
+      );
+    },
+  };
+}
+
 function scorePlannerChoiceByOneTurnSearch(user: Pokemon, choice: PlannerMoveChoice): PlannerMoveChoice {
   const move = choice.move.getMove();
+  if (move && isPlannerProtectionMove(move)) {
+    const forecast = evaluatePlannerProtection(user, move, createPlannerProtectionContext());
+    return {
+      ...choice,
+      score: forecast.score,
+      debug: {
+        baseScore: 0,
+        outcomeScore: forecast.score,
+        totalScore: forecast.score,
+        preventedThreatScore: forecast.allyBenefit,
+        survivalScore: -forecast.userCost,
+        objectiveSurvivalScore: 0,
+        spreadFollowupScore: forecast.enabledAction,
+        wastedTurnPenalty: 25,
+        result: `${move.id === MoveId.WIDE_GUARD ? "wide guard" : "redirection"}: spread chance ${formatPlannerScore(forecast.spreadLikelihood * 100)}%, ally ${formatPlannerScore(forecast.allyBenefit)}, user cost ${formatPlannerScore(forecast.userCost)}, enabled action ${formatPlannerScore(forecast.enabledAction)}, status prevented ${formatPlannerScore(forecast.preventedStatus)}`,
+        projectedHpByBattler: {},
+      },
+    };
+  }
   if (!move || move.id === MoveId.VEEVEE_ANTE || isItemSuppressionMove(move)) {
     return choice;
   }
@@ -1346,56 +1268,6 @@ function logPlannerSwitchEvaluations(activePokemon: Pokemon, summary: PlannerSwi
       canKo: candidate.debug.canKo,
       canTakeFollowup: candidate.debug.canTakeFollowup,
       emergencySafe: candidate.debug.emergencySafe,
-      reasons: candidate.debug.reasons.join(", "),
-    })),
-  );
-  console.groupEnd();
-}
-
-function logPlannerRepositionEvaluations(activePokemon: Pokemon, summary: PlannerRepositionDebugSummary): void {
-  if (!isPlannerDebugEnabled()) {
-    return;
-  }
-
-  console.groupCollapsed(
-    `[Planner AI] ${getPlannerPokemonLabel(activePokemon)} lane switch check: ${summary.decision} (${summary.reason})`,
-  );
-  console.table([
-    {
-      active: getPlannerPokemonLabel(activePokemon),
-      position: formatPlannerFieldPosition(activePokemon.fieldPosition),
-      score: formatPlannerScore(summary.activeBefore.score),
-      matchup: formatPlannerScore(summary.activeBefore.matchupScore),
-      incoming: formatPlannerScore(summary.activeBefore.incomingDamage),
-      incomingHits: summary.activeBefore.incomingThreats,
-      hpAfter: formatPlannerScore(summary.activeBefore.hpAfter),
-      hpRatio: formatPlannerScore(summary.activeBefore.hpAfterRatio),
-      pressure: formatPlannerScore(summary.activeBefore.pressure),
-      canKo: summary.activeBefore.canKo,
-      likelyFaints: summary.activeBefore.likelyFaints,
-      allyRepositioning: summary.allyAlreadyRepositioning,
-      decision: summary.decision,
-      reason: summary.reason,
-    },
-  ]);
-  console.table(
-    summary.candidates.map(candidate => ({
-      chosen: candidate.targetPosition === summary.chosenTargetPosition,
-      ally: candidate.debug.allyName,
-      swapTo: formatPlannerFieldPosition(candidate.targetPosition),
-      score: formatPlannerScore(candidate.score),
-      activeGain: formatPlannerScore(candidate.debug.activeGain),
-      allyDelta: formatPlannerScore(candidate.debug.allyDelta),
-      totalGain: formatPlannerScore(candidate.debug.totalGain),
-      activeAfter: formatPlannerScore(candidate.debug.activeAfter.score),
-      activeIncoming: formatPlannerScore(candidate.debug.activeAfter.incomingDamage),
-      activeHits: candidate.debug.activeAfter.incomingThreats,
-      activeHpRatio: formatPlannerScore(candidate.debug.activeAfter.hpAfterRatio),
-      allyAfter: formatPlannerScore(candidate.debug.allyAfter.score),
-      allyIncoming: formatPlannerScore(candidate.debug.allyAfter.incomingDamage),
-      allyHits: candidate.debug.allyAfter.incomingThreats,
-      allyHpRatio: formatPlannerScore(candidate.debug.allyAfter.hpAfterRatio),
-      allyCanKo: candidate.debug.allyAfter.canKo,
       reasons: candidate.debug.reasons.join(", "),
     })),
   );

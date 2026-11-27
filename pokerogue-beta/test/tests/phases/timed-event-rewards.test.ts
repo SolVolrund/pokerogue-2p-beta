@@ -99,6 +99,38 @@ describe("Timed event wave rewards", () => {
     );
   });
 
+  it.each([8, 25, 55, 95, 115, 145, 165, 195])("routes floor %i to private rewards with its fixed settings", wave => {
+    const scene = game.scene;
+    scene.configureTwoPlayerMode(true, 6, false, 3);
+    scene.privateTurnSelection = true;
+    scene.twoPlayerLocalInputSeat = 1;
+    vi.spyOn(scene.uiInputs, "privateRewardsEnabled", "get").mockReturnValue(true);
+    scene.currentBattle.battleType = BattleType.TRAINER;
+    scene.currentBattle.waveIndex = wave;
+    const settings = scene.gameMode.getFixedBattle(wave)?.customModifierRewardSettings;
+    const calls = win();
+    expect(calls.filter(call => call[0] === "PrivateRewardPhase")).toEqual([
+      ["PrivateRewardPhase", undefined, undefined, false, undefined, settings],
+    ]);
+    expect(calls.some(call => call[0] === "SelectModifierPhase")).toBe(false);
+    expect(calls.findIndex(call => call[0] === "PrivateRewardPhase")).toBeGreaterThan(
+      calls.findLastIndex(call => call[0] === "ModifierRewardPhase"),
+    );
+  });
+
+  it("keeps fixed rewards sequential when private mode is disabled", () => {
+    const scene = game.scene;
+    scene.configureTwoPlayerMode(true, 6, false, 3);
+    scene.privateTurnSelection = false;
+    scene.currentBattle.waveIndex = 195;
+    const settings = scene.gameMode.getFixedBattle(195)!.customModifierRewardSettings;
+    const calls = win();
+    expect(calls.some(call => call[0] === "PrivateRewardPhase")).toBe(false);
+    expect(calls.filter(call => call[0] === "SelectModifierPhase")).toEqual(
+      [0, 1, 2].map(owner => ["SelectModifierPhase", undefined, undefined, settings, false, owner]),
+    );
+  });
+
   it.each([GameModes.ENDLESS, GameModes.DAILY])("does not apply Classic event rewards in mode %i", mode => {
     game.scene.gameMode = getGameMode(mode);
     win();

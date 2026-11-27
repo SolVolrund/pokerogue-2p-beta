@@ -222,6 +222,11 @@ export class BattleMessageUiHandler extends MessageUiHandler {
 
   clear() {
     super.clear();
+    this.dismissLevelUpStats();
+  }
+
+  dismissLevelUpStats(): void {
+    this.levelUpStatsContainer.setVisible(false);
   }
 
   showText(
@@ -361,7 +366,7 @@ export class BattleMessageUiHandler extends MessageUiHandler {
     return coloredText(i18next.t("battleMessageUiHandler:ivNoGood"), value > starterIvs[typeIv], value);
   }
 
-  showNameText(name: string, iconFrame?: string): void {
+  showNameText(name: string, iconFrame?: string, owner?: PlayerIndex): void {
     this.nameBoxContainer.setVisible(true);
     this.nameText.setText(name);
     this.nameText.setVisible(true);
@@ -369,7 +374,7 @@ export class BattleMessageUiHandler extends MessageUiHandler {
     this.nameExtraText.setVisible(false);
 
     if (iconFrame) {
-      this.nameIcon.setTexture(...getModifierIconTexture(iconFrame));
+      this.nameIcon.setTexture(...getModifierIconTexture(iconFrame, owner));
       this.nameIcon.setVisible(true);
       this.nameIcon.setScale(0.5);
       this.nameText.x = this.nameIcon.x + this.nameIcon.displayWidth + 4;

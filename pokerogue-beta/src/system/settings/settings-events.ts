@@ -30,6 +30,7 @@ const EVENT_SETTING_OPTIONS = [
 ];
 
 const EVENT_TITLE_KEYS: Record<MysteryEncounterType, string> = {
+  [MysteryEncounterType.TYING_THE_KNOT]: "mysteryEncounters/tyingTheKnot:title",
   [MysteryEncounterType.MYSTERIOUS_CHALLENGERS]: "mysteryEncounters/mysteriousChallengers:title",
   [MysteryEncounterType.MYSTERIOUS_CHEST]: "mysteryEncounters/mysteriousChest:title",
   [MysteryEncounterType.DARK_DEAL]: "mysteryEncounters/darkDeal:title",

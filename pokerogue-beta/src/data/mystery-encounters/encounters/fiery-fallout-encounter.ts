@@ -1,6 +1,7 @@
 import { CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES } from "#app/constants";
 import type { PlayerIndex } from "#app/battle-scene";
 import { globalScene } from "#app/global-scene";
+import { privatePartyBallot } from "#mystery-encounters/private-party-ballot";
 import { EncounterBattleAnim } from "#data/battle-anims";
 import { allAbilities, modifierTypes } from "#data/data-lists";
 import { Gender } from "#data/gender";
@@ -314,6 +315,18 @@ function buildFireResistantHelpOption(playerIndex: PlayerIndex): MysteryEncounte
 export const FieryFalloutEncounter: MysteryEncounter = MysteryEncounterBuilder.withEncounterType(
   MysteryEncounterType.FIERY_FALLOUT,
 )
+  .withPrivateOpeningBallot(privatePartyBallot<FieryFalloutChoice>({
+    options: buildFieryFalloutPlayerOptions,
+    choices: playerIndex => ([1, 2, 3] as const).map(optionIndex => {
+      const helperPokemon = getChoiceHelperPokemon(playerIndex, optionIndex);
+      return { optionIndex, value: { playerIndex, optionIndex, ...(helperPokemon ? { helperPokemon } : {}) } };
+    }),
+    accept: choices => {
+      const data = getFieryFalloutData();
+      Object.assign(data, { choices, skipSelectedDialogueOnce: true });
+      delete data.selectingPlayerIndex;
+    },
+  }))
   .withEncounterTier(MysteryEncounterTier.COMMON)
   .withSceneWaveRangeRequirement(40, CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES[1])
   .withCatchAllowed(true)

@@ -29,6 +29,8 @@ import { normalizeMysteryEncounterFrequency } from "#mystery-encounters/mystery-
 import { ChallengeData } from "#system/challenge-data";
 import type { MysteryEncounterType } from "#enums/mystery-encounter-type";
 import { getMysteryEncounterFrequencySetting, getScheduledEncounterSetting } from "#system/settings-events";
+import type { SpeciesId } from "#enums/species-id";
+import { getNewRunFinalBossPool, normalizeFinalBossPool } from "#utils/final-boss-settings";
 import { vouchers } from "#system/voucher";
 import type { OptionSelectConfig, OptionSelectItem } from "#ui/abstract-option-select-ui-handler";
 import type { ChallengeSelectConfig } from "#ui/challenges-select-ui-handler";
@@ -99,7 +101,7 @@ const COMPUTER_PARTNER_MENU_ENTRIES = [
   "valerie",
   "Korrina",
   "blaine",
-  "Winona",
+  "winona",
   "acerola",
   "gardenia",
   "Clay",
@@ -109,7 +111,7 @@ const COMPUTER_PARTNER_MENU_ENTRIES = [
   "sabrina",
   "brock",
   "jasmine",
-  "Misty",
+  "Nessa",
   "red",
   "kris",
   "may",
@@ -145,8 +147,11 @@ export class TitlePhase extends Phase {
   private remoteTitleStartApplied = false;
   private selectedChallenges: ChallengeData[] = [];
   private customPartnerVariant?: "kyle" | "amber";
+  private poisonPartnerVariant: "roxie" | "janine" = "roxie";
+  private waterPartnerVariant: "nessa" | "misty" = "nessa";
   private eventPartnerVariant: "amber_two" | "ash_ketchum" = "amber_two";
   private mysteryEncounterFrequency: number | undefined;
+  private finalBossPool: SpeciesId[] | undefined;
   private scheduledEncounter?: MysteryEncounterType | null;
   private hauntingSeasonActive: boolean | undefined;
   private profileStartupAnnounceInterval: ReturnType<typeof globalThis.setInterval> | undefined;
@@ -1841,6 +1846,30 @@ export class TitlePhase extends Phase {
 
   private createComputerPartnerMenuOptions(createOption: (key: ComputerPartnerKey) => OptionSelectItem): OptionSelectItem[] {
     return COMPUTER_PARTNER_MENU_ENTRIES.map(entry => {
+      if (entry === "Roxie") {
+        const current = (): OptionSelectItem => this.poisonPartnerVariant === "janine"
+          ? createOption("janine")
+          : { label: "Roxie", handler: () => false, disabled: true, style: TextStyle.SETTINGS_LOCKED };
+        const option = current();
+        option.onCycle = () => {
+          this.poisonPartnerVariant = this.poisonPartnerVariant === "roxie" ? "janine" : "roxie";
+          Object.assign(option, { disabled: false, style: undefined }, current());
+          return true;
+        };
+        return option;
+      }
+      if (entry === "Nessa") {
+        const current = (): OptionSelectItem => this.waterPartnerVariant === "misty"
+          ? createOption("misty")
+          : { label: "Nessa", handler: () => false, disabled: true, style: TextStyle.SETTINGS_LOCKED };
+        const option = current();
+        option.onCycle = () => {
+          this.waterPartnerVariant = this.waterPartnerVariant === "nessa" ? "misty" : "nessa";
+          Object.assign(option, { disabled: false, style: undefined }, current());
+          return true;
+        };
+        return option;
+      }
       if (entry === "alex" || entry === "amber_two") {
         const current = () => entry === "amber_two" ? this.eventPartnerVariant
           : (this.customPartnerVariant ??= globalScene.getTrainerGender(0) === PlayerGender.FEMALE ? "kyle" : "amber");
@@ -2068,10 +2097,12 @@ export class TitlePhase extends Phase {
     globalScene.setSeed(runSeed);
     globalScene.resetSeed();
     this.mysteryEncounterFrequency = getMysteryEncounterFrequencySetting();
+    this.finalBossPool = getNewRunFinalBossPool(globalScene.getPlayerGameData(0), globalScene.twoPlayerVsMode);
     this.scheduledEncounter = getScheduledEncounterSetting(globalScene.getPlayerGameData(0).computerPartnerUnlocks);
     this.hauntingSeasonActive = isHauntingSeason();
     const titleStart: TwoPlayerTitleStart = {
       action: "new-run",
+      finalBossPool: [...this.finalBossPool],
       mysteryEncounterFrequency: this.mysteryEncounterFrequency,
       ...(this.scheduledEncounter != null ? { scheduledEncounter: this.scheduledEncounter } : {}),
       hauntingSeasonActive: this.hauntingSeasonActive,
@@ -2333,6 +2364,8 @@ export class TitlePhase extends Phase {
           : [];
 
       this.mysteryEncounterFrequency = normalizeMysteryEncounterFrequency(titleStart.mysteryEncounterFrequency);
+      // Missing metadata from an older host means all bosses, never the guest's preferences.
+      this.finalBossPool = normalizeFinalBossPool(titleStart.finalBossPool, !!titleStart.vsMode);
       // No selection (including older hosts) is authoritative; never use a guest's preference.
       this.scheduledEncounter = titleStart.scheduledEncounter ?? null;
       // Missing metadata from an older host must not fall back to a guest's calendar.
@@ -2662,6 +2695,8 @@ export class TitlePhase extends Phase {
       globalScene.mysteryEncounterSaveData.frequency =
         this.mysteryEncounterFrequency ?? getMysteryEncounterFrequencySetting();
       globalScene.gameMode = getGameMode(this.gameMode);
+      globalScene.finalBossPool = this.finalBossPool ? [...this.finalBossPool]
+        : getNewRunFinalBossPool(globalScene.getPlayerGameData(0), globalScene.twoPlayerVsMode);
       globalScene.mysteryEncounterSaveData.scheduledEncounter = !globalScene.gameMode.hasMysteryEncounters ? null
         : this.scheduledEncounter !== undefined ? this.scheduledEncounter
         : getScheduledEncounterSetting(globalScene.getPlayerGameData(0).computerPartnerUnlocks);

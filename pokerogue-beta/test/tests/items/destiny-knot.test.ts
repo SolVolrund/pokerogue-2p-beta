@@ -99,7 +99,7 @@ describe("Destiny Knot soul bonds", () => {
     expect(splitSoulBondHp(a, maxA, b, maxB)).toEqual([expectedA, expectedB]);
   });
 
-  it("leaves an unmatched holder unchanged, then shares only unbonded permanent stats", () => {
+  it("leaves an unmatched holder unchanged, then shares 5% of unbonded permanent stats", () => {
     const a = addPokemon();
     const b = addPokemon(SpeciesId.PIKACHU);
     const originalA = [...a.stats];
@@ -108,11 +108,11 @@ describe("Destiny Knot soul bonds", () => {
     expect(a.getStats()).toEqual(originalA);
     equip(b);
     for (const stat of PERMANENT_STATS) {
-      expect(a.getStat(stat)).toBe(originalA[stat] + Math.floor(originalB[stat] * 0.15));
-      expect(b.getStat(stat)).toBe(originalB[stat] + Math.floor(originalA[stat] * 0.15));
+      expect(a.getStat(stat)).toBe(originalA[stat] + Math.floor(originalB[stat] * 0.05));
+      expect(b.getStat(stat)).toBe(originalB[stat] + Math.floor(originalA[stat] * 0.05));
     }
     a.setStatStage(Stat.ATK, 6);
-    expect(b.getStat(Stat.ATK)).toBe(originalB[Stat.ATK] + Math.floor(originalA[Stat.ATK] * 0.15));
+    expect(b.getStat(Stat.ATK)).toBe(originalB[Stat.ATK] + Math.floor(originalA[Stat.ATK] * 0.05));
     a.hp = Math.floor(a.getMaxHp() / 2);
     const hp = a.hp;
     const stats = a.getStats();
@@ -233,8 +233,8 @@ describe("Destiny Knot soul bonds", () => {
     ]) {
       for (const pokemon of [a, b]) {
         pokemon.stats[Stat.HP] = 200;
-        pokemon.soulBondHpBonus = 30;
-        pokemon.hp = 115;
+        pokemon.soulBondHpBonus = 10;
+        pokemon.hp = 105;
       }
       withSoulBondStatRefresh(() => {
         for (const pokemon of order) {
@@ -242,9 +242,28 @@ describe("Destiny Knot soul bonds", () => {
           refreshSoulBondHpForParties();
         }
       });
-      expect([a.hp, b.hp]).toEqual([126, 126]);
-      expect([a.getMaxHp(), b.getMaxHp()]).toEqual([253, 253]);
+      expect([a.hp, b.hp]).toEqual([115, 115]);
+      expect([a.getMaxHp(), b.getMaxHp()]).toEqual([231, 231]);
     }
+  });
+
+  it("rescales cached 15% HP bonuses to 5% without healing or changing the bond", () => {
+    const a = addPokemon();
+    const b = addPokemon();
+    equip(a);
+    equip(b);
+    for (const pokemon of [a, b]) {
+      pokemon.stats[Stat.HP] = 200;
+      pokemon.soulBondHpBonus = 30;
+      pokemon.hp = 115;
+    }
+    refreshSoulBondHpForParties();
+    expect([a.soulBondHpBonus, b.soulBondHpBonus]).toEqual([10, 10]);
+    expect([a.getMaxHp(), b.getMaxHp()]).toEqual([210, 210]);
+    expect([a.hp, b.hp]).toEqual([105, 105]);
+    expect(getSoulBondPartner(a)).toBe(b);
+    refreshSoulBondHpForParties();
+    expect([a.hp, b.hp]).toEqual([105, 105]);
   });
 
   it("avoids held-item lookups for bond stats when no Threads exist", () => {

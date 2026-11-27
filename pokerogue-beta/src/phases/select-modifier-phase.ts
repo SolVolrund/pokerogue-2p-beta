@@ -1,5 +1,6 @@
 import type { PlayerIndex } from "#app/battle-scene";
-import { ALL_COOLDOWN_HELD_ITEM_IDS, getCooldownHeldItemId, getSavedCooldownHeldItemId, isCooldownHeldItem, type CooldownHeldItemId } from "#data/cooldown-held-items";
+import { isCooldownHeldItem } from "#data/cooldown-held-items";
+import { getTradePartners, swapPlayerPokemon } from "#utils/pokemon-trade";
 import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
 import { getPokemonNameWithAffix } from "#app/messages";
@@ -33,7 +34,6 @@ import {
   DowsingMachineModifier,
   ExtraModifierModifier,
   HealShopCostModifier,
-  LinkingCordGoldModifier,
   LockModifierTiersModifier,
   PokeblockKitModifier,
   PokemonHeldItemModifier,
@@ -79,8 +79,9 @@ import {
   getComputerPartnerShopReserve,
 } from "#utils/computer-partner-reward-ai";
 import { isDestinyKnot } from "#utils/soul-bond";
-import { canBagRewardType, storeRewardInBag } from "#utils/item-bag";
+import { canBagRewardType, canUseBagMedicine, getBagMedicineType, storeRewardInBag, useBagMedicine } from "#utils/item-bag";
 import i18next from "i18next";
+import Phaser from "phaser";
 
 export type ModifierSelectCallback = (rowCursor: number, cursor: number) => boolean;
 
@@ -113,6 +114,12 @@ export class SelectModifierPhase extends BattlePhase {
   private typeOptions: ModifierTypeOption[];
   private alphTileOptions: AlphTileRewardOption[] = [];
   private tokenOptions: ModifierTypeOption[] = [];
+  private resumeContext?: { rng: string; locked: boolean; waveSeed: string };
+
+  resumePrivateReward(rng: string, locked: boolean, waveSeed: string): this {
+    this.resumeContext = { rng, locked, waveSeed };
+    return this;
+  }
 
   constructor(
     rerollCount = 0,
@@ -137,9 +144,27 @@ export class SelectModifierPhase extends BattlePhase {
 
     this.setActiveRewardPlayer();
 
+    if (this.resumeContext) {
+      Phaser.Math.RND.state(this.resumeContext.rng);
+      globalScene.waveSeed = this.resumeContext.waveSeed;
+      globalScene.lockModifierTiers = this.resumeContext.locked;
+      delete this.resumeContext;
+    }
+
     if (!this.isPlayer()) {
       return false;
     }
+
+    this.prepareRewardOptions();
+
+    if (this.tryAutoComputerPartnerShopPurchases()) {
+      return;
+    }
+
+    this.showRewardOptions();
+  }
+
+  prepareRewardOptions() {
 
     if (!this.rerollCount && !this.isCopy) {
       this.updateSeed();
@@ -163,10 +188,10 @@ export class SelectModifierPhase extends BattlePhase {
       this.typeOptions.map(option => option.type.id),
     );
 
-    if (this.tryAutoComputerPartnerShopPurchases()) {
-      return;
-    }
+    return { options: this.typeOptions, alph: this.alphTileOptions, tokens: this.tokenOptions };
+  }
 
+  private showRewardOptions(): void {
     const modifierSelectCallback = (rowCursor: number, cursor: number) => {
       if (rowCursor < 0 || cursor < 0) {
         globalScene.ui.showText(i18next.t("battle:skipItemQuestion"), null, () => {
@@ -324,6 +349,28 @@ export class SelectModifierPhase extends BattlePhase {
     const messages: string[] = [];
     const party = globalScene.getPlayerParty(this.playerIndex);
     const bag = globalScene.getPlayerBagMedicines(this.playerIndex);
+    // Re-score after each use: reviving a teammate can make healing it worthwhile.
+    const availableUses = bag.reduce((sum, item) => sum + item.quantity, 0);
+    for (let i = 0; i < availableUses; i++) {
+      const treatments = bag.flatMap(item => {
+        const type = item.quantity > 0 ? getBagMedicineType(item) : undefined;
+        if (!type) {
+          return [];
+        }
+        const patients = party.filter(pokemon => canUseBagMedicine(this.playerIndex, pokemon, item));
+        const choice = chooseComputerPartnerRecoveryOption([new ModifierTypeOption(type, 0, 0)], patients, 0, 0);
+        const target = choice?.targetPokemonIndex === undefined ? undefined : patients[choice.targetPokemonIndex];
+        return choice && target ? [{ choice, target, item }] : [];
+      });
+      const treatment = treatments.sort((a, b) =>
+        Number(b.choice.isEmergency) - Number(a.choice.isEmergency) || b.choice.score - a.choice.score,
+      )[0];
+      if (!treatment || !useBagMedicine(this.playerIndex, treatment.target, treatment.item, treatment.choice.targetMoveIndex)) {
+        break;
+      }
+      const partnerName = getComputerPartnerProfile(globalScene.getComputerPartnerKey(this.playerIndex)).name;
+      messages.push(`${partnerName}: Used ${treatment.choice.option.type.name} from their Bag on ${treatment.target.getNameToRender()}.`);
+    }
     const shopOptions = this.getComputerPartnerShopOptions();
     const budget = () => activeOverrides.WAIVE_ROLL_FEE_OVERRIDE ? Number.MAX_SAFE_INTEGER : globalScene.getPlayerMoney(this.playerIndex);
     for (let i = 0; i < COMPUTER_PARTNER_SHOP_TREATMENT_LIMIT; i++) {
@@ -618,6 +665,13 @@ export class SelectModifierPhase extends BattlePhase {
     return this.applyChosenModifier(modifierType, -1, modifierSelectCallback);
   }
 
+  public collectAlphTileReward(cursor: number): boolean {
+    const option = this.alphTileOptions[cursor];
+    if (!option || !addAlphTile(globalScene.getPlayerAlphTiles(this.playerIndex), option.character)) return false;
+    this.alphTileOptions = [];
+    return true;
+  }
+
   private selectAlphTileRewardOption(cursor: number): boolean {
     const tileOption = this.alphTileOptions[cursor];
     if (!tileOption) {
@@ -625,7 +679,7 @@ export class SelectModifierPhase extends BattlePhase {
       return false;
     }
 
-    if (!addAlphTile(globalScene.getPlayerAlphTiles(this.playerIndex), tileOption.character)) {
+    if (!this.collectAlphTileReward(cursor)) {
       globalScene.ui.playError();
       return false;
     }
@@ -866,7 +920,9 @@ export class SelectModifierPhase extends BattlePhase {
     return true;
   }
 
-  private openDowsingScreen(modifierSelectCallback: ModifierSelectCallback, group?: DowsingGroup): boolean {
+  public openDowsingScreen(modifierSelectCallback: ModifierSelectCallback, group?: DowsingGroup,
+    privateMenu?: { isCurrent: () => boolean; onClose: () => void; onSelect: (group: DowsingGroup, item?: number | string) => boolean }): boolean {
+    if (privateMenu && !privateMenu.isCurrent()) return false;
     const machine = globalScene.findModifierForPlayer(
       modifier => modifier instanceof DowsingMachineModifier,
       this.playerIndex,
@@ -876,6 +932,10 @@ export class SelectModifierPhase extends BattlePhase {
     }
 
     const back = () => {
+      if (privateMenu) {
+        if (privateMenu.isCurrent()) privateMenu.onClose();
+        return true;
+      }
       this.resetModifierSelect(modifierSelectCallback);
       return true;
     };
@@ -886,7 +946,7 @@ export class SelectModifierPhase extends BattlePhase {
           ...DOWSING_GROUPS.map(group => ({
             label: i18next.t(`modifierSelectUiHandler:dowsingGroups.${group}`),
             keepOpen: true,
-            handler: () => this.openDowsingScreen(modifierSelectCallback, group),
+            handler: () => this.openDowsingScreen(modifierSelectCallback, group, privateMenu),
           })),
           { label: i18next.t("settings:back"), handler: back },
         ],
@@ -899,6 +959,7 @@ export class SelectModifierPhase extends BattlePhase {
     const items = getDowsingItemOptions(party, group);
     const selected = machine.preferences[group];
     const select = (item?: number | string) => {
+      if (privateMenu) return privateMenu.isCurrent() && privateMenu.onSelect(group, item);
       if (
         item !== undefined
         && !getDowsingItemOptions(party, group).some(option => option.item === item && option.available)
@@ -934,7 +995,7 @@ export class SelectModifierPhase extends BattlePhase {
         {
           label: i18next.t("settings:back"),
           keepOpen: true,
-          handler: () => this.openDowsingScreen(modifierSelectCallback),
+          handler: () => this.openDowsingScreen(modifierSelectCallback, undefined, privateMenu),
         },
       ],
     });
@@ -1205,13 +1266,7 @@ export class SelectModifierPhase extends BattlePhase {
   }
 
   private getAvailableTradeTargetPlayerIndexes(sourcePlayerIndex: PlayerIndex): PlayerIndex[] {
-    if (!this.hasLinkingCordGold(sourcePlayerIndex)) {
-      return [];
-    }
-
-    return globalScene
-      .getActivePlayerIndexes()
-      .filter(playerIndex => playerIndex !== sourcePlayerIndex && this.hasLinkingCordGold(playerIndex));
+    return getTradePartners(sourcePlayerIndex);
   }
 
   private hasAvailableTradeTarget(sourcePlayerIndex: PlayerIndex): boolean {
@@ -1222,12 +1277,6 @@ export class SelectModifierPhase extends BattlePhase {
     return globalScene.getPlayerDisplayName(playerIndex);
   }
 
-  private hasLinkingCordGold(playerIndex: PlayerIndex): boolean {
-    return globalScene
-      .findModifiersForPlayer(modifier => modifier instanceof LinkingCordGoldModifier, playerIndex)
-      .some(Boolean);
-  }
-
   private getFieldSlotForPlayer(playerIndex: PlayerIndex): number {
     const fieldSlot = globalScene.getPlayerFieldOwners().indexOf(playerIndex);
     return fieldSlot > -1 ? fieldSlot : playerIndex;
@@ -1235,69 +1284,6 @@ export class SelectModifierPhase extends BattlePhase {
 
   private isValidPartyIndex(playerIndex: PlayerIndex, partyIndex: number): boolean {
     return partyIndex >= 0 && partyIndex < globalScene.getPlayerParty(playerIndex).length;
-  }
-
-  private getPlayerHeldItemModifiers(pokemonId: number, playerIndex: PlayerIndex): PokemonHeldItemModifier[] {
-    return globalScene.findModifiersForPlayer(
-      modifier => modifier instanceof PokemonHeldItemModifier && modifier.pokemonId === pokemonId,
-      playerIndex,
-    ) as PokemonHeldItemModifier[];
-  }
-
-  private moveHeldItemModifiers(
-    modifiers: PokemonHeldItemModifier[],
-    fromPlayer: PlayerIndex,
-    toPlayer: PlayerIndex,
-  ): void {
-    const sourceModifiers = globalScene.getPlayerModifiers(fromPlayer);
-    const targetModifiers = globalScene.getPlayerModifiers(toPlayer);
-
-    for (const modifier of modifiers) {
-      const sourceIndex = sourceModifiers.indexOf(modifier);
-      if (sourceIndex > -1) {
-        sourceModifiers.splice(sourceIndex, 1);
-        targetModifiers.push(modifier);
-      }
-    }
-  }
-
-  private updateGtsMalfunctionCustodyAfterTrade(pokemon: PlayerPokemon, currentPlayerIndex: PlayerIndex): void {
-    if (pokemon.gtsMalfunctionOriginalPlayerIndex === currentPlayerIndex) {
-      pokemon.gtsMalfunctionOriginalPlayerIndex = undefined;
-    }
-  }
-
-  private getCooldownHeldItemCountAfterTrade(
-    itemId: CooldownHeldItemId,
-    playerIndex: PlayerIndex,
-    outgoingPokemon: PlayerPokemon,
-    incomingPokemon: PlayerPokemon,
-    incomingHeldItems: PokemonHeldItemModifier[],
-  ): number {
-    const receivesItem = incomingHeldItems.some(item => isCooldownHeldItem(item) && getCooldownHeldItemId(item) === itemId && item.stackCount > 0)
-      || incomingPokemon.battleData.removedHeldItems.some(item => getSavedCooldownHeldItemId(item) === itemId && item.stackCount > 0);
-    if (!receivesItem) return 0;
-    const heldItemCount = [...globalScene.getPlayerModifiers(playerIndex), ...globalScene.getPlayerBag(playerIndex), ...incomingHeldItems].reduce(
-      (count, item) =>
-        isCooldownHeldItem(item) && getCooldownHeldItemId(item) === itemId && item.pokemonId !== outgoingPokemon.id
-          ? count + item.getStackCount()
-          : count,
-      0,
-    );
-    const partyAfterTrade = [
-      ...globalScene.getPlayerParty(playerIndex).filter(pokemon => pokemon !== outgoingPokemon),
-      incomingPokemon,
-    ];
-    return partyAfterTrade.reduce(
-      (count, pokemon) =>
-        count
-        + pokemon.battleData.removedHeldItems.reduce(
-          (removedCount, item) =>
-            getSavedCooldownHeldItemId(item) === itemId && item.stackCount > 0 ? removedCount + item.stackCount : removedCount,
-          0,
-        ),
-      heldItemCount,
-    );
   }
 
   private tradePlayerPokemon(
@@ -1315,32 +1301,7 @@ export class SelectModifierPhase extends BattlePhase {
       return false;
     }
 
-    const firstPokemonHeldItems = this.getPlayerHeldItemModifiers(firstPokemon.id, firstPlayerIndex);
-    const secondPokemonHeldItems = this.getPlayerHeldItemModifiers(secondPokemon.id, secondPlayerIndex);
-
-    // Check the complete exchange before changing either party or its held items.
-    if (
-      ALL_COOLDOWN_HELD_ITEM_IDS.some(itemId =>
-        this.getCooldownHeldItemCountAfterTrade(itemId, firstPlayerIndex, firstPokemon, secondPokemon, secondPokemonHeldItems) > 1
-        || this.getCooldownHeldItemCountAfterTrade(itemId, secondPlayerIndex, secondPokemon, firstPokemon, firstPokemonHeldItems) > 1
-      )
-    ) {
-      return false;
-    }
-
-    firstParty[firstPartyIndex] = secondPokemon;
-    secondParty[secondPartyIndex] = firstPokemon;
-
-    this.updateGtsMalfunctionCustodyAfterTrade(secondPokemon, firstPlayerIndex);
-    this.updateGtsMalfunctionCustodyAfterTrade(firstPokemon, secondPlayerIndex);
-
-    this.moveHeldItemModifiers(firstPokemonHeldItems, firstPlayerIndex, secondPlayerIndex);
-    this.moveHeldItemModifiers(secondPokemonHeldItems, secondPlayerIndex, firstPlayerIndex);
-
-    for (const playerIndex of [firstPlayerIndex, secondPlayerIndex]) {
-      globalScene.updateModifiers(true, true, playerIndex);
-    }
-    return true;
+    return swapPlayerPokemon(firstPlayerIndex, firstPokemon.id, secondPlayerIndex, secondPokemon.id);
   }
 
   // Toggle reroll lock
