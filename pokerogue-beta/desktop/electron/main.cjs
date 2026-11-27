@@ -144,10 +144,14 @@ app.whenReady().then(async () => {
 });
 
 app.on("window-all-closed", () => {
-  staticServer?.close();
   if (process.platform !== "darwin") {
     app.quit();
   }
+});
+
+// macOS keeps the app alive after its last window closes so the Dock can reopen it.
+app.on("before-quit", () => {
+  staticServer?.close();
 });
 
 app.on("activate", () => {

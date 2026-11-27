@@ -24,6 +24,8 @@
     "run:android": "cap run android",
     "sync:android": "cap sync android",
     "build:desktop:win": "node scripts/build-desktop-windows.mjs",
+    "build:desktop:mac": "node scripts/build-desktop-macos.mjs",
+    "test:desktop": "node --test desktop/electron/desktop.test.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:profile": "vite-node scripts/profiling/profiling.ts",
