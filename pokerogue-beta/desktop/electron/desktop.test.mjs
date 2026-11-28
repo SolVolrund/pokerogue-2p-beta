@@ -77,6 +77,11 @@ for (const arch of ["arm64", "x64"]) {
     }
     const stagedPackage = JSON.parse(await readFile(path.join(appDir, "package.json"), "utf8"));
     assert.equal(stagedPackage.version, "1.12.0-1");
+    assert.equal(stagedPackage.packageManager, "npm@11.9.0");
+    const { detectPackageManager } = electronBuilderRequire("app-builder-lib/out/node-module-collector/packageManager.js");
+    const manager = await detectPackageManager([appDir, root]);
+    assert.equal(manager.pm, "npm");
+    assert.equal(manager.resolvedDirectory, appDir);
     assert.equal(config.electronVersion, "42.5.0");
     assert.equal(config.directories.output, releaseDir);
     assert.deepEqual(config.mac.target, [{ target: "zip", arch: [arch] }, { target: "dmg", arch: [arch] }]);
@@ -114,6 +119,99 @@ test("Mac test entitlements support Electron JIT and ad-hoc library loading", as
   assert.equal(entitlements["com.apple.security.cs.allow-jit"], true);
   assert.equal(entitlements["com.apple.security.cs.disable-library-validation"], true);
 });
+
+for (const format of ["cjs", "esm"]) {
+  test(`Mac signer ${format} limits file operations across nested asset directories`, async () => {
+    const signerEntry = builderRequire.resolve("@electron/osx-sign");
+    const signerRequire = createRequire(signerEntry);
+    const utilPath = path.resolve(path.dirname(signerEntry), "..", format, "util.js");
+    let source = await readFile(utilPath, "utf8");
+    if (format === "esm") {
+      const ts = require("typescript");
+      source = ts.transpileModule(source, {
+        compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
+      }).outputText;
+    }
+
+    const appPath = path.resolve("virtual-signing-test.app");
+    const dirs = new Map([[appPath, []]]);
+    const files = new Set();
+    const binaries = new Set();
+    const expected = new Set();
+    const removed = [];
+    function addDir(parent, name) {
+      const dir = path.join(parent, name);
+      dirs.get(parent).push(name);
+      dirs.set(dir, []);
+      return dir;
+    }
+    function addFile(parent, name, binary = false) {
+      const file = path.join(parent, name);
+      dirs.get(parent).push(name);
+      files.add(file);
+      if (binary) { binaries.add(file); expected.add(file); }
+      return file;
+    }
+    for (let i = 0; i < 8; i++) {
+      const parent = addDir(appPath, `sprites-${i}`);
+      for (let j = 0; j < 4; j++) {
+        const dir = addDir(parent, `forms-${j}`);
+        for (let k = 0; k < 64; k++) {
+          addFile(dir, `${k}.${k % 2 ? "json" : "png"}`, k % 2 === 0);
+        }
+      }
+    }
+    const framework = addDir(appPath, "Electron.framework");
+    expected.add(framework);
+    addFile(framework, "Electron", true);
+    const helper = addDir(appPath, "Helper.app");
+    expected.add(helper);
+    addFile(helper, "Helper", true);
+    const temporary = addFile(helper, "old.cstemp");
+    let active = 0;
+    let peak = 0;
+    let scanned = 0;
+    async function io(operation) {
+      active++;
+      peak = Math.max(peak, active);
+      try {
+        await new Promise(resolve => setImmediate(resolve));
+        if (active > 32) throw Object.assign(new Error("too many open files"), { code: "EMFILE" });
+        return operation();
+      } finally {
+        active--;
+      }
+    }
+    const fakeFs = {
+      readdir: dir => io(() => dirs.get(dir)),
+      stat: file => io(() => ({
+        isFile: () => files.has(file),
+        isDirectory: () => dirs.has(file),
+        isSymbolicLink: () => false,
+      })),
+      remove: file => io(() => removed.push(file)),
+    };
+    const module = { exports: {} };
+    vm.runInNewContext(source, {
+      exports: module.exports,
+      module,
+      require: name => {
+        if (name === "fs-extra") return fakeFs;
+        if (name === "isbinaryfile") return { isBinaryFile: file => io(() => { scanned++; return binaries.has(file); }) };
+        return signerRequire(name);
+      },
+      process,
+      console,
+      Buffer,
+    }, { filename: utilPath });
+    const result = await module.exports.walkAsync(appPath);
+    assert.deepEqual([...result].sort(), [...expected].sort());
+    assert.deepEqual(removed, [temporary]);
+    assert.equal(scanned, 2050);
+    assert.equal(active, 0);
+    assert.ok(peak <= 8, `Peak concurrent file operations: ${peak}`);
+  });
+}
 
 async function mockLauncher(platform) {
   const app = new EventEmitter();

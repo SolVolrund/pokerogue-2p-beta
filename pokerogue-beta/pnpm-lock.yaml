@@ -20,6 +20,9 @@ overrides:
   yaml@>=2.0.0 <2.8.3: '>=2.8.3'
 
 patchedDependencies:
+  '@electron/osx-sign@1.3.3':
+    hash: a517ff99f9e4c5a1ae79e52a639e138fca683954fdeebc3945038c825e411d8e
+    path: patches/@electron__osx-sign@1.3.3.patch
   '@material/material-color-utilities':
     hash: a7c4bd77eeb4f5d318cbab031556e5f87c153cb12d8788ae0bdc42f2c63cb83a
     path: patches/@material__material-color-utilities.patch
@@ -3297,7 +3300,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@electron/osx-sign@1.3.3':
+  '@electron/osx-sign@1.3.3(patch_hash=a517ff99f9e4c5a1ae79e52a639e138fca683954fdeebc3945038c825e411d8e)':
     dependencies:
       compare-version: 0.1.2
       debug: 4.4.3
@@ -4164,7 +4167,7 @@ snapshots:
       '@electron/fuses': 1.8.0
       '@electron/get': 3.1.0
       '@electron/notarize': 2.5.0
-      '@electron/osx-sign': 1.3.3
+      '@electron/osx-sign': 1.3.3(patch_hash=a517ff99f9e4c5a1ae79e52a639e138fca683954fdeebc3945038c825e411d8e)
       '@electron/rebuild': 4.0.4
       '@electron/universal': 2.0.3
       '@malept/flatpak-bundler': 0.4.0

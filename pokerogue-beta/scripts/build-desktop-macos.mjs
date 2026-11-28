@@ -48,6 +48,7 @@ export async function prepareMacBuild(rootPath, arch) {
     description: "PokeRogue 2P desktop build",
     author: "SolVolrund",
     main: "main.cjs",
+    packageManager: "npm@11.9.0",
     dependencies: {},
     devDependencies: {},
   };
@@ -88,7 +89,7 @@ async function main() {
   const { appDir, releaseDir } = await prepareMacBuild(rootPath, process.argv[2] ?? process.arch);
   const child = spawn(process.execPath, [
     path.join(rootPath, "node_modules", "electron-builder", "cli.js"),
-    "--mac", "--config", "electron-builder.mac.json",
+    "--mac", "--config", "electron-builder.mac.json", "--publish", "never",
   ], {
     cwd: appDir,
     stdio: "inherit",

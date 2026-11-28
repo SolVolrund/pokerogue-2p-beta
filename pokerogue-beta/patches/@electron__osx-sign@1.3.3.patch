@@ -1,0 +1,102 @@
+diff --git a/dist/cjs/util.js b/dist/cjs/util.js
+index 77e64b56872bc65bcb0f60ecfbec84eb3da02c6f..856ad2856b2d2dd9187d012af3c5b21c62b8b363 100644
+--- a/dist/cjs/util.js
++++ b/dist/cjs/util.js
+@@ -149,19 +149,42 @@ exports.validateOptsPlatform = validateOptsPlatform;
+  */
+ async function walkAsync(dirPath) {
+     (0, exports.debugLog)('Walking... ' + dirPath);
++    // Share one limit across the entire recursive walk, not one per directory.
++    let activeFileOperations = 0;
++    const fileOperationWaiters = [];
++    async function withFileSlot(operation) {
++        if (activeFileOperations >= 8) {
++            await new Promise(resolve => fileOperationWaiters.push(resolve));
++        }
++        else {
++            activeFileOperations++;
++        }
++        try {
++            return await operation();
++        }
++        finally {
++            const next = fileOperationWaiters.shift();
++            if (next) {
++                next();
++            }
++            else {
++                activeFileOperations--;
++            }
++        }
++    }
+     async function _walkAsync(dirPath) {
+-        const children = await fs.readdir(dirPath);
++        const children = await withFileSlot(() => fs.readdir(dirPath));
+         return await Promise.all(children.map(async (child) => {
+             const filePath = path.resolve(dirPath, child);
+-            const stat = await fs.stat(filePath);
++            const stat = await withFileSlot(() => fs.stat(filePath));
+             if (stat.isFile()) {
+                 switch (path.extname(filePath)) {
+                     case '.cstemp': // Temporary file generated from past codesign
+                         (0, exports.debugLog)('Removing... ' + filePath);
+-                        await fs.remove(filePath);
++                        await withFileSlot(() => fs.remove(filePath));
+                         return null;
+                     default:
+-                        return await getFilePathIfBinary(filePath);
++                        return await withFileSlot(() => getFilePathIfBinary(filePath));
+                 }
+             }
+             else if (stat.isDirectory() && !stat.isSymbolicLink()) {
+diff --git a/dist/esm/util.js b/dist/esm/util.js
+index d3f66d54b1a88e7410d78affe17de87302db02a3..d9b6e63990b0cdae7ece5c1ca7bd65d190138723 100644
+--- a/dist/esm/util.js
++++ b/dist/esm/util.js
+@@ -113,19 +113,42 @@ export async function validateOptsPlatform(opts) {
+  */
+ export async function walkAsync(dirPath) {
+     debugLog('Walking... ' + dirPath);
++    // Share one limit across the entire recursive walk, not one per directory.
++    let activeFileOperations = 0;
++    const fileOperationWaiters = [];
++    async function withFileSlot(operation) {
++        if (activeFileOperations >= 8) {
++            await new Promise(resolve => fileOperationWaiters.push(resolve));
++        }
++        else {
++            activeFileOperations++;
++        }
++        try {
++            return await operation();
++        }
++        finally {
++            const next = fileOperationWaiters.shift();
++            if (next) {
++                next();
++            }
++            else {
++                activeFileOperations--;
++            }
++        }
++    }
+     async function _walkAsync(dirPath) {
+-        const children = await fs.readdir(dirPath);
++        const children = await withFileSlot(() => fs.readdir(dirPath));
+         return await Promise.all(children.map(async (child) => {
+             const filePath = path.resolve(dirPath, child);
+-            const stat = await fs.stat(filePath);
++            const stat = await withFileSlot(() => fs.stat(filePath));
+             if (stat.isFile()) {
+                 switch (path.extname(filePath)) {
+                     case '.cstemp': // Temporary file generated from past codesign
+                         debugLog('Removing... ' + filePath);
+-                        await fs.remove(filePath);
++                        await withFileSlot(() => fs.remove(filePath));
+                         return null;
+                     default:
+-                        return await getFilePathIfBinary(filePath);
++                        return await withFileSlot(() => getFilePathIfBinary(filePath));
+                 }
+             }
+             else if (stat.isDirectory() && !stat.isSymbolicLink()) {
