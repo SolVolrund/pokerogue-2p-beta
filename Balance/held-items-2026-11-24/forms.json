@@ -1,0 +1,1766 @@
+{
+  "target.item": [
+    {
+      "species": "PIKACHU",
+      "form": "target.formKey",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 44
+    },
+    {
+      "species": "ROTOM",
+      "form": "target.formKey",
+      "conditions": "[]",
+      "file": "generation-04.ts",
+      "line": 31
+    }
+  ],
+  "VENUSAURITE": [
+    {
+      "species": "VENUSAUR",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 319
+    }
+  ],
+  "MAX_MUSHROOMS": [
+    {
+      "species": "VENUSAUR",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 326
+    },
+    {
+      "species": "CHARIZARD",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 687
+    },
+    {
+      "species": "BLASTOISE",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 1033
+    },
+    {
+      "species": "BUTTERFREE",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 1239
+    },
+    {
+      "species": "PIKACHU",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 2616
+    },
+    {
+      "species": "PIKACHU",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 2623
+    },
+    {
+      "species": "MEOWTH",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 5165
+    },
+    {
+      "species": "MACHAMP",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 6772
+    },
+    {
+      "species": "GENGAR",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 9272
+    },
+    {
+      "species": "KINGLER",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 9849
+    },
+    {
+      "species": "LAPRAS",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 13236
+    },
+    {
+      "species": "EEVEE",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 13639
+    },
+    {
+      "species": "EEVEE",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 13646
+    },
+    {
+      "species": "SNORLAX",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 14701
+    },
+    {
+      "species": "GARBODOR",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-05.ts",
+      "line": 6964
+    },
+    {
+      "species": "MELMETAL",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-07.ts",
+      "line": 10336
+    },
+    {
+      "species": "RILLABOOM",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 255
+    },
+    {
+      "species": "CINDERACE",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 527
+    },
+    {
+      "species": "INTELEON",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 779
+    },
+    {
+      "species": "CORVIKNIGHT",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 1202
+    },
+    {
+      "species": "ORBEETLE",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 1447
+    },
+    {
+      "species": "DREDNAW",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 2061
+    },
+    {
+      "species": "COALOSSAL",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 2488
+    },
+    {
+      "species": "FLAPPLE",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 2661
+    },
+    {
+      "species": "APPLETUN",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 2814
+    },
+    {
+      "species": "SANDACONDA",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 3061
+    },
+    {
+      "species": "TOXTRICITY",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 3654
+    },
+    {
+      "species": "TOXTRICITY",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 3661
+    },
+    {
+      "species": "CENTISKORCH",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 3955
+    },
+    {
+      "species": "HATTERENE",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 4645
+    },
+    {
+      "species": "GRIMMSNARL",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 4915
+    },
+    {
+      "species": "ALCREMIE",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 6169
+    },
+    {
+      "species": "ALCREMIE",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 6176
+    },
+    {
+      "species": "ALCREMIE",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 6183
+    },
+    {
+      "species": "ALCREMIE",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 6190
+    },
+    {
+      "species": "ALCREMIE",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 6197
+    },
+    {
+      "species": "ALCREMIE",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 6204
+    },
+    {
+      "species": "ALCREMIE",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 6211
+    },
+    {
+      "species": "ALCREMIE",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 6218
+    },
+    {
+      "species": "ALCREMIE",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 6225
+    },
+    {
+      "species": "COPPERAJAH",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 7530
+    },
+    {
+      "species": "DURALUDON",
+      "form": "SpeciesFormKey.GIGANTAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 8059
+    },
+    {
+      "species": "ETERNATUS",
+      "form": "SpeciesFormKey.ETERNAMAX",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 8801
+    },
+    {
+      "species": "URSHIFU",
+      "form": "SpeciesFormKey.GIGANTAMAX_SINGLE",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 9130
+    },
+    {
+      "species": "URSHIFU",
+      "form": "SpeciesFormKey.GIGANTAMAX_RAPID",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 9137
+    }
+  ],
+  "CHARIZARDITE_X": [
+    {
+      "species": "CHARIZARD",
+      "form": "SpeciesFormKey.MEGA_X",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 673
+    }
+  ],
+  "CHARIZARDITE_Y": [
+    {
+      "species": "CHARIZARD",
+      "form": "SpeciesFormKey.MEGA_Y",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 680
+    }
+  ],
+  "BLASTOISINITE": [
+    {
+      "species": "BLASTOISE",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 1026
+    }
+  ],
+  "BEEDRILLITE": [
+    {
+      "species": "BEEDRILL",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 1480
+    }
+  ],
+  "PIDGEOTITE": [
+    {
+      "species": "PIDGEOT",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 1806
+    }
+  ],
+  "PARTNER_CAP": [
+    {
+      "species": "PIKACHU",
+      "form": "\"partner-cap\"",
+      "file": "generation-01.ts",
+      "line": 2604
+    }
+  ],
+  "RAICHUNITE_X": [
+    {
+      "species": "RAICHU",
+      "form": "SpeciesFormKey.MEGA_X",
+      "file": "generation-01.ts",
+      "line": 2831
+    }
+  ],
+  "RAICHUNITE_Y": [
+    {
+      "species": "RAICHU",
+      "form": "SpeciesFormKey.MEGA_Y",
+      "file": "generation-01.ts",
+      "line": 2837
+    }
+  ],
+  "CLEFABLITE": [
+    {
+      "species": "CLEFABLE",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-01.ts",
+      "line": 3779
+    }
+  ],
+  "ALAKAZITE": [
+    {
+      "species": "ALAKAZAM",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 6462
+    }
+  ],
+  "VICTREEBELITE": [
+    {
+      "species": "VICTREEBEL",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-01.ts",
+      "line": 7058
+    }
+  ],
+  "SLOWBRONITE": [
+    {
+      "species": "SLOWBRO",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 7899
+    }
+  ],
+  "GENGARITE": [
+    {
+      "species": "GENGAR",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 9265
+    }
+  ],
+  "KANGASKHANITE": [
+    {
+      "species": "KANGASKHAN",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 11476
+    }
+  ],
+  "STARMINITE": [
+    {
+      "species": "STARMIE",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-01.ts",
+      "line": 12114
+    }
+  ],
+  "PINSIRITE": [
+    {
+      "species": "PINSIR",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 12693
+    }
+  ],
+  "GYARADOSITE": [
+    {
+      "species": "GYARADOS",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 13037
+    }
+  ],
+  "AERODACTYLITE": [
+    {
+      "species": "AERODACTYL",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 14509
+    }
+  ],
+  "DRAGONINITE": [
+    {
+      "species": "DRAGONITE",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-01.ts",
+      "line": 15377
+    }
+  ],
+  "MEWTWONITE_X": [
+    {
+      "species": "MEWTWO",
+      "form": "SpeciesFormKey.MEGA_X",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 15585
+    }
+  ],
+  "MEWTWONITE_Y": [
+    {
+      "species": "MEWTWO",
+      "form": "SpeciesFormKey.MEGA_Y",
+      "conditions": "[]",
+      "file": "generation-01.ts",
+      "line": 15592
+    }
+  ],
+  "STRANGE_HELMET": [
+    {
+      "species": "MEWTWO",
+      "form": "\"armored\"",
+      "file": "generation-01.ts",
+      "line": 15600
+    }
+  ],
+  "item": [
+    {
+      "species": "MEWTWO",
+      "file": "generation-01.ts",
+      "line": 15612
+    }
+  ],
+  "MEGANIUMITE": [
+    {
+      "species": "MEGANIUM",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-02.ts",
+      "line": 257
+    }
+  ],
+  "FERALIGITE": [
+    {
+      "species": "FERALIGATR",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-02.ts",
+      "line": 816
+    }
+  ],
+  "AMPHAROSITE": [
+    {
+      "species": "AMPHAROS",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-02.ts",
+      "line": 2907
+    }
+  ],
+  "STEELIXITE": [
+    {
+      "species": "STEELIX",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-02.ts",
+      "line": 6205
+    }
+  ],
+  "SCIZORITE": [
+    {
+      "species": "SCIZOR",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-02.ts",
+      "line": 6685
+    }
+  ],
+  "HERACRONITE": [
+    {
+      "species": "HERACROSS",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-02.ts",
+      "line": 6926
+    }
+  ],
+  "SKARMORITE": [
+    {
+      "species": "SKARMORY",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-02.ts",
+      "line": 8299
+    }
+  ],
+  "HOUNDOOMINITE": [
+    {
+      "species": "HOUNDOOM",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-02.ts",
+      "line": 8614
+    }
+  ],
+  "TYRANITARITE": [
+    {
+      "species": "TYRANITAR",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-02.ts",
+      "line": 10539
+    }
+  ],
+  "SCEPTILITE": [
+    {
+      "species": "SCEPTILE",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-03.ts",
+      "line": 290
+    }
+  ],
+  "BLAZIKENITE": [
+    {
+      "species": "BLAZIKEN",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-03.ts",
+      "line": 622
+    }
+  ],
+  "SWAMPERTITE": [
+    {
+      "species": "SWAMPERT",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-03.ts",
+      "line": 948
+    }
+  ],
+  "GARDEVOIRITE": [
+    {
+      "species": "GARDEVOIR",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-03.ts",
+      "line": 2787
+    }
+  ],
+  "SABLENITE": [
+    {
+      "species": "SABLEYE",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-03.ts",
+      "line": 4579
+    }
+  ],
+  "MAWILITE": [
+    {
+      "species": "MAWILE",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-03.ts",
+      "line": 4803
+    }
+  ],
+  "AGGRONITE": [
+    {
+      "species": "AGGRON",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-03.ts",
+      "line": 5164
+    }
+  ],
+  "MEDICHAMITE": [
+    {
+      "species": "MEDICHAM",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-03.ts",
+      "line": 5465
+    }
+  ],
+  "MANECTITE": [
+    {
+      "species": "MANECTRIC",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-03.ts",
+      "line": 5689
+    }
+  ],
+  "SHARPEDONITE": [
+    {
+      "species": "SHARPEDO",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-03.ts",
+      "line": 6539
+    }
+  ],
+  "CAMERUPTITE": [
+    {
+      "species": "CAMERUPT",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-03.ts",
+      "line": 6944
+    }
+  ],
+  "ALTARIANITE": [
+    {
+      "species": "ALTARIA",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-03.ts",
+      "line": 8094
+    }
+  ],
+  "BANETTITE": [
+    {
+      "species": "BANETTE",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-03.ts",
+      "line": 10452
+    }
+  ],
+  "CHIMECHITE": [
+    {
+      "species": "CHIMECHO",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-03.ts",
+      "line": 10901
+    }
+  ],
+  "ABSOLITE": [
+    {
+      "species": "ABSOL",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-03.ts",
+      "line": 11052
+    }
+  ],
+  "ABSOLITE_Z": [
+    {
+      "species": "ABSOL",
+      "form": "SpeciesFormKey.MEGA_Z",
+      "file": "generation-03.ts",
+      "line": 11059
+    }
+  ],
+  "GLALITITE": [
+    {
+      "species": "GLALIE",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-03.ts",
+      "line": 11414
+    }
+  ],
+  "SALAMENCITE": [
+    {
+      "species": "SALAMENCE",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-03.ts",
+      "line": 12349
+    }
+  ],
+  "METAGROSSITE": [
+    {
+      "species": "METAGROSS",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-03.ts",
+      "line": 12653
+    }
+  ],
+  "LATIASITE": [
+    {
+      "species": "LATIAS",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-03.ts",
+      "line": 13155
+    }
+  ],
+  "LATIOSITE": [
+    {
+      "species": "LATIOS",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-03.ts",
+      "line": 13371
+    }
+  ],
+  "BLUE_ORB": [
+    {
+      "species": "KYOGRE",
+      "form": "SpeciesFormKey.PRIMAL",
+      "conditions": "[]",
+      "file": "generation-03.ts",
+      "line": 13586
+    }
+  ],
+  "RED_ORB": [
+    {
+      "species": "GROUDON",
+      "form": "SpeciesFormKey.PRIMAL",
+      "conditions": "[]",
+      "file": "generation-03.ts",
+      "line": 13763
+    }
+  ],
+  "RAYQUAZITE": [
+    {
+      "species": "RAYQUAZA",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-03.ts",
+      "line": 13968
+    }
+  ],
+  "SHARP_METEORITE": [
+    {
+      "species": "DEOXYS",
+      "form": "\"attack\"",
+      "conditions": "[]",
+      "file": "generation-03.ts",
+      "line": 14367
+    }
+  ],
+  "HARD_METEORITE": [
+    {
+      "species": "DEOXYS",
+      "form": "\"defense\"",
+      "conditions": "[]",
+      "file": "generation-03.ts",
+      "line": 14374
+    }
+  ],
+  "SMOOTH_METEORITE": [
+    {
+      "species": "DEOXYS",
+      "form": "\"speed\"",
+      "conditions": "[]",
+      "file": "generation-03.ts",
+      "line": 14381
+    }
+  ],
+  "STARAPTITE": [
+    {
+      "species": "STARAPTOR",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-04.ts",
+      "line": 994
+    }
+  ],
+  "LOPUNNITE": [
+    {
+      "species": "LOPUNNY",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-04.ts",
+      "line": 3947
+    }
+  ],
+  "GARCHOMPITE": [
+    {
+      "species": "GARCHOMP",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-04.ts",
+      "line": 5619
+    }
+  ],
+  "GARCHOMPITE_Z": [
+    {
+      "species": "GARCHOMP",
+      "form": "SpeciesFormKey.MEGA_Z",
+      "file": "generation-04.ts",
+      "line": 5626
+    }
+  ],
+  "LUCARIONITE": [
+    {
+      "species": "LUCARIO",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-04.ts",
+      "line": 6054
+    }
+  ],
+  "LUCARIONITE_Z": [
+    {
+      "species": "LUCARIO",
+      "form": "SpeciesFormKey.MEGA_Z",
+      "file": "generation-04.ts",
+      "line": 6061
+    }
+  ],
+  "ABOMASITE": [
+    {
+      "species": "ABOMASNOW",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-04.ts",
+      "line": 7218
+    }
+  ],
+  "GALLADITE": [
+    {
+      "species": "GALLADE",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-04.ts",
+      "line": 8233
+    }
+  ],
+  "FROSLASSITE": [
+    {
+      "species": "FROSLASS",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-04.ts",
+      "line": 8517
+    }
+  ],
+  "ADAMANT_CRYSTAL": [
+    {
+      "species": "DIALGA",
+      "form": "SpeciesFormKey.ORIGIN",
+      "conditions": "[]",
+      "file": "generation-04.ts",
+      "line": 9394
+    }
+  ],
+  "LUSTROUS_GLOBE": [
+    {
+      "species": "PALKIA",
+      "form": "SpeciesFormKey.ORIGIN",
+      "conditions": "[]",
+      "file": "generation-04.ts",
+      "line": 9586
+    }
+  ],
+  "HEATRANITE": [
+    {
+      "species": "HEATRAN",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-04.ts",
+      "line": 9785
+    }
+  ],
+  "GRISEOUS_CORE": [
+    {
+      "species": "GIRATINA",
+      "form": "SpeciesFormKey.ORIGIN",
+      "conditions": "[]",
+      "file": "generation-04.ts",
+      "line": 10107
+    }
+  ],
+  "DARKRANITE": [
+    {
+      "species": "DARKRAI",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-04.ts",
+      "line": 10650
+    }
+  ],
+  "GRACIDEA": [
+    {
+      "species": "SHAYMIN",
+      "form": "\"sky\"",
+      "conditions": "[]",
+      "file": "generation-04.ts",
+      "line": 10848
+    }
+  ],
+  "FIST_PLATE": [
+    {
+      "species": "ARCEUS",
+      "form": "\"fighting\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.MULTITYPE))]",
+      "file": "generation-04.ts",
+      "line": 11386
+    }
+  ],
+  "SKY_PLATE": [
+    {
+      "species": "ARCEUS",
+      "form": "\"flying\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.MULTITYPE))]",
+      "file": "generation-04.ts",
+      "line": 11394
+    }
+  ],
+  "TOXIC_PLATE": [
+    {
+      "species": "ARCEUS",
+      "form": "\"poison\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.MULTITYPE))]",
+      "file": "generation-04.ts",
+      "line": 11402
+    }
+  ],
+  "EARTH_PLATE": [
+    {
+      "species": "ARCEUS",
+      "form": "\"ground\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.MULTITYPE))]",
+      "file": "generation-04.ts",
+      "line": 11410
+    }
+  ],
+  "STONE_PLATE": [
+    {
+      "species": "ARCEUS",
+      "form": "\"rock\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.MULTITYPE))]",
+      "file": "generation-04.ts",
+      "line": 11418
+    }
+  ],
+  "INSECT_PLATE": [
+    {
+      "species": "ARCEUS",
+      "form": "\"bug\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.MULTITYPE))]",
+      "file": "generation-04.ts",
+      "line": 11426
+    }
+  ],
+  "SPOOKY_PLATE": [
+    {
+      "species": "ARCEUS",
+      "form": "\"ghost\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.MULTITYPE))]",
+      "file": "generation-04.ts",
+      "line": 11434
+    }
+  ],
+  "IRON_PLATE": [
+    {
+      "species": "ARCEUS",
+      "form": "\"steel\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.MULTITYPE))]",
+      "file": "generation-04.ts",
+      "line": 11442
+    }
+  ],
+  "FLAME_PLATE": [
+    {
+      "species": "ARCEUS",
+      "form": "\"fire\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.MULTITYPE))]",
+      "file": "generation-04.ts",
+      "line": 11450
+    }
+  ],
+  "SPLASH_PLATE": [
+    {
+      "species": "ARCEUS",
+      "form": "\"water\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.MULTITYPE))]",
+      "file": "generation-04.ts",
+      "line": 11458
+    }
+  ],
+  "MEADOW_PLATE": [
+    {
+      "species": "ARCEUS",
+      "form": "\"grass\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.MULTITYPE))]",
+      "file": "generation-04.ts",
+      "line": 11466
+    }
+  ],
+  "ZAP_PLATE": [
+    {
+      "species": "ARCEUS",
+      "form": "\"electric\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.MULTITYPE))]",
+      "file": "generation-04.ts",
+      "line": 11474
+    }
+  ],
+  "MIND_PLATE": [
+    {
+      "species": "ARCEUS",
+      "form": "\"psychic\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.MULTITYPE))]",
+      "file": "generation-04.ts",
+      "line": 11482
+    }
+  ],
+  "ICICLE_PLATE": [
+    {
+      "species": "ARCEUS",
+      "form": "\"ice\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.MULTITYPE))]",
+      "file": "generation-04.ts",
+      "line": 11490
+    }
+  ],
+  "DRACO_PLATE": [
+    {
+      "species": "ARCEUS",
+      "form": "\"dragon\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.MULTITYPE))]",
+      "file": "generation-04.ts",
+      "line": 11498
+    }
+  ],
+  "DREAD_PLATE": [
+    {
+      "species": "ARCEUS",
+      "form": "\"dark\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.MULTITYPE))]",
+      "file": "generation-04.ts",
+      "line": 11506
+    }
+  ],
+  "PIXIE_PLATE": [
+    {
+      "species": "ARCEUS",
+      "form": "\"fairy\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.MULTITYPE))]",
+      "file": "generation-04.ts",
+      "line": 11514
+    }
+  ],
+  "LEGEND_PLATE": [
+    {
+      "species": "ARCEUS",
+      "form": "\"legend\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.MULTITYPE))]",
+      "file": "generation-04.ts",
+      "line": 11522
+    }
+  ],
+  "EMBOARITE": [
+    {
+      "species": "EMBOAR",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-05.ts",
+      "line": 645
+    }
+  ],
+  "EXCADRITE": [
+    {
+      "species": "EXCADRILL",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-05.ts",
+      "line": 3144
+    }
+  ],
+  "AUDINITE": [
+    {
+      "species": "AUDINO",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-05.ts",
+      "line": 3267
+    }
+  ],
+  "SCOLIPITE": [
+    {
+      "species": "SCOLIPEDE",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-05.ts",
+      "line": 4518
+    }
+  ],
+  "SCRAFTINITE": [
+    {
+      "species": "SCRAFTY",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-05.ts",
+      "line": 6087
+    }
+  ],
+  "EELEKTROSSITE": [
+    {
+      "species": "EELEKTROSS",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-05.ts",
+      "line": 10033
+    }
+  ],
+  "CHANDELURITE": [
+    {
+      "species": "CHANDELURE",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-05.ts",
+      "line": 10523
+    }
+  ],
+  "GOLURKITE": [
+    {
+      "species": "GOLURK",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-05.ts",
+      "line": 11912
+    }
+  ],
+  "REVEAL_GLASS": [
+    {
+      "species": "TORNADUS",
+      "form": "SpeciesFormKey.THERIAN",
+      "conditions": "[]",
+      "file": "generation-05.ts",
+      "line": 13698
+    },
+    {
+      "species": "THUNDURUS",
+      "form": "SpeciesFormKey.THERIAN",
+      "conditions": "[]",
+      "file": "generation-05.ts",
+      "line": 13887
+    },
+    {
+      "species": "LANDORUS",
+      "form": "SpeciesFormKey.THERIAN",
+      "conditions": "[]",
+      "file": "generation-05.ts",
+      "line": 14358
+    },
+    {
+      "species": "ENAMORUS",
+      "form": "SpeciesFormKey.THERIAN",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 10744
+    }
+  ],
+  "DARK_STONE": [
+    {
+      "species": "KYUREM",
+      "form": "\"black\"",
+      "conditions": "[getSpeciesDependentFormChangeCondition(SpeciesId.ZEKROM)]",
+      "file": "generation-05.ts",
+      "line": 14566
+    }
+  ],
+  "LIGHT_STONE": [
+    {
+      "species": "KYUREM",
+      "form": "\"white\"",
+      "conditions": "[getSpeciesDependentFormChangeCondition(SpeciesId.RESHIRAM)]",
+      "file": "generation-05.ts",
+      "line": 14573
+    }
+  ],
+  "SHOCK_DRIVE": [
+    {
+      "species": "GENESECT",
+      "form": "\"shock\"",
+      "conditions": "[]",
+      "file": "generation-05.ts",
+      "line": 15250
+    }
+  ],
+  "BURN_DRIVE": [
+    {
+      "species": "GENESECT",
+      "form": "\"burn\"",
+      "conditions": "[]",
+      "file": "generation-05.ts",
+      "line": 15257
+    }
+  ],
+  "CHILL_DRIVE": [
+    {
+      "species": "GENESECT",
+      "form": "\"chill\"",
+      "conditions": "[]",
+      "file": "generation-05.ts",
+      "line": 15264
+    }
+  ],
+  "DOUSE_DRIVE": [
+    {
+      "species": "GENESECT",
+      "form": "\"douse\"",
+      "conditions": "[]",
+      "file": "generation-05.ts",
+      "line": 15271
+    }
+  ],
+  "CHESNAUGHTITE": [
+    {
+      "species": "CHESNAUGHT",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-06.ts",
+      "line": 290
+    }
+  ],
+  "DELPHOXITE": [
+    {
+      "species": "DELPHOX",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-06.ts",
+      "line": 595
+    }
+  ],
+  "GRENINJITE": [
+    {
+      "species": "GRENINJA",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-06.ts",
+      "line": 895
+    }
+  ],
+  "PYROARITE": [
+    {
+      "species": "PYROAR",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-06.ts",
+      "line": 3198
+    }
+  ],
+  "MEOWSTICITE": [
+    {
+      "species": "MEOWSTIC",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-06.ts",
+      "line": 4813
+    },
+    {
+      "species": "MEOWSTIC",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-06.ts",
+      "line": 4819
+    }
+  ],
+  "MALAMARITE": [
+    {
+      "species": "MALAMAR",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-06.ts",
+      "line": 5750
+    }
+  ],
+  "BARBARACITE": [
+    {
+      "species": "BARBARACLE",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-06.ts",
+      "line": 5999
+    }
+  ],
+  "DRAGALGITE": [
+    {
+      "species": "DRAGALGE",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-06.ts",
+      "line": 6238
+    }
+  ],
+  "HAWLUCHANITE": [
+    {
+      "species": "HAWLUCHA",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-06.ts",
+      "line": 7127
+    }
+  ],
+  "ZYGARDITE": [
+    {
+      "species": "ZYGARDE",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-06.ts",
+      "line": 9329
+    },
+    {
+      "species": "ZYGARDE",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-06.ts",
+      "line": 9335
+    }
+  ],
+  "DIANCITE": [
+    {
+      "species": "DIANCIE",
+      "form": "SpeciesFormKey.MEGA",
+      "conditions": "[]",
+      "file": "generation-06.ts",
+      "line": 9520
+    }
+  ],
+  "PRISON_BOTTLE": [
+    {
+      "species": "HOOPA",
+      "form": "\"unbound\"",
+      "conditions": "[]",
+      "file": "generation-06.ts",
+      "line": 9715
+    }
+  ],
+  "FLOETTITE": [
+    {
+      "species": "ETERNAL_FLOETTE",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-06.ts",
+      "line": 10053
+    }
+  ],
+  "CRABOMINITE": [
+    {
+      "species": "CRABOMINABLE",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-07.ts",
+      "line": 1556
+    }
+  ],
+  "GOLISOPITE": [
+    {
+      "species": "GOLISOPOD",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-07.ts",
+      "line": 4422
+    }
+  ],
+  "FIGHTING_MEMORY": [
+    {
+      "species": "SILVALLY",
+      "form": "\"fighting\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.RKS_SYSTEM))]",
+      "file": "generation-07.ts",
+      "line": 5272
+    }
+  ],
+  "FLYING_MEMORY": [
+    {
+      "species": "SILVALLY",
+      "form": "\"flying\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.RKS_SYSTEM))]",
+      "file": "generation-07.ts",
+      "line": 5280
+    }
+  ],
+  "POISON_MEMORY": [
+    {
+      "species": "SILVALLY",
+      "form": "\"poison\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.RKS_SYSTEM))]",
+      "file": "generation-07.ts",
+      "line": 5288
+    }
+  ],
+  "GROUND_MEMORY": [
+    {
+      "species": "SILVALLY",
+      "form": "\"ground\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.RKS_SYSTEM))]",
+      "file": "generation-07.ts",
+      "line": 5296
+    }
+  ],
+  "ROCK_MEMORY": [
+    {
+      "species": "SILVALLY",
+      "form": "\"rock\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.RKS_SYSTEM))]",
+      "file": "generation-07.ts",
+      "line": 5304
+    }
+  ],
+  "BUG_MEMORY": [
+    {
+      "species": "SILVALLY",
+      "form": "\"bug\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.RKS_SYSTEM))]",
+      "file": "generation-07.ts",
+      "line": 5312
+    }
+  ],
+  "GHOST_MEMORY": [
+    {
+      "species": "SILVALLY",
+      "form": "\"ghost\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.RKS_SYSTEM))]",
+      "file": "generation-07.ts",
+      "line": 5320
+    }
+  ],
+  "STEEL_MEMORY": [
+    {
+      "species": "SILVALLY",
+      "form": "\"steel\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.RKS_SYSTEM))]",
+      "file": "generation-07.ts",
+      "line": 5328
+    }
+  ],
+  "FIRE_MEMORY": [
+    {
+      "species": "SILVALLY",
+      "form": "\"fire\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.RKS_SYSTEM))]",
+      "file": "generation-07.ts",
+      "line": 5336
+    }
+  ],
+  "WATER_MEMORY": [
+    {
+      "species": "SILVALLY",
+      "form": "\"water\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.RKS_SYSTEM))]",
+      "file": "generation-07.ts",
+      "line": 5344
+    }
+  ],
+  "GRASS_MEMORY": [
+    {
+      "species": "SILVALLY",
+      "form": "\"grass\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.RKS_SYSTEM))]",
+      "file": "generation-07.ts",
+      "line": 5352
+    }
+  ],
+  "ELECTRIC_MEMORY": [
+    {
+      "species": "SILVALLY",
+      "form": "\"electric\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.RKS_SYSTEM))]",
+      "file": "generation-07.ts",
+      "line": 5360
+    }
+  ],
+  "PSYCHIC_MEMORY": [
+    {
+      "species": "SILVALLY",
+      "form": "\"psychic\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.RKS_SYSTEM))]",
+      "file": "generation-07.ts",
+      "line": 5368
+    }
+  ],
+  "ICE_MEMORY": [
+    {
+      "species": "SILVALLY",
+      "form": "\"ice\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.RKS_SYSTEM))]",
+      "file": "generation-07.ts",
+      "line": 5376
+    }
+  ],
+  "DRAGON_MEMORY": [
+    {
+      "species": "SILVALLY",
+      "form": "\"dragon\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.RKS_SYSTEM))]",
+      "file": "generation-07.ts",
+      "line": 5384
+    }
+  ],
+  "DARK_MEMORY": [
+    {
+      "species": "SILVALLY",
+      "form": "\"dark\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.RKS_SYSTEM))]",
+      "file": "generation-07.ts",
+      "line": 5392
+    }
+  ],
+  "FAIRY_MEMORY": [
+    {
+      "species": "SILVALLY",
+      "form": "\"fairy\"",
+      "conditions": "[new SpeciesFormChangeCondition(p => p.hasAbility(AbilityId.RKS_SYSTEM))]",
+      "file": "generation-07.ts",
+      "line": 5400
+    }
+  ],
+  "DRAMPANITE": [
+    {
+      "species": "DRAMPA",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-07.ts",
+      "line": 6793
+    }
+  ],
+  "N_LUNARIZER": [
+    {
+      "species": "NECROZMA",
+      "form": "\"dawn-wings\"",
+      "conditions": "[getSpeciesDependentFormChangeCondition(SpeciesId.LUNALA)]",
+      "file": "generation-07.ts",
+      "line": 9005
+    }
+  ],
+  "N_SOLARIZER": [
+    {
+      "species": "NECROZMA",
+      "form": "\"dusk-mane\"",
+      "conditions": "[getSpeciesDependentFormChangeCondition(SpeciesId.SOLGALEO)]",
+      "file": "generation-07.ts",
+      "line": 9012
+    }
+  ],
+  "ULTRANECROZIUM_Z": [
+    {
+      "species": "NECROZMA",
+      "form": "\"ultra\"",
+      "conditions": "[]",
+      "file": "generation-07.ts",
+      "line": 9019
+    },
+    {
+      "species": "NECROZMA",
+      "form": "\"ultra\"",
+      "conditions": "[]",
+      "file": "generation-07.ts",
+      "line": 9026
+    }
+  ],
+  "MAGEARNITE": [
+    {
+      "species": "MAGEARNA",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-07.ts",
+      "line": 9277
+    },
+    {
+      "species": "MAGEARNA",
+      "form": "SpeciesFormKey.MEGA_ORIGINAL",
+      "file": "generation-07.ts",
+      "line": 9283
+    }
+  ],
+  "ZERAORITE": [
+    {
+      "species": "ZERAORA",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-07.ts",
+      "line": 10084
+    }
+  ],
+  "FALINKSITE": [
+    {
+      "species": "FALINKS",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-08.ts",
+      "line": 6370
+    }
+  ],
+  "RUSTED_SWORD": [
+    {
+      "species": "ZACIAN",
+      "form": "\"crowned\"",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 8438
+    }
+  ],
+  "RUSTED_SHIELD": [
+    {
+      "species": "ZAMAZENTA",
+      "form": "\"crowned\"",
+      "conditions": "[]",
+      "file": "generation-08.ts",
+      "line": 8613
+    }
+  ],
+  "ICY_REINS_OF_UNITY": [
+    {
+      "species": "CALYREX",
+      "form": "\"ice\"",
+      "conditions": "[getSpeciesDependentFormChangeCondition(SpeciesId.GLASTRIER)]",
+      "file": "generation-08.ts",
+      "line": 9910
+    }
+  ],
+  "SHADOW_REINS_OF_UNITY": [
+    {
+      "species": "CALYREX",
+      "form": "\"shadow\"",
+      "conditions": "[getSpeciesDependentFormChangeCondition(SpeciesId.SPECTRIER)]",
+      "file": "generation-08.ts",
+      "line": 9917
+    }
+  ],
+  "SCOVILLAINITE": [
+    {
+      "species": "SCOVILLAIN",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-09.ts",
+      "line": 3768
+    }
+  ],
+  "GLIMMORANITE": [
+    {
+      "species": "GLIMMORA",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-09.ts",
+      "line": 5489
+    }
+  ],
+  "TATSUGIRINITE": [
+    {
+      "species": "TATSUGIRI",
+      "form": "SpeciesFormKey.MEGA_CURLY",
+      "file": "generation-09.ts",
+      "line": 6292
+    },
+    {
+      "species": "TATSUGIRI",
+      "form": "SpeciesFormKey.MEGA_DROOPY",
+      "file": "generation-09.ts",
+      "line": 6298
+    },
+    {
+      "species": "TATSUGIRI",
+      "form": "SpeciesFormKey.MEGA_STRETCHY",
+      "file": "generation-09.ts",
+      "line": 6304
+    }
+  ],
+  "BAXCALIBRITE": [
+    {
+      "species": "BAXCALIBUR",
+      "form": "SpeciesFormKey.MEGA",
+      "file": "generation-09.ts",
+      "line": 8272
+    }
+  ],
+  "WELLSPRING_MASK": [
+    {
+      "species": "OGERPON",
+      "form": "\"wellspring-mask\"",
+      "conditions": "[]",
+      "file": "generation-09.ts",
+      "line": 10560
+    }
+  ],
+  "HEARTHFLAME_MASK": [
+    {
+      "species": "OGERPON",
+      "form": "\"hearthflame-mask\"",
+      "conditions": "[]",
+      "file": "generation-09.ts",
+      "line": 10567
+    }
+  ],
+  "CORNERSTONE_MASK": [
+    {
+      "species": "OGERPON",
+      "form": "\"cornerstone-mask\"",
+      "conditions": "[]",
+      "file": "generation-09.ts",
+      "line": 10574
+    }
+  ]
+}

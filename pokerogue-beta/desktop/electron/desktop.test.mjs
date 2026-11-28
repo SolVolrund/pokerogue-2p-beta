@@ -7,12 +7,37 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
-import { prepareMacBuild } from "../../scripts/build-desktop-macos.mjs";
+import { getMacBuildEnvironment, prepareMacBuild } from "../../scripts/build-desktop-macos.mjs";
 
 const require = createRequire(import.meta.url);
 const rootPath = fileURLToPath(new URL("../../", import.meta.url));
 const electronBuilderRequire = createRequire(require.resolve("electron-builder"));
 const builderRequire = createRequire(electronBuilderRequire.resolve("app-builder-lib"));
+
+test("Electron Builder reproduces the directory error for an empty certificate path", async () => {
+  const { importCertificate } = electronBuilderRequire("app-builder-lib/out/codeSign/codesign.js");
+  await assert.rejects(importCertificate("", undefined, rootPath), {
+    message: `${path.resolve(rootPath)} not a file`,
+  });
+});
+
+test("Ad-hoc Mac builds omit certificate credentials instead of passing empty paths", () => {
+  for (const link of ["", "inherited-certificate.p12"]) {
+    const source = {
+      PATH: "keep-path",
+      CSC_LINK: link,
+      CSC_KEY_PASSWORD: "test-password",
+      CSC_INSTALLER_LINK: "installer.p12",
+      CSC_INSTALLER_KEY_PASSWORD: "test-installer-password",
+      CSC_IDENTITY_AUTO_DISCOVERY: "true",
+    };
+    const original = { ...source };
+    const env = getMacBuildEnvironment(source);
+    assert.deepEqual(env, { PATH: "keep-path", CSC_IDENTITY_AUTO_DISCOVERY: "false" });
+    assert.deepEqual(source, original);
+  }
+  assert.deepEqual(getMacBuildEnvironment({}), { CSC_IDENTITY_AUTO_DISCOVERY: "false" });
+});
 
 for (const arch of ["arm64", "x64"]) {
   test(`Mac ${arch} staging preserves source and includes the game and relay`, async t => {

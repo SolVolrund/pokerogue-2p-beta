@@ -1,0 +1,738 @@
+[
+  {
+    "name": "PokemonHeldItemModifier",
+    "line": 855,
+    "base": "PersistentModifier",
+    "methods": {
+      "pokemonId": "public pokemonId: number;",
+      "isTransferable": "public isTransferable = true;",
+      "penPalGift": "public penPalGift: string | undefined;",
+      "recoverableBattleTransfer": "public recoverableBattleTransfer: {\n    pokemonId: number;\n    playerIndex: number;\n} | undefined;",
+      "matchType": "abstract matchType(_modifier: Modifier): boolean;",
+      "add": "override add(modifiers: PersistentModifier[], virtual: boolean): boolean {\n    if (!this.penPalGift\n        && !modifiers.some(m => m instanceof PokemonHeldItemModifier && m.penPalGift\n            && m.pokemonId === this.pokemonId && this.matchType(m))\n        && !this.getPokemon()?.battleData.removedHeldItems.length) {\n        return super.add(modifiers, virtual);\n    }\n    const existing = modifiers.find(modifier => this.match(modifier));\n    if (this.stackCount + (existing?.getStackCount() ?? 0) > this.getMaxStackCount()) {\n        return false;\n    }\n    return super.add(modifiers, virtual);\n}",
+      "match": "match(modifier: Modifier) {\n    return (this.matchType(modifier)\n        && (modifier as PokemonHeldItemModifier).pokemonId === this.pokemonId\n        && (modifier as PokemonHeldItemModifier).penPalGift === this.penPalGift);\n}",
+      "getArgs": "getArgs(): any[] {\n    return [this.pokemonId];\n}",
+      "isBattleTransferRecoverable": "isBattleTransferRecoverable(): boolean {\n    return false;\n}",
+      "apply": "abstract override apply(pokemon: Pokemon, ...args: unknown[]): boolean;",
+      "shouldApply": "override shouldApply(pokemon?: Pokemon, ..._args: unknown[]): boolean {\n    return !!pokemon && (this.pokemonId === -1 || pokemon.id === this.pokemonId) && this.isEffectActive(pokemon);\n}",
+      "ignoresItemSuppression": "public get ignoresItemSuppression(): boolean {\n    return (this instanceof BaseStatModifier\n        || this instanceof PokemonBaseStatTotalModifier\n        || this instanceof PokemonBaseStatFlatModifier\n        || this instanceof PokemonIncrementingStatModifier\n        || this instanceof EvoTrackerModifier\n        || this instanceof PokemonFormChangeItemModifier\n        || this instanceof ZCrystalModifier\n        || this instanceof PokemonExpBoosterModifier\n        || this instanceof PokemonFriendshipBoosterModifier\n        || this instanceof DamageMoneyRewardModifier\n        || this instanceof BerryPotModifier\n        || this instanceof PenPalLetterModifier\n        || this instanceof UnownBoxModifier);\n}",
+      "isEffectActive": "public isEffectActive(pokemon: Pokemon): boolean {\n    return this.ignoresItemSuppression || !areHeldItemEffectsSuppressed(pokemon);\n}",
+      "isIconVisible": "isIconVisible(): boolean {\n    return !!this.getPokemon()?.isOnField();\n}",
+      "getIcon": "getIcon(forSummary?: boolean): Phaser.GameObjects.Container {\n    const container = forSummary ? super.getIcon() : globalScene.add.container(0, 0);\n    if (forSummary) {\n        container.setScale(0.5);\n    }\n    else {\n        const pokemon = this.getPokemon();\n        if (pokemon) {\n            const pokemonIcon = globalScene.addPokemonIcon(pokemon, -2, 10, 0, 0.5, undefined, true);\n            container.add(pokemonIcon);\n            container.setName(pokemon.id.toString());\n        }\n        const item = addModifierIconSprite(16, this.virtualStackCount ? 8 : 16, this.type.iconImage);\n        item.setScale(0.5);\n        item.setOrigin(0, 0.5);\n        container.add(item);\n        const stackText = this.getIconStackText();\n        if (stackText) {\n            container.add(stackText);\n        }\n        const virtualStackText = this.getIconStackText(true);\n        if (virtualStackText) {\n            container.add(virtualStackText);\n        }\n    }\n    return container;\n}",
+      "getPokemon": "getPokemon(): Pokemon | undefined {\n    return globalScene.getPokemonById(this.pokemonId);\n}",
+      "getScoreMultiplier": "getScoreMultiplier(): number {\n    return 1;\n}",
+      "getMaxStackCount": "getMaxStackCount(forThreshold = false): number {\n    const pokemon = this.getPokemon();\n    if (!pokemon) {\n        return 0;\n    }\n    if (pokemon.isPlayer() && forThreshold) {\n        const playerIndex = globalScene.getPlayerIndexForPokemon(pokemon) ?? globalScene.activePlayerIndex;\n        return globalScene\n            .getPlayerParty(playerIndex)\n            .map(p => this.getMaxHeldItemCount(p))\n            .reduce((stackCount: number, maxStackCount: number) => Math.max(stackCount, maxStackCount), 0);\n    }\n    const otherStacks = pokemon.getHeldItems()\n        .filter(item => item !== this && this.matchType(item) && item.penPalGift !== this.penPalGift)\n        .reduce((total, item) => total + item.getStackCount(), 0);\n    return Math.max(0, this.getMaxHeldItemCount(pokemon) - pokemon.getReservedHeldItemCount(this) - otherStacks);\n}",
+      "getSpecies": "getSpecies(): SpeciesId | null {\n    return null;\n}",
+      "getMaxHeldItemCount": "abstract getMaxHeldItemCount(pokemon?: Pokemon): number;"
+    }
+  },
+  {
+    "name": "LapsingPokemonHeldItemModifier",
+    "line": 1038,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "battlesLeft": "protected battlesLeft: number;",
+      "isTransferable": "public isTransferable = false;",
+      "lapse": "public lapse(..._args: unknown[]): boolean {\n    return !!--this.battlesLeft;\n}",
+      "getIcon": "public getIcon(forSummary?: boolean): Phaser.GameObjects.Container {\n    const container = super.getIcon(forSummary);\n    if (this.getPokemon()?.isPlayer()) {\n        const battleCountText = addTextObject(27, 0, this.battlesLeft.toString(), TextStyle.PARTY, {\n            fontSize: \"66px\",\n            color: Color.PINK,\n        });\n        battleCountText.setShadow(0, 0);\n        battleCountText.setStroke(ShadowColor.RED, 16);\n        battleCountText.setOrigin(1, 0);\n        container.add(battleCountText);\n    }\n    return container;\n}",
+      "getBattlesLeft": "getBattlesLeft(): number {\n    return this.battlesLeft;\n}",
+      "getMaxStackCount": "getMaxStackCount(_forThreshold?: boolean): number {\n    return 1;\n}"
+    }
+  },
+  {
+    "name": "BaseStatModifier",
+    "line": 1092,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "stat": "protected stat: PermanentStat;",
+      "isTransferable": "public isTransferable = false;",
+      "matchType": "matchType(modifier: Modifier): boolean {\n    if (modifier instanceof BaseStatModifier) {\n        return (modifier as BaseStatModifier).stat === this.stat;\n    }\n    return false;\n}",
+      "clone": "clone(): PersistentModifier {\n    return new BaseStatModifier(this.type, this.pokemonId, this.stat, this.stackCount);\n}",
+      "getArgs": "getArgs(): any[] {\n    return super.getArgs().concat(this.stat);\n}",
+      "shouldApply": "override shouldApply(_pokemon?: Pokemon, baseStats?: number[]): boolean {\n    return super.shouldApply(_pokemon, baseStats) && Array.isArray(baseStats);\n}",
+      "apply": "override apply(_pokemon: Pokemon, baseStats: number[]): boolean {\n    baseStats[this.stat] = Math.floor(baseStats[this.stat] * (1 + this.getStackCount() * 0.1));\n    return true;\n}",
+      "getScoreMultiplier": "getScoreMultiplier(): number {\n    return 1.1;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(pokemon: Pokemon): number {\n    const bossBonus = pokemon.isEnemy()\n        && pokemon.customPokemonData.finalBossBulkBonusApplied\n        && CLASSIC_FINAL_BOSS_MULTIPLAYER_SCALING_STATS.includes(this.stat)\n        ? CLASSIC_FINAL_BOSS_PHASE_TWO_VITAMIN_STACKS\n        : 0;\n    return pokemon.ivs[this.stat] + bossBonus;\n}"
+    }
+  },
+  {
+    "name": "GammaRayBurstModifier",
+    "line": 1189,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "isTransferable": "public isTransferable = false;",
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof GammaRayBurstModifier;\n}",
+      "clone": "clone(): PersistentModifier {\n    return new GammaRayBurstModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 1;\n}",
+      "shouldApply": "shouldApply(pokemon?: Pokemon, ...args: unknown[]): boolean {\n    return super.shouldApply(pokemon, ...args) && this.canApplyBurst(pokemon);\n}",
+      "apply": "override apply(pokemon: Pokemon): boolean {\n    if (!this.canApplyBurst(pokemon) || !this.consumeSacrificeItem(pokemon)) {\n        return false;\n    }\n    let applied = false;\n    const rollCount = pokemon.isPlayer() ? 1 : getLivingPlayerSidePokemonCount();\n    for (let i = 0; i < rollCount; i++) {\n        const roll = pokemon.randBattleSeedInt(GAMMA_RAY_BURST_ROLL_SIDES);\n        const stat = GAMMA_RAY_BURST_VITAMIN_STATS[roll];\n        if (stat === undefined) {\n            continue;\n        }\n        applied = this.addVitaminStack(pokemon, stat) || applied;\n    }\n    const playerIndex = pokemon.isPlayer() ? globalScene.getPlayerIndexForPokemon(pokemon) : undefined;\n    globalScene.updateModifiers(pokemon.isPlayer(), true, playerIndex);\n    return applied;\n}",
+      "canApplyBurst": "private canApplyBurst(pokemon?: Pokemon): pokemon is Pokemon {\n    return (!!pokemon\n        && !pokemon.isFainted()\n        && (pokemon.isPlayer() || pokemon.hasSpecies(SpeciesId.NECROZMA, \"ultra\")));\n}",
+      "consumeSacrificeItem": "private consumeSacrificeItem(pokemon: Pokemon): boolean {\n    const sacrificeItems = globalScene.findModifiersForPokemon(m => m instanceof PokemonHeldItemModifier\n        && m.pokemonId === pokemon.id\n        && m.isTransferable\n        && !(m instanceof GammaRayBurstModifier)\n        && !(m instanceof TurnHeldItemTransferModifier)\n        && !(m instanceof BaseStatModifier), pokemon) as PokemonHeldItemModifier[];\n    if (sacrificeItems.length === 0) {\n        return false;\n    }\n    const item = sacrificeItems[pokemon.randBattleSeedInt(sacrificeItems.length)];\n    item.stackCount--;\n    if (item.stackCount <= 0) {\n        const playerIndex = pokemon.isPlayer() ? globalScene.getPlayerIndexForPokemon(pokemon) : undefined;\n        globalScene.removeModifier(item, pokemon.isEnemy(), playerIndex);\n    }\n    applyAbAttrs(\"PostItemLostAbAttr\", { pokemon });\n    return true;\n}",
+      "addVitaminStack": "private addVitaminStack(pokemon: Pokemon, stat: PermanentStat): boolean {\n    const vitaminTypeGenerator = getModifierType(modifierTypes.BASE_STAT_BOOSTER) as ModifierType & {\n        generateType?: (party: readonly Pokemon[], pregenArgs?: any[]) => ModifierType | null;\n    };\n    const vitaminType = vitaminTypeGenerator.generateType?.(globalScene.getEnemyParty(), [stat]);\n    const vitamin = vitaminType?.newModifier(pokemon) as PokemonHeldItemModifier | null;\n    if (!vitamin) {\n        return false;\n    }\n    const existingVitamin = globalScene.findModifierForPokemon(m => m instanceof BaseStatModifier && m.pokemonId === pokemon.id && m.matchType(vitamin), pokemon) as BaseStatModifier | undefined;\n    if (existingVitamin && existingVitamin.getStackCount() >= existingVitamin.getMaxStackCount()) {\n        return false;\n    }\n    if (!existingVitamin && vitamin.getMaxStackCount() <= 0) {\n        return false;\n    }\n    if (pokemon.isPlayer()) {\n        const playerIndex = globalScene.getPlayerIndexForPokemon(pokemon) ?? globalScene.activePlayerIndex;\n        globalScene.addModifier(vitamin, true, true, false, true, undefined, playerIndex);\n    }\n    else {\n        void globalScene.addEnemyModifier(vitamin, true, true);\n    }\n    return true;\n}"
+    }
+  },
+  {
+    "name": "EvoTrackerModifier",
+    "line": 1310,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "species": "protected species: SpeciesId;",
+      "required": "protected required: number;",
+      "isTransferable": "public isTransferable = false;",
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return (modifier instanceof EvoTrackerModifier && modifier.species === this.species && modifier.required === this.required);\n}",
+      "clone": "clone(): PersistentModifier {\n    return new EvoTrackerModifier(this.type, this.pokemonId, this.species, this.required, this.stackCount);\n}",
+      "getArgs": "getArgs(): any[] {\n    return super.getArgs().concat([this.species, this.required]);\n}",
+      "apply": "override apply(): boolean {\n    return true;\n}",
+      "getIconStackText": "getIconStackText(_virtual?: boolean): Phaser.GameObjects.BitmapText | null {\n    const pokemon = this.getPokemon();\n    const count = (pokemon?.getPersistentTreasureCount() || 0) + this.getStackCount();\n    const text = globalScene.add.bitmapText(10, 15, \"item-count\", count.toString(), 11);\n    text.letterSpacing = -0.5;\n    if (count >= this.required) {\n        text.setTint(0xf89890);\n    }\n    text.setOrigin(0, 0);\n    return text;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 999;\n}",
+      "getSpecies": "override getSpecies(): SpeciesId {\n    return this.species;\n}"
+    }
+  },
+  {
+    "name": "PokemonBaseStatTotalModifier",
+    "line": 1370,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "type": "public declare type: PokemonBaseStatTotalModifierType;",
+      "isTransferable": "public isTransferable = false;",
+      "statModifier": "public statModifier: 10 | -15;",
+      "matchType": "override matchType(modifier: Modifier): boolean {\n    return modifier instanceof PokemonBaseStatTotalModifier && this.statModifier === modifier.statModifier;\n}",
+      "clone": "override clone(): PersistentModifier {\n    return new PokemonBaseStatTotalModifier(this.type, this.pokemonId, this.statModifier, this.stackCount);\n}",
+      "getArgs": "override getArgs(): any[] {\n    return super.getArgs().concat(this.statModifier);\n}",
+      "shouldApply": "override shouldApply(pokemon?: Pokemon, baseStats?: number[]): boolean {\n    return super.shouldApply(pokemon, baseStats) && Array.isArray(baseStats);\n}",
+      "apply": "override apply(_pokemon: Pokemon, baseStats: number[]): boolean {\n    baseStats.forEach((v, i) => {\n        const newVal = i === 0 ? Math.floor(v + this.statModifier / 2) : Math.floor(v + this.statModifier);\n        baseStats[i] = Math.min(Math.max(newVal, 1), 999999);\n    });\n    return true;\n}",
+      "getScoreMultiplier": "override getScoreMultiplier(): number {\n    return 1.2;\n}",
+      "getMaxHeldItemCount": "override getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 2;\n}"
+    }
+  },
+  {
+    "name": "PokemonBaseStatFlatModifier",
+    "line": 1431,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "isTransferable": "public isTransferable = false;",
+      "matchType": "override matchType(modifier: Modifier): boolean {\n    return modifier instanceof PokemonBaseStatFlatModifier;\n}",
+      "clone": "override clone(): PersistentModifier {\n    return new PokemonBaseStatFlatModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "shouldApply": "override shouldApply(pokemon?: Pokemon, baseStats?: number[]): boolean {\n    return super.shouldApply(pokemon, baseStats) && Array.isArray(baseStats);\n}",
+      "apply": "override apply(pokemon: Pokemon, baseStats: number[]): boolean {\n    const stats = this.getStats(pokemon);\n    const statModifier = 20;\n    baseStats.forEach((v, i) => {\n        if (stats.includes(i)) {\n            const newVal = Math.floor(v + statModifier);\n            baseStats[i] = Math.min(Math.max(newVal, 1), 999999);\n        }\n    });\n    return true;\n}",
+      "getStats": "getStats(pokemon: Pokemon): Stat[] {\n    const stats: Stat[] = [];\n    const baseStats = pokemon.getSpeciesForm().baseStats.slice(0);\n    stats.push(baseStats[Stat.HP] < baseStats[Stat.SPD] ? Stat.HP : Stat.SPD);\n    stats.push(baseStats[Stat.ATK] < baseStats[Stat.SPATK] ? Stat.ATK : Stat.SPATK);\n    stats.push(baseStats[Stat.DEF] < baseStats[Stat.SPDEF] ? Stat.DEF : Stat.SPDEF);\n    return stats;\n}",
+      "getScoreMultiplier": "override getScoreMultiplier(): number {\n    return 1.1;\n}",
+      "getMaxHeldItemCount": "override getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 1;\n}"
+    }
+  },
+  {
+    "name": "PokemonIncrementingStatModifier",
+    "line": 1500,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "isTransferable": "public isTransferable = false;",
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof PokemonIncrementingStatModifier;\n}",
+      "clone": "clone(): PokemonIncrementingStatModifier {\n    return new PokemonIncrementingStatModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "shouldApply": "override shouldApply(pokemon?: Pokemon, stat?: Stat, statHolder?: NumberHolder): boolean {\n    return super.shouldApply(pokemon, stat, statHolder) && !!statHolder;\n}",
+      "apply": "override apply(_pokemon: Pokemon, stat: Stat, statHolder: NumberHolder): boolean {\n    const isHp = stat === Stat.HP;\n    if (isHp) {\n        statHolder.value += 2 * this.stackCount;\n        if (this.stackCount === this.getMaxHeldItemCount()) {\n            statHolder.value = Math.floor(statHolder.value * 1.1);\n        }\n    }\n    else {\n        statHolder.value += this.stackCount;\n        if (this.stackCount === this.getMaxHeldItemCount()) {\n            statHolder.value = Math.floor(statHolder.value * 1.05);\n        }\n    }\n    return true;\n}",
+      "getScoreMultiplier": "getScoreMultiplier(): number {\n    return 1.2;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon?: Pokemon): number {\n    return 50;\n}"
+    }
+  },
+  {
+    "name": "StatBoosterModifier",
+    "line": 1562,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "stats": "protected stats: Stat[];",
+      "multiplier": "protected multiplier: number;",
+      "clone": "clone() {\n    return new StatBoosterModifier(this.type, this.pokemonId, this.stats, this.multiplier, this.stackCount);\n}",
+      "getArgs": "getArgs(): any[] {\n    return [...super.getArgs(), this.stats, this.multiplier];\n}",
+      "matchType": "matchType(modifier: Modifier): boolean {\n    if (modifier instanceof StatBoosterModifier) {\n        const modifierInstance = modifier as StatBoosterModifier;\n        if (modifierInstance.multiplier === this.multiplier && modifierInstance.stats.length === this.stats.length) {\n            return modifierInstance.stats.every((e, i) => e === this.stats[i]);\n        }\n    }\n    return false;\n}",
+      "shouldApply": "override shouldApply(pokemon: Pokemon, stat: Stat, statValue: NumberHolder): boolean {\n    return super.shouldApply(pokemon, stat, statValue) && this.stats.includes(stat);\n}",
+      "apply": "override apply(_pokemon: Pokemon, _stat: Stat, statValue: NumberHolder): boolean {\n    statValue.value *= this.multiplier;\n    return true;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 1;\n}"
+    }
+  },
+  {
+    "name": "EvolutionStatBoosterModifier",
+    "line": 1628,
+    "base": "StatBoosterModifier",
+    "methods": {
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof EvolutionStatBoosterModifier;\n}",
+      "shouldApply": "override shouldApply(pokemon: Pokemon, stat: Stat, statValue: NumberHolder): boolean {\n    return super.shouldApply(pokemon, stat, statValue) && !pokemon.isMax();\n}",
+      "apply": "override apply(pokemon: Pokemon, stat: Stat, statValue: NumberHolder): boolean {\n    const isUnevolved = speciesDataRegistry.hasEvolutions(pokemon.getSpeciesForm(true).speciesId);\n    if (pokemon.isFusion()\n        && speciesDataRegistry.hasEvolutions(pokemon.getFusionSpeciesForm(true).speciesId) !== isUnevolved) {\n        statValue.value *= 1 + (this.multiplier - 1) / 2;\n        return true;\n    }\n    if (isUnevolved) {\n        return super.apply(pokemon, stat, statValue);\n    }\n    return false;\n}"
+    }
+  },
+  {
+    "name": "SpeciesStatBoosterModifier",
+    "line": 1684,
+    "base": "StatBoosterModifier",
+    "methods": {
+      "species": "private species: SpeciesId[];",
+      "clone": "clone() {\n    return new SpeciesStatBoosterModifier(this.type, this.pokemonId, this.stats, this.multiplier, this.species, this.stackCount);\n}",
+      "getArgs": "getArgs(): any[] {\n    return [...super.getArgs(), this.species];\n}",
+      "matchType": "matchType(modifier: Modifier): boolean {\n    if (modifier instanceof SpeciesStatBoosterModifier) {\n        const modifierInstance = modifier as SpeciesStatBoosterModifier;\n        if (modifierInstance.species.length === this.species.length) {\n            return super.matchType(modifier) && modifierInstance.species.every((e, i) => e === this.species[i]);\n        }\n    }\n    return false;\n}",
+      "shouldApply": "override shouldApply(pokemon: Pokemon, stat: Stat, statValue: NumberHolder): boolean {\n    return (super.shouldApply(pokemon, stat, statValue)\n        && (this.species.includes(pokemon.getSpeciesForm(true).speciesId)\n            || (pokemon.isFusion() && this.species.includes(pokemon.getFusionSpeciesForm(true).speciesId))));\n}",
+      "contains": "contains(speciesId: SpeciesId, stat: Stat): boolean {\n    return this.species.includes(speciesId) && this.stats.includes(stat);\n}"
+    }
+  },
+  {
+    "name": "CritBoosterModifier",
+    "line": 1757,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "stageIncrement": "protected stageIncrement: number;",
+      "clone": "clone() {\n    return new CritBoosterModifier(this.type, this.pokemonId, this.stageIncrement, this.stackCount);\n}",
+      "getArgs": "getArgs(): any[] {\n    return super.getArgs().concat(this.stageIncrement);\n}",
+      "matchType": "matchType(modifier: Modifier): boolean {\n    if (modifier instanceof CritBoosterModifier) {\n        return (modifier as CritBoosterModifier).stageIncrement === this.stageIncrement;\n    }\n    return false;\n}",
+      "apply": "override apply(_pokemon: Pokemon, critStage: NumberHolder): boolean {\n    critStage.value += this.stageIncrement;\n    return true;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 1;\n}"
+    }
+  },
+  {
+    "name": "SpeciesCritBoosterModifier",
+    "line": 1803,
+    "base": "CritBoosterModifier",
+    "methods": {
+      "species": "private species: SpeciesId[];",
+      "clone": "clone() {\n    return new SpeciesCritBoosterModifier(this.type, this.pokemonId, this.stageIncrement, this.species, this.stackCount);\n}",
+      "getArgs": "getArgs(): any[] {\n    return [...super.getArgs(), this.species];\n}",
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof SpeciesCritBoosterModifier;\n}",
+      "shouldApply": "override shouldApply(pokemon: Pokemon, critStage: NumberHolder): boolean {\n    return (super.shouldApply(pokemon, critStage)\n        && (this.species.includes(pokemon.getSpeciesForm(true).speciesId)\n            || (pokemon.isFusion() && this.species.includes(pokemon.getFusionSpeciesForm(true).speciesId))));\n}"
+    }
+  },
+  {
+    "name": "AttackTypeBoosterModifier",
+    "line": 1856,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "moveType": "public moveType: PokemonType;",
+      "boostMultiplier": "private boostMultiplier: number;",
+      "matchType": "matchType(modifier: Modifier): boolean {\n    if (modifier instanceof AttackTypeBoosterModifier) {\n        const attackTypeBoosterModifier = modifier as AttackTypeBoosterModifier;\n        return (attackTypeBoosterModifier.moveType === this.moveType\n            && attackTypeBoosterModifier.boostMultiplier === this.boostMultiplier);\n    }\n    return false;\n}",
+      "clone": "clone() {\n    return new AttackTypeBoosterModifier(this.type, this.pokemonId, this.moveType, this.boostMultiplier * 100, this.stackCount);\n}",
+      "getArgs": "getArgs(): any[] {\n    return super.getArgs().concat([this.moveType, this.boostMultiplier * 100]);\n}",
+      "shouldApply": "override shouldApply(pokemon?: Pokemon, moveType?: PokemonType, movePower?: NumberHolder): boolean {\n    return (super.shouldApply(pokemon, moveType, movePower)\n        && typeof moveType === \"number\"\n        && movePower instanceof NumberHolder\n        && this.moveType === moveType);\n}",
+      "apply": "override apply(_pokemon: Pokemon, moveType: PokemonType, movePower: NumberHolder): boolean {\n    if (moveType === this.moveType && movePower.value >= 1) {\n        (movePower as NumberHolder).value = Math.floor((movePower as NumberHolder).value * (1 + this.getStackCount() * this.boostMultiplier));\n        return true;\n    }\n    return false;\n}",
+      "getScoreMultiplier": "getScoreMultiplier(): number {\n    return 1.2;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 99;\n}"
+    }
+  },
+  {
+    "name": "TypeGemModifier",
+    "line": 1939,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "moveType": "public moveType: PokemonType;",
+      "boostMultiplier": "private boostMultiplier: number;",
+      "matchType": "matchType(modifier: Modifier): boolean {\n    if (modifier instanceof TypeGemModifier) {\n        const typeGemModifier = modifier as TypeGemModifier;\n        return typeGemModifier.moveType === this.moveType && typeGemModifier.boostMultiplier === this.boostMultiplier;\n    }\n    return false;\n}",
+      "clone": "clone() {\n    return new TypeGemModifier(this.type, this.pokemonId, this.moveType, this.boostMultiplier * 100, this.stackCount);\n}",
+      "getArgs": "getArgs(): any[] {\n    return super.getArgs().concat([this.moveType, this.boostMultiplier * 100]);\n}",
+      "shouldApply": "override shouldApply(pokemon?: Pokemon, moveType?: PokemonType, movePower?: NumberHolder, moveId?: MoveId): boolean {\n    return (super.shouldApply(pokemon, moveType, movePower, moveId)\n        && typeof moveType === \"number\"\n        && movePower instanceof NumberHolder\n        && typeof moveId === \"number\"\n        && this.moveType === moveType);\n}",
+      "apply": "override apply(pokemon: Pokemon, moveType: PokemonType, movePower: NumberHolder, moveId: MoveId, simulated = false): boolean {\n    if (moveType === this.moveType && movePower.value >= 1\n        && findReadyCooldownHeldItem(pokemon, getTypeGemCooldownId(moveType)) === this) {\n        movePower.value = Math.floor(movePower.value * (1 + this.boostMultiplier));\n        if (!simulated) {\n            pokemon.turnData.typeGemMoveId = moveId;\n            pokemon.turnData.typeGemMoveType = moveType;\n            pokemon.turnData.typeGemBoostMultiplier = this.boostMultiplier;\n        }\n        return true;\n    }\n    return false;\n}",
+      "getScoreMultiplier": "getScoreMultiplier(): number {\n    return 1.1;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 1;\n}"
+    }
+  },
+  {
+    "name": "ZCrystalModifier",
+    "line": 2031,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "type": "public declare type: ZCrystalModifierType;",
+      "zCrystal": "public readonly zCrystal: ZCrystal;",
+      "active": "public active: boolean;",
+      "isTransferable": "public isTransferable = false;",
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof ZCrystalModifier && modifier.zCrystal === this.zCrystal;\n}",
+      "clone": "clone(): PersistentModifier {\n    return new ZCrystalModifier(this.type, this.pokemonId, this.zCrystal, this.active, this.stackCount);\n}",
+      "getArgs": "getArgs(): any[] {\n    return super.getArgs().concat(this.zCrystal, this.active);\n}",
+      "apply": "override apply(_pokemon: Pokemon): boolean {\n    return true;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 1;\n}"
+    }
+  },
+  {
+    "name": "SurviveDamageModifier",
+    "line": 2070,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof SurviveDamageModifier;\n}",
+      "clone": "clone() {\n    return new SurviveDamageModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "shouldApply": "override shouldApply(pokemon?: Pokemon, surviveDamage?: BooleanHolder): boolean {\n    return super.shouldApply(pokemon, surviveDamage) && !!surviveDamage;\n}",
+      "apply": "override apply(pokemon: Pokemon, surviveDamage: BooleanHolder): boolean {\n    if (!surviveDamage.value && pokemon.randBattleSeedInt(10) < this.getStackCount()) {\n        surviveDamage.value = true;\n        globalScene.phaseManager.queueMessage(i18next.t(\"modifier:surviveDamageApply\", {\n            pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),\n            typeName: this.type.name,\n        }));\n        return true;\n    }\n    return false;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 5;\n}"
+    }
+  },
+  {
+    "name": "BypassSpeedChanceModifier",
+    "line": 2116,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "matchType": "matchType(modifier: Modifier) {\n    return modifier instanceof BypassSpeedChanceModifier;\n}",
+      "clone": "clone() {\n    return new BypassSpeedChanceModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "apply": "override apply(pokemon: Pokemon): boolean {\n    if (pokemon.randBattleSeedInt(10) < this.getStackCount() && pokemon.addTag(BattlerTagType.BYPASS_SPEED)) {\n        const hasQuickClaw = this.type.is(\"PokemonHeldItemModifierType\") && this.type.id === \"QUICK_CLAW\";\n        if (hasQuickClaw) {\n            globalScene.phaseManager.queueMessage(i18next.t(\"modifier:bypassSpeedChanceApply\", {\n                pokemonName: getPokemonNameWithAffix(pokemon),\n                itemName: i18next.t(\"modifierType:ModifierType.QUICK_CLAW.name\"),\n            }));\n        }\n        return true;\n    }\n    return false;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 3;\n}"
+    }
+  },
+  {
+    "name": "FlinchChanceModifier",
+    "line": 2157,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "chance": "private chance: number;",
+      "matchType": "matchType(modifier: Modifier) {\n    return modifier instanceof FlinchChanceModifier;\n}",
+      "clone": "clone() {\n    return new FlinchChanceModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "shouldApply": "override shouldApply(pokemon?: Pokemon, flinched?: BooleanHolder): boolean {\n    return super.shouldApply(pokemon, flinched) && !!flinched;\n}",
+      "apply": "override apply(pokemon: Pokemon, flinched: BooleanHolder): boolean {\n    if (pokemon.summonData && !flinched.value && pokemon.randBattleSeedInt(100) < this.getStackCount() * this.chance) {\n        flinched.value = true;\n        return true;\n    }\n    return false;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 3;\n}"
+    }
+  },
+  {
+    "name": "TurnHealModifier",
+    "line": 2205,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "matchType": "matchType(modifier: Modifier) {\n    return modifier instanceof TurnHealModifier;\n}",
+      "clone": "clone() {\n    return new TurnHealModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "apply": "override apply(pokemon: Pokemon): boolean {\n    if (!pokemon.isFullHp()) {\n        globalScene.phaseManager.unshiftNew(\"PokemonHealPhase\", pokemon.getBattlerIndex(), toDmgValue(pokemon.getMaxHp() / 16) * this.stackCount, {\n            message: i18next.t(\"modifier:turnHealApply\", {\n                pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),\n                typeName: this.type.name,\n            }),\n        });\n        return true;\n    }\n    return false;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 4;\n}"
+    }
+  },
+  {
+    "name": "TurnStatusEffectModifier",
+    "line": 2247,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "effect": "private effect: StatusEffect;",
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof TurnStatusEffectModifier;\n}",
+      "clone": "clone() {\n    return new TurnStatusEffectModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "apply": "override apply(pokemon: Pokemon): boolean {\n    if (isHeldItemEffectIgnoredByKlutz(pokemon, this.type.id)) {\n        return false;\n    }\n    return pokemon.trySetStatus(this.effect, pokemon, undefined, this.type.name);\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 1;\n}",
+      "getStatusEffect": "getStatusEffect(): StatusEffect {\n    return this.effect;\n}",
+      "isBattleTransferRecoverable": "override isBattleTransferRecoverable(): boolean {\n    return this.type.id === \"TOXIC_ORB\" || this.type.id === \"FLAME_ORB\";\n}"
+    }
+  },
+  {
+    "name": "StickyBarbModifier",
+    "line": 2308,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "DAMAGE_RATIO": "private static readonly DAMAGE_RATIO = 8;",
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof StickyBarbModifier;\n}",
+      "clone": "clone(): StickyBarbModifier {\n    return new StickyBarbModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "shouldApply": "override shouldApply(pokemon?: Pokemon, attacker?: Pokemon, move?: Move): boolean {\n    if (!super.shouldApply(pokemon, attacker, move) || !pokemon || pokemon.isFainted()) {\n        return false;\n    }\n    if (!attacker || !move) {\n        return !isHeldItemEffectIgnoredByKlutz(pokemon, this.type.id);\n    }\n    return (!attacker.isFainted()\n        && move.doesFlagEffectApply({ flag: MoveFlags.MAKES_CONTACT, user: attacker, target: pokemon }));\n}",
+      "apply": "override apply(pokemon: Pokemon, attacker?: Pokemon, move?: Move): boolean {\n    if (attacker && move) {\n        return this.applyContactEffect(pokemon, attacker);\n    }\n    return this.applyDamage(pokemon);\n}",
+      "applyContactEffect": "private applyContactEffect(holder: Pokemon, attacker: Pokemon): boolean {\n    const damaged = isHeldItemEffectIgnoredByKlutz(holder, this.type.id) ? false : this.applyDamage(attacker);\n    const transferred = globalScene.tryTransferHeldItemModifier(this, attacker, false);\n    if (transferred) {\n        globalScene.phaseManager.queueMessage(i18next.t(\"modifier:stickyBarbTransferApply\", {\n            typeName: this.type.name,\n            pokemonNameWithAffix: getPokemonNameWithAffix(holder),\n            attackerNameWithAffix: getPokemonNameWithAffix(attacker),\n        }));\n    }\n    return damaged || transferred;\n}",
+      "applyDamage": "private applyDamage(pokemon: Pokemon): boolean {\n    const cancelled = new BooleanHolder(false);\n    applyAbAttrs(\"BlockNonDirectDamageAbAttr\", { pokemon, cancelled });\n    if (cancelled.value) {\n        return false;\n    }\n    globalScene.phaseManager.queueMessage(i18next.t(\"modifier:stickyBarbDamageApply\", {\n        pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),\n        typeName: this.type.name,\n    }));\n    const damage = toDmgValue(pokemon.getMaxHp() / StickyBarbModifier.DAMAGE_RATIO);\n    pokemon.damageAndUpdate(damage, { result: HitResult.INDIRECT });\n    pokemon.turnData.damageTaken += damage;\n    return true;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 1;\n}",
+      "isBattleTransferRecoverable": "override isBattleTransferRecoverable(): boolean {\n    return true;\n}"
+    }
+  },
+  {
+    "name": "BuddyBallModifier",
+    "line": 2389,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof BuddyBallModifier;\n}",
+      "clone": "clone(): BuddyBallModifier {\n    return new BuddyBallModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "apply": "apply(): boolean {\n    return true;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(): number {\n    return 1;\n}"
+    }
+  },
+  {
+    "name": "LaggingTailModifier",
+    "line": 2407,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof LaggingTailModifier;\n}",
+      "clone": "clone(): LaggingTailModifier {\n    return new LaggingTailModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "apply": "apply(pokemon: Pokemon, _move: Move, priority: ValueHolder<number>): boolean {\n    if (isHeldItemEffectIgnoredByKlutz(pokemon, this.type.id)) {\n        return false;\n    }\n    priority.value -= this.stackCount;\n    return true;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 1;\n}",
+      "isBattleTransferRecoverable": "override isBattleTransferRecoverable(): boolean {\n    return true;\n}"
+    }
+  },
+  {
+    "name": "IronBallModifier",
+    "line": 2434,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof IronBallModifier;\n}",
+      "clone": "clone(): IronBallModifier {\n    return new IronBallModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "apply": "apply(_pokemon: Pokemon): boolean {\n    return true;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 1;\n}",
+      "isBattleTransferRecoverable": "override isBattleTransferRecoverable(): boolean {\n    return true;\n}"
+    }
+  },
+  {
+    "name": "HitHealModifier",
+    "line": 2456,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "matchType": "matchType(modifier: Modifier) {\n    return modifier instanceof HitHealModifier;\n}",
+      "clone": "clone() {\n    return new HitHealModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "apply": "override apply(pokemon: Pokemon): boolean {\n    if (pokemon.turnData.totalDamageDealt && !pokemon.isFullHp()) {\n        globalScene.phaseManager.unshiftNew(\"PokemonHealPhase\", pokemon.getBattlerIndex(), toDmgValue((pokemon.turnData.totalDamageDealt * this.stackCount) / 8), {\n            message: i18next.t(\"modifier:hitHealApply\", {\n                pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),\n                typeName: this.type.name,\n            }),\n        });\n    }\n    return true;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 4;\n}"
+    }
+  },
+  {
+    "name": "DestinyKnotModifier",
+    "line": 2527,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof DestinyKnotModifier && modifier.color === this.color;\n}",
+      "clone": "clone(): DestinyKnotModifier {\n    return new DestinyKnotModifier(this.type, this.pokemonId, this.color, this.stackCount);\n}",
+      "getArgs": "getArgs(): any[] {\n    return [...super.getArgs(), this.color];\n}",
+      "add": "override add(modifiers: PersistentModifier[], virtual: boolean): boolean {\n    const pokemon = this.getPokemon();\n    return !!pokemon && canReceiveThread(pokemon, this.color) && this.stackCount === 1 && super.add(modifiers, virtual);\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 1;\n}",
+      "apply": "apply(): boolean {\n    return true;\n}"
+    }
+  },
+  {
+    "name": "BerryModifier",
+    "line": 2564,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "berryType": "public berryType: BerryType;",
+      "consumed": "public consumed: boolean;",
+      "matchType": "matchType(modifier: Modifier) {\n    return modifier instanceof BerryModifier && (modifier as BerryModifier).berryType === this.berryType;\n}",
+      "clone": "clone() {\n    return new BerryModifier(this.type, this.pokemonId, this.berryType, this.stackCount);\n}",
+      "getArgs": "getArgs(): any[] {\n    return super.getArgs().concat(this.berryType);\n}",
+      "shouldApply": "override shouldApply(pokemon: Pokemon, context?: BerryUseContext): boolean {\n    return (!this.consumed\n        && canBerryTriggerInContext(this.berryType, context)\n        && super.shouldApply(pokemon, context)\n        && (context?.trigger !== \"turn-end\" || !pokemon.turnData.reactiveBerriesEaten.includes(this.berryType))\n        && getBerryPredicate(this.berryType)(pokemon, context));\n}",
+      "apply": "override apply(pokemon: Pokemon, context?: BerryUseContext): boolean {\n    const preserve = new BooleanHolder(false);\n    globalScene.applyModifiersForPokemon(PreserveBerryModifier, pokemon, pokemon, preserve);\n    this.consumed = !preserve.value;\n    getBerryEffectFunc(this.berryType)(pokemon, context);\n    applyAbAttrs(\"PostItemLostAbAttr\", { pokemon });\n    pokemon.recordEatenBerry(this.berryType, this.consumed, this);\n    return true;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    if ([BerryType.LUM, BerryType.LEPPA, BerryType.SITRUS, BerryType.ENIGMA].includes(this.berryType)) {\n        return 2;\n    }\n    return 3;\n}"
+    }
+  },
+  {
+    "name": "PenPalLetterModifier",
+    "line": 2631,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "isTransferable": "public isTransferable = false;",
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof PenPalLetterModifier;\n}",
+      "clone": "clone(): PenPalLetterModifier {\n    return new PenPalLetterModifier(this.type, this.pokemonId, this.student, this.delivery ? structuredClone(this.delivery) : undefined, this.stackCount);\n}",
+      "getArgs": "getArgs(): any[] {\n    return [this.pokemonId, this.student, this.delivery ? structuredClone(this.delivery) : undefined];\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(): number {\n    return 1;\n}",
+      "apply": "apply(): boolean {\n    return true;\n}"
+    }
+  },
+  {
+    "name": "BerryPotModifier",
+    "line": 2668,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "wavesSinceBerry": "private wavesSinceBerry: number;",
+      "matchType": "matchType(modifier: Modifier) {\n    return modifier instanceof BerryPotModifier;\n}",
+      "clone": "clone() {\n    return new BerryPotModifier(this.type, this.pokemonId, this.wavesSinceBerry, this.stackCount);\n}",
+      "getArgs": "getArgs(): any[] {\n    return super.getArgs().concat(this.wavesSinceBerry);\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(pokemon?: Pokemon): number {\n    return pokemon?.hasAbility(AbilityId.SYMBIOSIS, false, true) ? 5 : 0;\n}",
+      "apply": "apply(_pokemon: Pokemon): boolean {\n    return true;\n}",
+      "tryGrowBerry": "tryGrowBerry(pokemon: Pokemon): boolean {\n    if (!this.shouldApply(pokemon)) {\n        return false;\n    }\n    this.wavesSinceBerry++;\n    const wavesRequired = Math.max(1, 6 - this.getStackCount());\n    if (this.wavesSinceBerry < wavesRequired) {\n        return false;\n    }\n    const berryGenerator = getModifierType(modifierTypes.BERRY) as ModifierType & {\n        generateType: (party: readonly Pokemon[], pregenArgs?: unknown[]) => ModifierType | null;\n    };\n    const availableBerries = getEnumValues(BerryType).flatMap(berryType => {\n        const type = berryGenerator.generateType([pokemon], [berryType]);\n        if (!type) {\n            return [];\n        }\n        const berry = new BerryModifier(type, pokemon.id, berryType, 1);\n        return this.canAddBerry(pokemon, berry) ? [berry] : [];\n    });\n    if (availableBerries.length === 0) {\n        return false;\n    }\n    this.wavesSinceBerry = 0;\n    const newBerry = availableBerries[pokemon.randBattleSeedInt(availableBerries.length)];\n    const playerIndex = pokemon.isPlayer() ? globalScene.getPlayerIndexForPokemon(pokemon) : undefined;\n    if (pokemon.isPlayer()) {\n        globalScene.addModifier(newBerry, true, false, false, true, undefined, playerIndex);\n    }\n    else {\n        globalScene.addEnemyModifier(newBerry, true, false);\n    }\n    globalScene.updateModifiers(pokemon.isPlayer(), undefined, pokemon.isPlayer() ? globalScene.getPlayerIndexForPokemon(pokemon) : undefined);\n    globalScene.phaseManager.queueMessage(i18next.t(\"modifier:berryPotGrowBerry\", {\n        pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),\n        berryName: newBerry.type.name,\n        typeName: this.type.name,\n    }));\n    return true;\n}",
+      "canAddBerry": "private canAddBerry(pokemon: Pokemon, berry: BerryModifier): boolean {\n    const existingBerry = pokemon.getHeldItems().find(item => berry.match(item));\n    return (existingBerry?.getStackCount() ?? 0) < berry.getMaxStackCount();\n}"
+    }
+  },
+  {
+    "name": "PokemonInstantReviveModifier",
+    "line": 2789,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "matchType": "matchType(modifier: Modifier) {\n    return modifier instanceof PokemonInstantReviveModifier;\n}",
+      "clone": "clone() {\n    return new PokemonInstantReviveModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "apply": "override apply(pokemon: Pokemon): boolean {\n    globalScene.phaseManager.unshiftNew(\"PokemonHealPhase\", pokemon.getBattlerIndex(), toDmgValue(pokemon.getMaxHp() / 2), {\n        message: i18next.t(\"modifier:pokemonInstantReviveApply\", {\n            pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),\n            typeName: this.type.name,\n        }),\n        revive: true,\n    });\n    pokemon.resetStatus(true, false, true, false);\n    for (const p of pokemon.getAlliesGenerator()) {\n        applyAbAttrs(\"CommanderAbAttr\", { pokemon: p });\n    }\n    return true;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 1;\n}"
+    }
+  },
+  {
+    "name": "CooldownHeldItemModifier",
+    "line": 2837,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof CooldownHeldItemModifier && modifier.cooldownItemId === this.cooldownItemId;\n}",
+      "clone": "clone(): CooldownHeldItemModifier {\n    return new CooldownHeldItemModifier(this.type, this.pokemonId, this.cooldownItemId, this.stackCount);\n}",
+      "getArgs": "getArgs(): unknown[] {\n    return [this.pokemonId, this.cooldownItemId];\n}",
+      "apply": "apply(): boolean {\n    return true;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(): number {\n    return 1;\n}"
+    }
+  },
+  {
+    "name": "ResetNegativeStatStageModifier",
+    "line": 2869,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "matchType": "matchType(modifier: Modifier) {\n    return modifier instanceof ResetNegativeStatStageModifier;\n}",
+      "clone": "clone() {\n    return new ResetNegativeStatStageModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "apply": "override apply(pokemon: Pokemon): boolean {\n    let statRestored = false;\n    for (const s of BATTLE_STATS) {\n        if (pokemon.getStatStage(s) < 0) {\n            pokemon.setStatStage(s, 0);\n            statRestored = true;\n        }\n    }\n    if (statRestored) {\n        globalScene.phaseManager.queueMessage(i18next.t(\"modifier:resetNegativeStatStageApply\", {\n            pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),\n            typeName: this.type.name,\n        }));\n    }\n    return statRestored;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 1;\n}"
+    }
+  },
+  {
+    "name": "MirrorHerbModifier",
+    "line": 2914,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "matchType": "matchType(modifier: Modifier) {\n    return modifier instanceof MirrorHerbModifier;\n}",
+      "clone": "clone() {\n    return new MirrorHerbModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "apply": "override apply(pokemon: Pokemon, changes: readonly StatChange[]): boolean {\n    const positiveChanges = changes.filter(c => c.stages > 0);\n    const multiplier = new ValueHolder(1);\n    applyAbAttrs(\"StatStageChangeMultiplierAbAttr\", { pokemon, numStages: multiplier, simulated: true });\n    const canChange = positiveChanges.some(c => multiplier.value > 0\n        ? pokemon.getStatStage(c.stat) < 6\n        : multiplier.value < 0 && pokemon.getStatStage(c.stat) > -6);\n    if (pokemon.isFainted() || !canChange || !activateCooldownHeldItem(pokemon, \"MIRROR_HERB\")) {\n        return false;\n    }\n    globalScene.phaseManager.unshiftNew(\"StatStageChangePhase\", {\n        battlerIndex: pokemon.getBattlerIndex(),\n        changes: positiveChanges,\n        sourcePokemon: pokemon,\n        ignoreAbilities: false,\n        sourceEffectType: StatChangeSource.MIRROR_HERB,\n    });\n    return true;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 1;\n}"
+    }
+  },
+  {
+    "name": "FieldEffectModifier",
+    "line": 2962,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "apply": "override apply(_pokemon: Pokemon, fieldDuration: NumberHolder): boolean {\n    fieldDuration.value += 2 * this.stackCount;\n    return true;\n}",
+      "matchType": "override matchType(modifier: Modifier): boolean {\n    return modifier instanceof FieldEffectModifier;\n}",
+      "clone": "override clone(): FieldEffectModifier {\n    return new FieldEffectModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "getMaxHeldItemCount": "override getMaxHeldItemCount(_pokemon?: Pokemon): number {\n    return 2;\n}"
+    }
+  },
+  {
+    "name": "ScreenEffectModifier",
+    "line": 2988,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "apply": "override apply(_pokemon: Pokemon, screenDuration: NumberHolder): boolean {\n    screenDuration.value += 2 * this.stackCount;\n    return true;\n}",
+      "matchType": "override matchType(modifier: Modifier): boolean {\n    return modifier instanceof ScreenEffectModifier;\n}",
+      "clone": "override clone(): ScreenEffectModifier {\n    return new ScreenEffectModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "getMaxHeldItemCount": "override getMaxHeldItemCount(_pokemon?: Pokemon): number {\n    return 2;\n}"
+    }
+  },
+  {
+    "name": "UnownBoxModifier",
+    "line": 3014,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "apply": "override apply(_pokemon: Pokemon, ..._args: unknown[]): boolean {\n    return true;\n}",
+      "matchType": "override matchType(modifier: Modifier): boolean {\n    return modifier instanceof UnownBoxModifier;\n}",
+      "clone": "override clone(): UnownBoxModifier {\n    return new UnownBoxModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "getMaxHeldItemCount": "override getMaxHeldItemCount(_pokemon?: Pokemon): number {\n    return 1;\n}"
+    }
+  },
+  {
+    "name": "PokemonExpBoosterModifier",
+    "line": 3582,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "type": "public declare type: PokemonExpBoosterModifierType;",
+      "boostMultiplier": "private boostMultiplier: number;",
+      "matchType": "matchType(modifier: Modifier): boolean {\n    if (modifier instanceof PokemonExpBoosterModifier) {\n        const pokemonExpModifier = modifier as PokemonExpBoosterModifier;\n        return pokemonExpModifier.boostMultiplier === this.boostMultiplier;\n    }\n    return false;\n}",
+      "clone": "clone(): PersistentModifier {\n    return new PokemonExpBoosterModifier(this.type, this.pokemonId, this.boostMultiplier * 100, this.stackCount);\n}",
+      "getArgs": "getArgs(): any[] {\n    return super.getArgs().concat(this.boostMultiplier * 100);\n}",
+      "shouldApply": "override shouldApply(pokemon: Pokemon, boost: NumberHolder): boolean {\n    return super.shouldApply(pokemon, boost) && !!boost;\n}",
+      "apply": "override apply(_pokemon: Pokemon, boost: NumberHolder): boolean {\n    boost.value = Math.floor(boost.value * (1 + this.getStackCount() * this.boostMultiplier));\n    return true;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 99;\n}"
+    }
+  },
+  {
+    "name": "PokemonFriendshipBoosterModifier",
+    "line": 3679,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "type": "public declare type: PokemonFriendshipBoosterModifierType;",
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof PokemonFriendshipBoosterModifier;\n}",
+      "clone": "clone(): PersistentModifier {\n    return new PokemonFriendshipBoosterModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "apply": "override apply(_pokemon: Pokemon, friendship: NumberHolder): boolean {\n    friendship.value = Math.floor(friendship.value * (1 + 0.5 * this.getStackCount()));\n    return true;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 3;\n}"
+    }
+  },
+  {
+    "name": "ShinyBadgeModifier",
+    "line": 3709,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "isTransferable": "public isTransferable = false;",
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof ShinyBadgeModifier;\n}",
+      "clone": "clone(): PersistentModifier {\n    return new ShinyBadgeModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "getFriendshipTier": "private static getFriendshipTier(pokemon: Pokemon): number {\n    return Math.min(Math.max(Math.floor(pokemon.friendship / 51), 0), 5);\n}",
+      "rollFriendshipChance": "private static rollFriendshipChance(pokemon: Pokemon, chancePerTier: number): boolean {\n    const chance = this.getFriendshipTier(pokemon) * chancePerTier;\n    return chance > 0 && pokemon.randBattleSeedInt(100) < chance;\n}",
+      "applySurvive": "private static applySurvive(pokemon: Pokemon, surviveDamage?: BooleanHolder | NumberHolder, badgeName?: string): boolean {\n    if (typeof surviveDamage?.value !== \"boolean\"\n        || surviveDamage.value\n        || pokemon.hp <= 1\n        || !this.rollFriendshipChance(pokemon, 5)) {\n        return false;\n    }\n    surviveDamage.value = true;\n    globalScene.phaseManager.queueMessage(i18next.t(badgeName === undefined\n        ? pokemon.isEnemy() ? \"mysteryEncounters/palletExhibition:holdOn\" : \"mysteryEncounters/palletExhibition:partnerHoldOn\"\n        : \"modifier:surviveDamageApply\", {\n        pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),\n        typeName: badgeName,\n        trainerName: pokemon.isEnemy() ? globalScene.currentBattle.trainer?.getName(pokemon.trainerSlot) : undefined,\n    }));\n    return true;\n}",
+      "applyStatusCure": "private static applyStatusCure(pokemon: Pokemon): boolean {\n    if (!pokemon.status || pokemon.status.effect === StatusEffect.FAINT || !this.rollFriendshipChance(pokemon, 4)) {\n        return false;\n    }\n    globalScene.phaseManager.queueMessage(getStatusEffectHealText(pokemon.status.effect, getPokemonNameWithAffix(pokemon)));\n    pokemon.resetStatus();\n    pokemon.updateInfo();\n    return true;\n}",
+      "applyDodge": "private static applyDodge(pokemon: Pokemon, dodged?: BooleanHolder | NumberHolder): boolean {\n    if (!(dodged instanceof BooleanHolder) || dodged.value || !this.rollFriendshipChance(pokemon, 2)) {\n        return false;\n    }\n    dodged.value = true;\n    return true;\n}",
+      "applyRevive": "private static applyRevive(pokemon: Pokemon, badgeName?: string): boolean {\n    if (pokemon.friendship < BOND_REVIVE_MIN_FRIENDSHIP || !ShinyBadgeModifier.rollFriendshipChance(pokemon, 1)) {\n        return false;\n    }\n    pokemon.loseFriendship(FRIENDSHIP_LOSS_FROM_FAINT);\n    globalScene.phaseManager.unshiftNew(\"PokemonHealPhase\", pokemon.getBattlerIndex(), toDmgValue(pokemon.getMaxHp() / 2), {\n        message: this.getBondReviveMessage(pokemon, badgeName),\n        showFullHpMessage: false,\n        revive: true,\n    });\n    pokemon.resetStatus(true, false, true, false);\n    for (const p of pokemon.getAlliesGenerator()) {\n        applyAbAttrs(\"CommanderAbAttr\", { pokemon: p });\n    }\n    return true;\n}",
+      "getBondReviveMessage": "private static getBondReviveMessage(pokemon: Pokemon, badgeName?: string): string {\n    return i18next.t(badgeName === undefined\n        ? pokemon.isEnemy() ? \"mysteryEncounters/palletExhibition:revive\" : \"mysteryEncounters/palletExhibition:partnerRevive\"\n        : \"modifier:pokemonInstantReviveApply\", {\n        pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),\n        trainerName: pokemon.isEnemy() ? globalScene.currentBattle.trainer?.getName(pokemon.trainerSlot) : undefined,\n        typeName: badgeName,\n    });\n}",
+      "applyPartyRevive": "private static applyPartyRevive(pokemon: Pokemon, badgeName?: string): boolean {\n    if (!pokemon.isFainted(true) || pokemon.isOnField() || pokemon.friendship < BOND_REVIVE_MIN_FRIENDSHIP || pokemon.randBattleSeedInt(100) >= 5) {\n        return false;\n    }\n    pokemon.resetTurnData();\n    pokemon.resetStatus(true, false, false, false);\n    pokemon.heal(Math.min(toDmgValue(0.5 * pokemon.getMaxHp()), pokemon.getMaxHp()));\n    globalScene.phaseManager.queueMessage(this.getBondReviveMessage(pokemon, badgeName), 0, true);\n    pokemon.updateInfo();\n    return true;\n}",
+      "applyCritStage": "private static applyCritStage(pokemon: Pokemon, critStage?: BooleanHolder | NumberHolder): boolean {\n    if (!(critStage instanceof NumberHolder) || this.getFriendshipTier(pokemon) < 5) {\n        return false;\n    }\n    critStage.value++;\n    return true;\n}",
+      "applyShiny": "private applyShiny(pokemon: Pokemon): boolean {\n    if (!pokemon.shiny) {\n        pokemon.shiny = true;\n        pokemon.variant = 0;\n    }\n    if (pokemon.isOnField()) {\n        pokemon.loadAssets(false).then(() => pokemon.playAnim());\n        pokemon.updateInfo();\n    }\n    return true;\n}",
+      "hasInnateBond": "private static hasInnateBond(pokemon: Pokemon): boolean {\n    return (pokemon.isPlayer() && pokemon.species.speciesId === SpeciesId.PIKACHU && pokemon.getFormKey() === \"partner-cap\")\n        || (pokemon.isEnemy() && pokemon.trainerSlot !== TrainerSlot.NONE\n            && globalScene.currentBattle.trainer?.config.trainerType === TrainerType.ASH_KETCHUM);\n}",
+      "tryPartyBondRevive": "static tryPartyBondRevive(pokemon: Pokemon): void {\n    if (this.hasInnateBond(pokemon)) {\n        this.applyPartyRevive(pokemon);\n    }\n    else {\n        globalScene.applyModifiersForPokemon(ShinyBadgeModifier, pokemon, pokemon, \"partyRevive\");\n    }\n}",
+      "tryBattleBondRevive": "static tryBattleBondRevive(pokemon: Pokemon, heldItemsSuppressed: boolean): boolean {\n    return this.hasInnateBond(pokemon)\n        ? this.applyRevive(pokemon)\n        : !heldItemsSuppressed && !!globalScene.applyModifierForPokemon(ShinyBadgeModifier, pokemon, pokemon, \"revive\");\n}",
+      "applyBattleBond": "static applyBattleBond(pokemon: Pokemon, effect: \"crit\" | \"survive\" | \"dodge\" | \"status\", value?: BooleanHolder | NumberHolder): void {\n    if (this.hasInnateBond(pokemon)) {\n        this.applyBondEffect(pokemon, effect, value);\n    }\n    else {\n        globalScene.applyModifiersForPokemon(ShinyBadgeModifier, pokemon, pokemon, effect, value);\n    }\n}",
+      "applyBondEffect": "private static applyBondEffect(pokemon: Pokemon, effect: \"crit\" | \"survive\" | \"dodge\" | \"status\", value?: BooleanHolder | NumberHolder, badgeName?: string): boolean {\n    switch (effect) {\n        case \"survive\": return this.applySurvive(pokemon, value, badgeName);\n        case \"status\": return this.applyStatusCure(pokemon);\n        case \"dodge\": return this.applyDodge(pokemon, value);\n        case \"crit\": return this.applyCritStage(pokemon, value);\n    }\n}",
+      "apply": "override apply(pokemon: Pokemon, effect: ShinyBadgeEffect = \"survive\", value?: BooleanHolder | NumberHolder): boolean {\n    switch (effect) {\n        case \"shiny\":\n            return this.applyShiny(pokemon);\n        case \"survive\":\n        case \"status\":\n        case \"dodge\":\n        case \"crit\":\n            return ShinyBadgeModifier.applyBondEffect(pokemon, effect, value, this.type.name);\n        case \"revive\":\n            return ShinyBadgeModifier.applyRevive(pokemon, this.type.name);\n        case \"partyRevive\":\n            return ShinyBadgeModifier.applyPartyRevive(pokemon, this.type.name);\n    }\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon?: Pokemon): number {\n    return 1;\n}"
+    }
+  },
+  {
+    "name": "SilphScopeModifier",
+    "line": 3910,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof SilphScopeModifier;\n}",
+      "clone": "clone(): PersistentModifier {\n    return new SilphScopeModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "shouldApply": "override shouldApply(pokemon: Pokemon, moveType?: PokemonType, defenderType?: PokemonType): boolean {\n    return super.shouldApply(pokemon)\n        && defenderType === PokemonType.GHOST\n        && (moveType === PokemonType.NORMAL || moveType === PokemonType.FIGHTING);\n}",
+      "apply": "override apply(_pokemon: Pokemon, _moveType: PokemonType, _defenderType: PokemonType, ignoreImmunity: BooleanHolder): boolean {\n    ignoreImmunity.value = true;\n    return true;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon?: Pokemon): number {\n    return 1;\n}"
+    }
+  },
+  {
+    "name": "BerserkGeneModifier",
+    "line": 3935,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "isTransferable": "public isTransferable = false;",
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof BerserkGeneModifier;\n}",
+      "clone": "clone(): PersistentModifier {\n    return new BerserkGeneModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "apply": "override apply(_pokemon: Pokemon, ..._args: unknown[]): boolean {\n    return true;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon?: Pokemon): number {\n    return 1;\n}"
+    }
+  },
+  {
+    "name": "PokemonNatureWeightModifier",
+    "line": 3955,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof PokemonNatureWeightModifier;\n}",
+      "clone": "clone(): PersistentModifier {\n    return new PokemonNatureWeightModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "apply": "override apply(_pokemon: Pokemon, multiplier: NumberHolder): boolean {\n    if (multiplier.value !== 1) {\n        multiplier.value += 0.1 * this.getStackCount() * (multiplier.value > 1 ? 1 : -1);\n        return true;\n    }\n    return false;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 10;\n}"
+    }
+  },
+  {
+    "name": "PokemonMoveAccuracyBoosterModifier",
+    "line": 3984,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "type": "public declare type: PokemonMoveAccuracyBoosterModifierType;",
+      "accuracyAmount": "private accuracyAmount: number;",
+      "matchType": "matchType(modifier: Modifier): boolean {\n    if (modifier instanceof PokemonMoveAccuracyBoosterModifier) {\n        const pokemonAccuracyBoosterModifier = modifier as PokemonMoveAccuracyBoosterModifier;\n        return pokemonAccuracyBoosterModifier.accuracyAmount === this.accuracyAmount;\n    }\n    return false;\n}",
+      "clone": "clone(): PersistentModifier {\n    return new PokemonMoveAccuracyBoosterModifier(this.type, this.pokemonId, this.accuracyAmount, this.stackCount);\n}",
+      "getArgs": "getArgs(): any[] {\n    return super.getArgs().concat(this.accuracyAmount);\n}",
+      "shouldApply": "override shouldApply(pokemon?: Pokemon, moveAccuracy?: NumberHolder): boolean {\n    return super.shouldApply(pokemon, moveAccuracy) && !!moveAccuracy;\n}",
+      "apply": "override apply(_pokemon: Pokemon, moveAccuracy: NumberHolder): boolean {\n    moveAccuracy.value += this.accuracyAmount * this.getStackCount();\n    return true;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 3;\n}"
+    }
+  },
+  {
+    "name": "PokemonMultiHitModifier",
+    "line": 4036,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "type": "public declare type: PokemonMultiHitModifierType;",
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof PokemonMultiHitModifier;\n}",
+      "clone": "clone(): PersistentModifier {\n    return new PokemonMultiHitModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "apply": "override apply(pokemon: Pokemon, moveId: MoveId, count: NumberHolder | null = null, damageMultiplier: NumberHolder | null = null): boolean {\n    const move = allMoves[moveId];\n    if (!move.canBeMultiStrikeEnhanced(pokemon)) {\n        return false;\n    }\n    if (count != null) {\n        return this.applyHitCountBoost(count);\n    }\n    if (damageMultiplier != null) {\n        return this.applyDamageModifier(pokemon, damageMultiplier);\n    }\n    return false;\n}",
+      "applyHitCountBoost": "private applyHitCountBoost(count: NumberHolder): boolean {\n    count.value += this.getStackCount();\n    return true;\n}",
+      "applyDamageModifier": "private applyDamageModifier(pokemon: Pokemon, damageMultiplier: NumberHolder): boolean {\n    if (pokemon.turnData.hitsLeft === pokemon.turnData.hitCount) {\n        damageMultiplier.value *= 1 - 0.25 * this.getStackCount();\n        return true;\n    }\n    if (pokemon.turnData.hitCount - pokemon.turnData.hitsLeft !== this.getStackCount() + 1) {\n        damageMultiplier.value *= 0.25;\n        return true;\n    }\n    return false;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 2;\n}"
+    }
+  },
+  {
+    "name": "LoadedDiceModifier",
+    "line": 4117,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "type": "public declare type: LoadedDiceModifierType;",
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof LoadedDiceModifier;\n}",
+      "clone": "clone(): PersistentModifier {\n    return new LoadedDiceModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "apply": "override apply(_pokemon: Pokemon, multiHitType: MultiHitType, hitCount: NumberHolder): boolean {\n    if (multiHitType !== MultiHitType.TWO_TO_FIVE || hitCount.value >= 4) {\n        return false;\n    }\n    hitCount.value = 4;\n    return true;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 1;\n}"
+    }
+  },
+  {
+    "name": "BoosterEnergyModifier",
+    "line": 4145,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "type": "public declare type: BoosterEnergyModifierType;",
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof BoosterEnergyModifier;\n}",
+      "clone": "clone(): PersistentModifier {\n    return new BoosterEnergyModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 1;\n}",
+      "apply": "override apply(_pokemon: Pokemon, ..._args: unknown[]): boolean {\n    return true;\n}"
+    }
+  },
+  {
+    "name": "PokemonFormChangeItemModifier",
+    "line": 4165,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "type": "public declare type: FormChangeItemModifierType;",
+      "formChangeItem": "public formChangeItem: FormChangeItem;",
+      "active": "public active: boolean;",
+      "isTransferable": "public isTransferable = false;",
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof PokemonFormChangeItemModifier && modifier.formChangeItem === this.formChangeItem;\n}",
+      "clone": "clone(): PersistentModifier {\n    return new PokemonFormChangeItemModifier(this.type, this.pokemonId, this.formChangeItem, this.active, this.stackCount);\n}",
+      "getArgs": "getArgs(): any[] {\n    return super.getArgs().concat(this.formChangeItem, this.active);\n}",
+      "apply": "override apply(pokemon: Pokemon, active: boolean, onFormChange?: (formChange: SpeciesFormChange) => void): boolean {\n    if (isFormSelectionItem(this.formChangeItem) || isLegacyFormItemSuperseded(pokemon, this.formChangeItem)) {\n        return false;\n    }\n    const switchActive = this.active && !active;\n    if (switchActive) {\n        this.active = false;\n    }\n    else if (active) {\n        this.deactivateOtherExclusiveFormChangeItems(pokemon);\n    }\n    let ret = globalScene.triggerPokemonFormChange(pokemon, SpeciesFormChangeItemTrigger, false, false, undefined, onFormChange);\n    if (!ret\n        && active\n        && this.formChangeItem === FormChangeItem.LEGEND_PLATE\n        && pokemon.hasSpecies(SpeciesId.ARCEUS)\n        && !pokemon.hasSpecies(SpeciesId.ARCEUS, \"legend\")) {\n        const currentFormKey = pokemon.species.forms[pokemon.formIndex]?.formKey ?? \"\";\n        const formChange = new SpeciesFormChange({\n            speciesId: SpeciesId.ARCEUS,\n            preFormKey: currentFormKey,\n            evoFormKey: \"legend\",\n            trigger: new SpeciesFormChangeManualTrigger(),\n            quiet: true,\n        });\n        if (onFormChange)\n            onFormChange(formChange);\n        else\n            globalScene.phaseManager.unshiftNew(\"QuietFormChangePhase\", pokemon, formChange);\n        ret = true;\n    }\n    if (switchActive) {\n        this.active = true;\n    }\n    return ret;\n}",
+      "deactivateOtherExclusiveFormChangeItems": "private deactivateOtherExclusiveFormChangeItems(pokemon: Pokemon): void {\n    const isMewtwoFormItem = (item: FormChangeItem) => [FormChangeItem.STRANGE_HELMET, FormChangeItem.MEWTWONITE_X, FormChangeItem.MEWTWONITE_Y].includes(item);\n    const shouldDeactivate = pokemon.hasSpecies(SpeciesId.PIKACHU) && isCosplayPikachuScarfItem(this.formChangeItem)\n        ? isCosplayPikachuScarfItem\n        : pokemon.hasSpecies(SpeciesId.ROTOM) && isRotomApplianceItem(this.formChangeItem)\n            ? isRotomApplianceItem\n            : pokemon.hasSpecies(SpeciesId.MEWTWO) && isMewtwoFormItem(this.formChangeItem)\n                ? isMewtwoFormItem\n                : null;\n    if (!shouldDeactivate) {\n        return;\n    }\n    const otherActiveItems = globalScene.findModifiersForPokemon(m => m instanceof PokemonFormChangeItemModifier\n        && m !== this\n        && m.pokemonId === pokemon.id\n        && m.active\n        && shouldDeactivate(m.formChangeItem), pokemon) as PokemonFormChangeItemModifier[];\n    for (const modifier of otherActiveItems) {\n        modifier.active = false;\n    }\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 1;\n}"
+    }
+  },
+  {
+    "name": "PartnerCapModifier",
+    "line": 4283,
+    "base": "PokemonFormChangeItemModifier",
+    "methods": {
+      "getUncappedForm": "static getUncappedForm(pokemon: Pokemon): string {\n    return (pokemon.fusionSpecies?.speciesId === SpeciesId.PIKACHU ? pokemon.getFusionFormKey() : pokemon.getFormKey()) ?? \"\";\n}",
+      "clone": "override clone(): PartnerCapModifier {\n    return new PartnerCapModifier(this.type, this.pokemonId, this.active, this.originalForm, this.stackCount);\n}",
+      "getArgs": "override getArgs(): any[] {\n    return [this.pokemonId, this.active, this.originalForm];\n}"
+    }
+  },
+  {
+    "name": "DamageMoneyRewardModifier",
+    "line": 4361,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof DamageMoneyRewardModifier;\n}",
+      "clone": "clone(): DamageMoneyRewardModifier {\n    return new DamageMoneyRewardModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "apply": "override apply(pokemon: Pokemon, multiplier: NumberHolder): boolean {\n    const moneyAmount = new NumberHolder(Math.floor(multiplier.value * (0.5 * this.getStackCount())));\n    const playerIndex = pokemon.isPlayer() ? globalScene.getPlayerIndexForPokemon(pokemon) : undefined;\n    if (playerIndex !== undefined) {\n        globalScene.applyModifiersForPlayer(MoneyMultiplierModifier, playerIndex, moneyAmount);\n        globalScene.addMoneyForPlayer(moneyAmount.value, playerIndex);\n    }\n    else {\n        globalScene.applyModifiers(MoneyMultiplierModifier, true, moneyAmount);\n        globalScene.addMoney(moneyAmount.value);\n    }\n    return true;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 5;\n}"
+    }
+  },
+  {
+    "name": "SwitchEffectTransferModifier",
+    "line": 4590,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof SwitchEffectTransferModifier;\n}",
+      "clone": "clone(): SwitchEffectTransferModifier {\n    return new SwitchEffectTransferModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "apply": "override apply(): boolean {\n    return true;\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 1;\n}"
+    }
+  },
+  {
+    "name": "HeldItemTransferModifier",
+    "line": 4617,
+    "base": "PokemonHeldItemModifier",
+    "methods": {
+      "shouldApply": "override shouldApply(pokemon: Pokemon, target?: Pokemon): boolean {\n    return super.shouldApply(pokemon, target) && !pokemon.isFainted();\n}",
+      "getTargets": "getTargets(pokemon?: Pokemon, ..._args: unknown[]): Pokemon[] {\n    return pokemon?.getOpponents?.() ?? [];\n}",
+      "apply": "override apply(pokemon: Pokemon, target?: Pokemon, ..._args: unknown[]): boolean {\n    const opponents = this.getTargets(pokemon, target);\n    if (opponents.length === 0) {\n        return false;\n    }\n    const targetPokemon = opponents[pokemon.randBattleSeedInt(opponents.length)];\n    const transferredItemCount = this.getTransferredItemCount();\n    if (!transferredItemCount) {\n        return false;\n    }\n    const transferredModifierTypes = stealRandomHeldItems(pokemon, targetPokemon, transferredItemCount);\n    for (const mt of transferredModifierTypes) {\n        globalScene.phaseManager.queueMessage(this.getTransferMessage(pokemon, targetPokemon, mt));\n    }\n    return transferredModifierTypes.length > 0;\n}",
+      "getTransferredItemCount": "abstract getTransferredItemCount(): number;",
+      "getTransferMessage": "abstract getTransferMessage(pokemon: Pokemon, targetPokemon: Pokemon, item: ModifierType): string;"
+    }
+  },
+  {
+    "name": "TurnHeldItemTransferModifier",
+    "line": 4695,
+    "base": "HeldItemTransferModifier",
+    "methods": {
+      "isTransferable": "isTransferable = true;",
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof TurnHeldItemTransferModifier;\n}",
+      "clone": "clone(): TurnHeldItemTransferModifier {\n    return new TurnHeldItemTransferModifier(this.type, this.pokemonId, this.stackCount);\n}",
+      "getTransferredItemCount": "getTransferredItemCount(): number {\n    return this.getStackCount();\n}",
+      "getTransferMessage": "getTransferMessage(pokemon: Pokemon, targetPokemon: Pokemon, item: ModifierType): string {\n    return i18next.t(\"modifier:turnHeldItemTransferApply\", {\n        pokemonNameWithAffix: getPokemonNameWithAffix(targetPokemon),\n        itemName: item.name,\n        pokemonName: pokemon.getNameToRender(),\n        typeName: this.type.name,\n    });\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 1;\n}",
+      "setTransferrableFalse": "setTransferrableFalse(): void {\n    this.isTransferable = false;\n}",
+      "apply": "public override apply(pokemon: Pokemon, target?: Pokemon, ...args: unknown[]): boolean {\n    if (pokemon.isFainted()) {\n        return false;\n    }\n    return super.apply(pokemon, target, ...args);\n}"
+    }
+  },
+  {
+    "name": "ContactHeldItemTransferChanceModifier",
+    "line": 4741,
+    "base": "HeldItemTransferModifier",
+    "methods": {
+      "chance": "public readonly chance: number;",
+      "getTargets": "override getTargets(_holderPokemon: Pokemon, targetPokemon: Pokemon): Pokemon[] {\n    return targetPokemon ? [targetPokemon] : [];\n}",
+      "matchType": "matchType(modifier: Modifier): boolean {\n    return modifier instanceof ContactHeldItemTransferChanceModifier;\n}",
+      "clone": "clone(): ContactHeldItemTransferChanceModifier {\n    return new ContactHeldItemTransferChanceModifier(this.type, this.pokemonId, this.chance * 100, this.stackCount);\n}",
+      "getArgs": "getArgs(): any[] {\n    return super.getArgs().concat(this.chance * 100);\n}",
+      "getTransferredItemCount": "getTransferredItemCount(): number {\n    return randSeedFloat() <= this.chance * this.getStackCount() ? 1 : 0;\n}",
+      "getTransferMessage": "getTransferMessage(pokemon: Pokemon, targetPokemon: Pokemon, item: ModifierType): string {\n    return getOnHitTheftMessage(pokemon, targetPokemon, item, this.type);\n}",
+      "getMaxHeldItemCount": "getMaxHeldItemCount(_pokemon: Pokemon): number {\n    return 5;\n}"
+    }
+  }
+]

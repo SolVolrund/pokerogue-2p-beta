@@ -1,0 +1,356 @@
+Item	Maximum stack per Pokemon	Effect	Category	Restrictions and balance notes
+Apicot Berry	3	Raises Sp. Def by 1 stage if HP is below 25%.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Babiri Berry	3	Halves damage taken from a Steel-type attack.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Charti Berry	3	Halves damage taken from a Rock-type attack.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Chilan Berry	3	Halves damage taken from a Normal-type attack.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Chople Berry	3	Halves damage taken from a Fighting-type attack.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Coba Berry	3	Halves damage taken from a Flying-type attack.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Colbur Berry	3	Halves damage taken from a Dark-type attack.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Custap Berry	3	Lets the holder move first in its priority bracket after its HP drops below 25%.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Enigma Berry	2	Restores 25% HP if hit by a super effective move.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Ganlon Berry	3	Raises Defense by 1 stage if HP is below 25%.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Haban Berry	3	Halves damage taken from a Dragon-type attack.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Jaboca Berry	3	Damages the attacker for 1/8 of its maximum HP after the holder takes physical move damage.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Kasib Berry	3	Halves damage taken from a Ghost-type attack.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Kebia Berry	3	Halves damage taken from a Poison-type attack.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Kee Berry	3	Raises Defense by 1 stage when the holder is hit by a physical move.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Lansat Berry	3	Raises critical-hit stage by 2 when HP is below 25%.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Leppa Berry	2	Restores 10 PP to a move if its PP reaches 0.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Liechi Berry	3	Raises Attack by 1 stage if HP is below 25%.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Lum Berry	2	Cures any non-volatile status condition and confusion.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Maranga Berry	3	Raises Special Defense by 1 stage when the holder is hit by a special move.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Occa Berry	3	Halves damage taken from a Fire-type attack.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Passho Berry	3	Halves damage taken from a Water-type attack.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Payapa Berry	3	Halves damage taken from a Psychic-type attack.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Petaya Berry	3	Raises Sp. Atk by 1 stage if HP is below 25%.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Rindo Berry	3	Halves damage taken from a Grass-type attack.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Roseli Berry	3	Halves damage taken from a Fairy-type attack.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Rowap Berry	3	Damages the attacker for 1/8 of its maximum HP after the holder takes special move damage.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Salac Berry	3	Raises Speed by 1 stage if HP is below 25%.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Shuca Berry	3	Halves damage taken from a Ground-type attack.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Sitrus Berry	2	Restores 25% HP if HP is below 50%.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Starf Berry	3	Raises a random eligible battle stat by 2 stages when HP is below 25%.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Tanga Berry	3	Halves damage taken from a Bug-type attack.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Wacan Berry	3	Halves damage taken from an Electric-type attack.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Yache Berry	3	Halves damage taken from an Ice-type attack.	Berries	Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.
+Baton	1	Enables switching while passing applicable stat stages and volatile effects to the replacement. Also bypasses trapping.	Equipment	Uses the Baton switch option.
+Berry Pot	5 with Symbiosis; otherwise 0	Generates a random eligible berry after 6 minus stack count wave checks.	Equipment	Symbiosis required (otherwise cap 0). At 1 stack: every 5 checks; at 5 stacks: every check. Respects held-berry capacity.
+Booster Energy	1	Activates Protosynthesis or Quark Drive without requiring their weather or terrain: 1.3x to the highest stat, or 1.5x if Speed is highest.	Equipment	Requires an applicable ability. Highest-stat selection excludes HP.
+Buddy Ball	1	Grants Telepathy protection from allies' damaging attacks.	Equipment	Does not occupy the holder's normal ability slot.
+Eviolite	1	Multiplies Defense and Sp. Def by 1.5 when the holder can still evolve.	Equipment	No boost while Dynamaxed/Gigantamaxed. A fusion with only one unevolved component receives 1.25x.
+Flame Orb	1	Attempts to burn the holder at the end of the turn.	Equipment	Respects status immunity and existing status.
+Focus Band	5	10% chance per stack to survive otherwise lethal damage with 1 HP.	Equipment	50% at 5 stacks.
+Golden Egg	99	Increases the holder's EXP gain by 100% per stack.	Equipment	99 stacks: 100x EXP from this item. Lucky Egg is a separate modifier.
+Golden Punch	5	Awards money equal to 50% of damage dealt per stack.	Equipment	5 stacks: money equal to 250% of damage; money-boosting modifiers also apply.
+Grip Claw	5	Adds a 10% chance per attack hit per stack to steal one eligible held item from the target.	Equipment	50% at 5 stacks. Does not require physical contact.
+Iron Ball	1	Grounds the holder, removing Flying/Levitate immunity to Ground attacks.	Equipment	No Speed-halving effect is implemented by this item.
+King’s Rock	3	Adds a 10% flinch chance per stack to eligible attack hits.	Equipment	30% at 3 stacks.
+Lagging Tail	1	Reduces the holder's move priority by 1.	Equipment	This fork changes priority, not just ordering within the same priority bracket.
+Leek	1	Raises critical-hit stage by 2 for Farfetch'd, Galarian Farfetch'd or Sirfetch'd.	Equipment	Also recognizes an eligible fusion component.
+Leftovers	4	Restores 1/16 of maximum HP per stack at the end of the turn.	Equipment	4 stacks restore about 25% maximum HP per turn; integer rounding applies.
+Light Clay	2	Extends Reflect, Light Screen and Aurora Veil created by the holder by 2 turns per stack.	Equipment	+4 turns at 2 stacks.
+Loaded Dice	1	Moves that normally hit 2-5 times hit at least 4 times.	Equipment	A roll of 5 remains 5.
+Lucky Egg	99	Increases the holder's EXP gain by 40% per stack.	Equipment	99 stacks: 40.6x EXP from this item. Golden Egg is a separate modifier.
+Mini Black Hole	1	Steals one eligible held item from a randomly selected opponent at the end of each turn.	Equipment	Normally transferable; scripted instances can disable transfer.
+Multi Lens	2	Adds one strike per stack to eligible attacks, moving 25% of the first strike's damage into each added strike.	Equipment	1 stack: 75% + 25%. 2 stacks: 50% + 25% + 25% on ordinary single-hit attacks. Extra hits can repeat on-hit effects.
+Mystical Rock	2	Extends weather and terrain created by the holder's moves or abilities by 2 turns per stack.	Equipment	+4 turns at 2 stacks.
+Quick Claw	3	10% chance per stack to act first within the current move-priority bracket.	Equipment	30% at 3 stacks. Does not override higher-priority moves.
+Reviver Seed	1	Immediately revives the holder at 50% maximum HP when it faints and clears status.	Equipment	Consumed on activation.
+Scope Lens	1	Raises critical-hit stage by 1.	Equipment	
+Shell Bell	4	Restores 1/8 of damage dealt per stack.	Equipment	4 stacks restore 50% of damage dealt.
+Soothe Bell	3	Increases friendship gained by 50% per stack, rounded down.	Equipment	3 stacks: 2.5x friendship gain.
+Soul Dew	10	Adds 0.10 per stack to the nature-boosted stat multiplier and subtracts 0.10 per stack from the nature-hindered stat multiplier.	Equipment	Also amplifies the drawback. Neutral natures receive no effect.
+Sticky Barb	1	Deals 1/8 maximum HP damage to its holder each turn. A contact attacker also takes 1/8 of its own maximum HP and receives the barb if transfer succeeds.	Equipment	Non-direct-damage immunity can prevent damage.
+Toxic Orb	1	Attempts to badly poison the holder at the end of the turn.	Equipment	Respects status immunity and existing status.
+Unown Box	1	Adds Unown-tile choices to eligible reward screens and enables the Alph word-building menu.	Equipment	Unown required. Tile options are limited by inventory capacity and the number of reward choices.
+Wide Lens	3	Adds 5 percentage points of move accuracy per stack.	Equipment	+15 accuracy points at 3 stacks; additive, not a 15% multiplier.
+Berserk Gene	1	When Fight is chosen, the holder selects its own moves and targets and gets a second move that acts last.	Event equipment	Cannot be transferred.
+Foul Shuckle Juice	2	Subtracts 8 base HP (floor rounding) and 15 points from every other base stat, minimum 1.	Event equipment	Cannot be transferred. Code permits 2 stacks, but apply() does not multiply the penalty by stack count.
+Gamma Ray Burst	1	At turn end, destroys one eligible held-item stack, then rolls to add a permanent vitamin stack. Each of six stats has a 1/8 chance; 2/8 gives no vitamin.	Event equipment	Cannot be transferred. Excludes vitamins and Mini Black Hole from sacrifice. Player gets 1 roll; enemy Ultra Necrozma gets one roll per living player-side Pokemon. Vitamin caps still apply.
+Macho Brace	50	Each stack adds 2 HP and 1 point to each other stat. At 50 stacks, additionally multiplies HP by 1.10 and other stats by 1.05.	Event equipment	Stacks are earned by defeating Pokemon. Cannot be transferred.
+Old Gateau	1	Adds 20 base-stat points to the lower of HP/Speed, Attack/Sp. Atk, and Defense/Sp. Def.	Event equipment	Ties select Speed, Sp. Atk and Sp. Def. Cannot be transferred.
+Shiny Badge	1	Makes the holder shiny without a Dex unlock and enables friendship-based affection: survive, status cure, dodge, critical-hit bonus and revival.	Event equipment	Tier = floor(friendship/51), capped at 5. Per tier: 5% endure, 4% status cure, 2% dodge, 1% immediate revive. Tier 5 adds +1 crit stage. Revives need 245+ friendship; bench revive is 5% per eligible check and restores 50% HP. Immediate revive also costs 5 friendship. Non-transferable.
+Silph Scope	1	The holder's Normal- and Fighting-type attacks can hit Ghost types.	Event equipment	Does not remove other type immunities.
+Sweet Shuckle Juice	2	Adds 5 base HP and 10 points to every other base stat.	Event equipment	Cannot be transferred. Code permits 2 stacks, but apply() does not multiply the bonus by stack count.
+Treasures	999	Tracks collected treasure toward Gimmighoul's evolution requirement (10 treasure).	Evolution tracker	Non-transferable progress counter, not normal battle equipment. Display can include saved treasure progress.
+Adamant Crystal	1	Enables form change to Dialga: Origin.	Form items	Cannot be transferred to another Pokemon.
+Big Meteor	1	Lets Deoxys switch between Normal, Attack, Defense and Speed Formes between battles.	Form items	Replaces the three older meteorite items. Cannot be transferred to another Pokemon.
+Blank Plate	1	No active form-change rule found.	Form items	Defined placeholder; no ordinary generated use found. Cannot be transferred to another Pokemon.
+Blue Orb	1	Enables form change to Kyogre: Primal.	Form items	Cannot be transferred to another Pokemon.
+Blue Scarf	1	Changes Cosplay Pikachu to belle costume.	Form items	Legacy item; Prop Case is the current replacement. Cannot be transferred to another Pokemon.
+Bug Memory	1	Enables form change to Silvally: Bug.	Form items	Silvally requires RKS System. Cannot be transferred to another Pokemon.
+Burn Drive	1	Enables form change to Genesect: Burn.	Form items	Cannot be transferred to another Pokemon.
+Chill Drive	1	Enables form change to Genesect: Chill.	Form items	Cannot be transferred to another Pokemon.
+Cornerstone Mask	1	Enables form change to Ogerpon: Cornerstone Mask.	Form items	Cannot be transferred to another Pokemon.
+Dark Memory	1	Enables form change to Silvally: Dark.	Form items	Silvally requires RKS System. Cannot be transferred to another Pokemon.
+Dark Stone	1	Enables form change to Kyurem: Black.	Form items	Requires the relevant caught-species record: Zekrom. Cannot be transferred to another Pokemon.
+Douse Drive	1	Enables form change to Genesect: Douse.	Form items	Cannot be transferred to another Pokemon.
+Draco Plate	1	Enables form change to Arceus: Dragon.	Form items	Arceus requires Multitype. Cannot be transferred to another Pokemon.
+Dragon Memory	1	Enables form change to Silvally: Dragon.	Form items	Silvally requires RKS System. Cannot be transferred to another Pokemon.
+Dread Plate	1	Enables form change to Arceus: Dark.	Form items	Arceus requires Multitype. Cannot be transferred to another Pokemon.
+Earth Plate	1	Enables form change to Arceus: Ground.	Form items	Arceus requires Multitype. Cannot be transferred to another Pokemon.
+Electric Memory	1	Enables form change to Silvally: Electric.	Form items	Silvally requires RKS System. Cannot be transferred to another Pokemon.
+Fairy Memory	1	Enables form change to Silvally: Fairy.	Form items	Silvally requires RKS System. Cannot be transferred to another Pokemon.
+Fashion Case	1	Lets Furfrou choose its trim between battles.	Form items	Cannot be transferred to another Pokemon.
+Fighting Memory	1	Enables form change to Silvally: Fighting.	Form items	Silvally requires RKS System. Cannot be transferred to another Pokemon.
+Fire Memory	1	Enables form change to Silvally: Fire.	Form items	Silvally requires RKS System. Cannot be transferred to another Pokemon.
+Fist Plate	1	Enables form change to Arceus: Fighting.	Form items	Arceus requires Multitype. Cannot be transferred to another Pokemon.
+Flame Plate	1	Enables form change to Arceus: Fire.	Form items	Arceus requires Multitype. Cannot be transferred to another Pokemon.
+Flying Memory	1	Enables form change to Silvally: Flying.	Form items	Silvally requires RKS System. Cannot be transferred to another Pokemon.
+Ghost Memory	1	Enables form change to Silvally: Ghost.	Form items	Silvally requires RKS System. Cannot be transferred to another Pokemon.
+Gracidea	1	Enables form change to Shaymin: Sky.	Form items	Cannot be transferred to another Pokemon.
+Grass Memory	1	Enables form change to Silvally: Grass.	Form items	Silvally requires RKS System. Cannot be transferred to another Pokemon.
+Green Scarf	1	Changes Cosplay Pikachu to phd costume.	Form items	Legacy item; Prop Case is the current replacement. Cannot be transferred to another Pokemon.
+Griseous Core	1	Enables form change to Giratina: Origin.	Form items	Cannot be transferred to another Pokemon.
+Ground Memory	1	Enables form change to Silvally: Ground.	Form items	Silvally requires RKS System. Cannot be transferred to another Pokemon.
+Hard Meteorite	1	Enables form change to Deoxys: Defense.	Form items	Legacy item; Big Meteor is the current replacement. Cannot be transferred to another Pokemon.
+Hearthflame Mask	1	Enables form change to Ogerpon: Hearthflame Mask.	Form items	Cannot be transferred to another Pokemon.
+Ice Memory	1	Enables form change to Silvally: Ice.	Form items	Silvally requires RKS System. Cannot be transferred to another Pokemon.
+Icicle Plate	1	Enables form change to Arceus: Ice.	Form items	Arceus requires Multitype. Cannot be transferred to another Pokemon.
+Icy Reins of Unity	1	Enables form change to Calyrex: Ice.	Form items	Requires the relevant caught-species record: Glastrier. Cannot be transferred to another Pokemon.
+Insect Plate	1	Enables form change to Arceus: Bug.	Form items	Arceus requires Multitype. Cannot be transferred to another Pokemon.
+Iron Plate	1	Enables form change to Arceus: Steel.	Form items	Arceus requires Multitype. Cannot be transferred to another Pokemon.
+Legend Plate	1	Changes Arceus into Legend form. Judgment chooses a type for the target matchup and changes the user's type accordingly.	Form items	Generation requires Arceus to hold all 17 type plates. Requires Multitype for the ordinary form trigger. Cannot be transferred to another Pokemon.
+Light Stone	1	Enables form change to Kyurem: White.	Form items	Requires the relevant caught-species record: Reshiram. Cannot be transferred to another Pokemon.
+Lustrous Globe	1	Enables form change to Palkia: Origin.	Form items	Cannot be transferred to another Pokemon.
+Max Mushrooms	1	Enables Gigantamax for a compatible holder (Eternamax for the scripted Eternatus form).	Form items	Player acquisition requires Dynamax access and a compatible species. Cannot be transferred to another Pokemon.
+Meadow Plate	1	Enables form change to Arceus: Grass.	Form items	Arceus requires Multitype. Cannot be transferred to another Pokemon.
+Mind Plate	1	Enables form change to Arceus: Psychic.	Form items	Arceus requires Multitype. Cannot be transferred to another Pokemon.
+N Lunarizer	1	Enables form change to Necrozma: Dawn Wings.	Form items	Requires the relevant caught-species record: Lunala. Cannot be transferred to another Pokemon.
+N Solarizer	1	Enables form change to Necrozma: Dusk Mane.	Form items	Requires the relevant caught-species record: Solgaleo. Cannot be transferred to another Pokemon.
+Nectar Case	1	Lets Oricorio choose Baile, Pom-Pom, Pa'u or Sensu Style between battles.	Form items	Cannot be transferred to another Pokemon.
+Normal Memory	1	No active form-change rule found.	Form items	Defined placeholder; no ordinary generated use found. Cannot be transferred to another Pokemon.
+Partner Cap	1	Changes Pikachu into Partner Cap Pikachu. Deactivating the cap restores its previous form.	Form items	Ash-event reward. Partner Cap has its own ability/passive/form and innate affection mechanics. Cannot be transferred to another Pokemon.
+Pink Scarf	1	Changes Cosplay Pikachu to pop-star costume.	Form items	Legacy item; Prop Case is the current replacement. Cannot be transferred to another Pokemon.
+Pixie Plate	1	Enables form change to Arceus: Fairy.	Form items	Arceus requires Multitype. Cannot be transferred to another Pokemon.
+Poison Memory	1	Enables form change to Silvally: Poison.	Form items	Silvally requires RKS System. Cannot be transferred to another Pokemon.
+Prison Bottle	1	Enables form change to Hoopa: Unbound.	Form items	Cannot be transferred to another Pokemon.
+Prop Case	1	Lets Cosplay Pikachu switch between its base cosplay form and the five costumes between battles.	Form items	Replaces the five individual scarf items. Cannot be transferred to another Pokemon.
+Psychic Memory	1	Enables form change to Silvally: Psychic.	Form items	Silvally requires RKS System. Cannot be transferred to another Pokemon.
+Red Orb	1	Enables form change to Groudon: Primal.	Form items	Cannot be transferred to another Pokemon.
+Red Scarf	1	Changes Cosplay Pikachu to rock-star costume.	Form items	Legacy item; Prop Case is the current replacement. Cannot be transferred to another Pokemon.
+Reveal Glass	1	Enables form change to Tornadus: Therian; Thundurus: Therian; Landorus: Therian; Enamorus: Therian.	Form items	Cannot be transferred to another Pokemon.
+Rock Memory	1	Enables form change to Silvally: Rock.	Form items	Silvally requires RKS System. Cannot be transferred to another Pokemon.
+Rotom Catalogue	1	Lets Rotom switch between its base form and its five appliance forms between battles.	Form items	Replaces the individual appliance items. Cannot be transferred to another Pokemon.
+Rotom Fan	1	Changes Rotom to Fan Rotom.	Form items	Legacy item; Rotom Catalogue is the current replacement. Cannot be transferred to another Pokemon.
+Rotom Fridge	1	Changes Rotom to Frost Rotom.	Form items	Legacy item; Rotom Catalogue is the current replacement. Cannot be transferred to another Pokemon.
+Rotom Mower	1	Changes Rotom to Mow Rotom.	Form items	Legacy item; Rotom Catalogue is the current replacement. Cannot be transferred to another Pokemon.
+Rotom Oven	1	Changes Rotom to Heat Rotom.	Form items	Legacy item; Rotom Catalogue is the current replacement. Cannot be transferred to another Pokemon.
+Rotom Washer	1	Changes Rotom to Wash Rotom.	Form items	Legacy item; Rotom Catalogue is the current replacement. Cannot be transferred to another Pokemon.
+Rusted Shield	1	Enables form change to Zamazenta: Crowned.	Form items	Cannot be transferred to another Pokemon.
+Rusted Sword	1	Enables form change to Zacian: Crowned.	Form items	Cannot be transferred to another Pokemon.
+Shadow Reins of Unity	1	Enables form change to Calyrex: Shadow.	Form items	Requires the relevant caught-species record: Spectrier. Cannot be transferred to another Pokemon.
+Sharp Meteorite	1	Enables form change to Deoxys: Attack.	Form items	Legacy item; Big Meteor is the current replacement. Cannot be transferred to another Pokemon.
+Shock Drive	1	Enables form change to Genesect: Shock.	Form items	Cannot be transferred to another Pokemon.
+Sky Plate	1	Enables form change to Arceus: Flying.	Form items	Arceus requires Multitype. Cannot be transferred to another Pokemon.
+Smooth Meteorite	1	Enables form change to Deoxys: Speed.	Form items	Legacy item; Big Meteor is the current replacement. Cannot be transferred to another Pokemon.
+Splash Plate	1	Enables form change to Arceus: Water.	Form items	Arceus requires Multitype. Cannot be transferred to another Pokemon.
+Spooky Plate	1	Enables form change to Arceus: Ghost.	Form items	Arceus requires Multitype. Cannot be transferred to another Pokemon.
+Steel Memory	1	Enables form change to Silvally: Steel.	Form items	Silvally requires RKS System. Cannot be transferred to another Pokemon.
+Stone Plate	1	Enables form change to Arceus: Rock.	Form items	Arceus requires Multitype. Cannot be transferred to another Pokemon.
+Strange Helm	1	Changes Mewtwo into Armored Mewtwo.	Form items	Event reward. Cannot be transferred to another Pokemon.
+Toxic Plate	1	Enables form change to Arceus: Poison.	Form items	Arceus requires Multitype. Cannot be transferred to another Pokemon.
+Water Memory	1	Enables form change to Silvally: Water.	Form items	Silvally requires RKS System. Cannot be transferred to another Pokemon.
+Wellspring Mask	1	Enables form change to Ogerpon: Wellspring Mask.	Form items	Cannot be transferred to another Pokemon.
+Yellow Scarf	1	Changes Cosplay Pikachu to libre costume.	Form items	Legacy item; Prop Case is the current replacement. Cannot be transferred to another Pokemon.
+Zap Plate	1	Enables form change to Arceus: Electric.	Form items	Arceus requires Multitype. Cannot be transferred to another Pokemon.
+Abomasite	1	Enables form change to Abomasnow: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Absolite	1	Enables form change to Absol: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Absolite Z	1	Enables form change to Absol: Mega Z.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Aerodactylite	1	Enables form change to Aerodactyl: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Aggronite	1	Enables form change to Aggron: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Alakazite	1	Enables form change to Alakazam: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Altarianite	1	Enables form change to Altaria: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Ampharosite	1	Enables form change to Ampharos: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Audinite	1	Enables form change to Audino: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Banettite	1	Enables form change to Banette: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Barbaracite	1	Enables form change to Barbaracle: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Baxcalibrite	1	Enables form change to Baxcalibur: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Beedrillite	1	Enables form change to Beedrill: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Blastoisinite	1	Enables form change to Blastoise: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Blazikenite	1	Enables form change to Blaziken: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Cameruptite	1	Enables form change to Camerupt: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Chandelurite	1	Enables form change to Chandelure: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Charizardite X	1	Enables form change to Charizard: Mega X.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Charizardite Y	1	Enables form change to Charizard: Mega Y.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Chesnaughtite	1	Enables form change to Chesnaught: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Chimechite	1	Enables form change to Chimecho: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Clefablite	1	Enables form change to Clefable: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Crabominite	1	Enables form change to Crabominable: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Darkranite	1	Enables form change to Darkrai: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Delphoxite	1	Enables form change to Delphox: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Diancite	1	Enables form change to Diancie: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Dragalgite	1	Enables form change to Dragalge: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Dragoninite	1	Enables form change to Dragonite: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Drampanite	1	Enables form change to Drampa: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Eelektrossite	1	Enables form change to Eelektross: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Emboarite	1	Enables form change to Emboar: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Excadrite	1	Enables form change to Excadrill: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Falinksite	1	Enables form change to Falinks: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Feraligite	1	Enables form change to Feraligatr: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Floettite	1	Enables form change to Eternal Floette: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Froslassite	1	Enables form change to Froslass: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Galladite	1	Enables form change to Gallade: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Garchompite	1	Enables form change to Garchomp: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Garchompite Z	1	Enables form change to Garchomp: Mega Z.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Gardevoirite	1	Enables form change to Gardevoir: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Gengarite	1	Enables form change to Gengar: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Glalitite	1	Enables form change to Glalie: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Glimmoranite	1	Enables form change to Glimmora: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Golisopite	1	Enables form change to Golisopod: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Golurkite	1	Enables form change to Golurk: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Greninjite	1	Enables form change to Greninja: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Gyaradosite	1	Enables form change to Gyarados: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Hawluchanite	1	Enables form change to Hawlucha: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Heatranite	1	Enables form change to Heatran: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Heracronite	1	Enables form change to Heracross: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Houndoominite	1	Enables form change to Houndoom: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Kangaskhanite	1	Enables form change to Kangaskhan: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Latiasite	1	Enables form change to Latias: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Latiosite	1	Enables form change to Latios: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Lopunnite	1	Enables form change to Lopunny: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Lucarionite	1	Enables form change to Lucario: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Lucarionite Z	1	Enables form change to Lucario: Mega Z.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Magearnite	1	Enables form change to Magearna: Mega; Magearna: Mega Original.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Malamarite	1	Enables form change to Malamar: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Manectite	1	Enables form change to Manectric: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Mawilite	1	Enables form change to Mawile: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Medichamite	1	Enables form change to Medicham: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Meganiumite	1	Enables form change to Meganium: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Meowsticite	1	Enables form change to Meowstic: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Metagrossite	1	Enables form change to Metagross: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Mewtwonite X	1	Enables form change to Mewtwo: Mega X.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Mewtwonite Y	1	Enables form change to Mewtwo: Mega Y.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Pidgeotite	1	Enables form change to Pidgeot: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Pinsirite	1	Enables form change to Pinsir: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Pyroarite	1	Enables form change to Pyroar: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Raichunite X	1	Enables form change to Raichu: Mega X.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Raichunite Y	1	Enables form change to Raichu: Mega Y.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Rayquazite	1	Enables form change to Rayquaza: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Sablenite	1	Enables form change to Sableye: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Salamencite	1	Enables form change to Salamence: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Sceptilite	1	Enables form change to Sceptile: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Scizorite	1	Enables form change to Scizor: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Scolipite	1	Enables form change to Scolipede: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Scovillainite	1	Enables form change to Scovillain: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Scraftinite	1	Enables form change to Scrafty: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Sharpedonite	1	Enables form change to Sharpedo: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Skarmorite	1	Enables form change to Skarmory: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Slowbronite	1	Enables form change to Slowbro: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Staraptite	1	Enables form change to Staraptor: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Starminite	1	Enables form change to Starmie: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Steelixite	1	Enables form change to Steelix: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Swampertite	1	Enables form change to Swampert: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Tatsugirinite	1	Enables form change to Tatsugiri: Mega Curly; Tatsugiri: Mega Droopy; Tatsugiri: Mega Stretchy.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Tyranitarite	1	Enables form change to Tyranitar: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Venusaurite	1	Enables form change to Venusaur: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Victreebelite	1	Enables form change to Victreebel: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Zeraorite	1	Enables form change to Zeraora: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Zygardite	1	Enables form change to Zygarde: Mega.	Mega Stones	Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.
+Pen Pal: Aaron	1	Schedules gifts: berry 30%, vitamin/type booster 30%, equipment 30%, premium equipment 10%. Delivery takes 4/12/20/28 victories respectively.	Pen Pal letters	One letter per Pokemon. Letter and its gifts are bound to the recipient. Gift copies share the ordinary item cap.
+Pen Pal: Danny	1	Schedules gifts: berry 30%, vitamin/type booster 30%, equipment 30%, premium equipment 10%. Delivery takes 4/12/20/28 victories respectively.	Pen Pal letters	One letter per Pokemon. Letter and its gifts are bound to the recipient. Gift copies share the ordinary item cap.
+Pen Pal: Elliot	1	Schedules gifts: berry 40%, vitamin/type booster 10%, equipment 40%, premium equipment 10%. Delivery takes 4/12/20/28 victories respectively.	Pen Pal letters	One letter per Pokemon. Letter and its gifts are bound to the recipient. Gift copies share the ordinary item cap.
+Pen Pal: Emma	1	Schedules gifts: berry 30%, vitamin/type booster 30%, equipment 30%, premium equipment 10%. Delivery takes 4/12/20/28 victories respectively.	Pen Pal letters	One letter per Pokemon. Letter and its gifts are bound to the recipient. Gift copies share the ordinary item cap.
+Pen Pal: Leo	1	Schedules gifts: berry 20%, vitamin/type booster 50%, equipment 20%, premium equipment 10%. Delivery takes 4/12/20/28 victories respectively.	Pen Pal letters	One letter per Pokemon. Letter and its gifts are bound to the recipient. Gift copies share the ordinary item cap.
+Pen Pal: Mia	1	Schedules gifts: berry 10%, vitamin/type booster 40%, equipment 40%, premium equipment 10%. Delivery takes 4/12/20/28 victories respectively.	Pen Pal letters	One letter per Pokemon. Letter and its gifts are bound to the recipient. Gift copies share the ordinary item cap.
+Pen Pal: Nora	1	Schedules gifts: berry 40%, vitamin/type booster 40%, equipment 10%, premium equipment 10%. Delivery takes 4/12/20/28 victories respectively.	Pen Pal letters	One letter per Pokemon. Letter and its gifts are bound to the recipient. Gift copies share the ordinary item cap.
+Pen Pal: Oliver	1	Schedules gifts: berry 50%, vitamin/type booster 20%, equipment 20%, premium equipment 10%. Delivery takes 4/12/20/28 victories respectively.	Pen Pal letters	One letter per Pokemon. Letter and its gifts are bound to the recipient. Gift copies share the ordinary item cap.
+Pen Pal: Sophie	1	Schedules gifts: berry 20%, vitamin/type booster 20%, equipment 50%, premium equipment 10%. Delivery takes 4/12/20/28 victories respectively.	Pen Pal letters	One letter per Pokemon. Letter and its gifts are bound to the recipient. Gift copies share the ordinary item cap.
+Air Balloon	1	Keeps the holder airborne until a damaging hit pops it.	Recharge equipment	One per player for each item ID. Reusable after 5 waves; transferring it does not bypass the owner cooldown. Enemy-side copies are consumed instead.
+Blunder Policy	1	Raises Speed by 2 stages after an accuracy miss, except OHKO moves.	Recharge equipment	One per player for each item ID. Reusable after 5 waves; transferring it does not bypass the owner cooldown. Enemy-side copies are consumed instead.
+Mirror Herb	1	Copies an opponent's stat increases.	Recharge equipment	One per player for each item ID. Reusable after 5 waves; transferring it does not bypass the owner cooldown. Enemy-side copies are consumed instead.
+Power Herb	1	Skips a move's charging turn, except Sky Drop.	Recharge equipment	One per player for each item ID. Reusable after 5 waves; transferring it does not bypass the owner cooldown. Enemy-side copies are consumed instead.
+Weakness Policy	1	Raises Attack and Sp. Atk by 2 stages after surviving a super-effective hit.	Recharge equipment	One per player for each item ID. Reusable after 5 waves; transferring it does not bypass the owner cooldown. Enemy-side copies are consumed instead.
+White Herb	1	Restores the holder's lowered stat stages.	Recharge equipment	One per player for each item ID. Reusable after 5 waves; transferring it does not bypass the owner cooldown. Enemy-side copies are consumed instead.
+Deep Sea Scale	1	Doubles Clamperl's Sp. Def.	Species equipment	Also recognizes an eligible fusion component.
+Deep Sea Tooth	1	Doubles Clamperl's Sp. Atk.	Species equipment	Also recognizes an eligible fusion component.
+Light Ball	1	Doubles Pikachu's Attack and Sp. Atk.	Species equipment	Also recognizes an eligible fusion component.
+Metal Powder	1	Doubles Ditto's Defense.	Species equipment	Also recognizes an eligible fusion component.
+Quick Powder	1	Doubles Ditto's Speed.	Species equipment	Also recognizes an eligible fusion component.
+Thick Club	1	Doubles Attack for Cubone, Marowak and Alolan Marowak.	Species equipment	Also recognizes an eligible fusion component.
+Blue Thread	1	Matching-color holders gain 15% of each other's unbonded stats and redistribute their combined HP at turn end. If one faints, the linked partner also faints.	Threads	One thread total per Pokemon. At most 2 of each color across the co-op group (separate in Vs). Soul Link challenge threads cannot be transferred.
+Gold Thread	1	Matching-color holders gain 15% of each other's unbonded stats and redistribute their combined HP at turn end. If one faints, the linked partner also faints.	Threads	One thread total per Pokemon. At most 2 of each color across the co-op group (separate in Vs). Soul Link challenge threads cannot be transferred.
+Green Thread	1	Matching-color holders gain 15% of each other's unbonded stats and redistribute their combined HP at turn end. If one faints, the linked partner also faints.	Threads	One thread total per Pokemon. At most 2 of each color across the co-op group (separate in Vs). Soul Link challenge threads cannot be transferred.
+Lime Thread	1	Matching-color holders gain 15% of each other's unbonded stats and redistribute their combined HP at turn end. If one faints, the linked partner also faints.	Threads	One thread total per Pokemon. At most 2 of each color across the co-op group (separate in Vs). Soul Link challenge threads cannot be transferred.
+Pink Thread	1	Matching-color holders gain 15% of each other's unbonded stats and redistribute their combined HP at turn end. If one faints, the linked partner also faints.	Threads	One thread total per Pokemon. At most 2 of each color across the co-op group (separate in Vs). Soul Link challenge threads cannot be transferred.
+Red Thread	1	Matching-color holders gain 15% of each other's unbonded stats and redistribute their combined HP at turn end. If one faints, the linked partner also faints.	Threads	One thread total per Pokemon. At most 2 of each color across the co-op group (separate in Vs). Soul Link challenge threads cannot be transferred.
+Silver Thread	1	Matching-color holders gain 15% of each other's unbonded stats and redistribute their combined HP at turn end. If one faints, the linked partner also faints.	Threads	One thread total per Pokemon. At most 2 of each color across the co-op group (separate in Vs). Soul Link challenge threads cannot be transferred.
+Sky Thread	1	Matching-color holders gain 15% of each other's unbonded stats and redistribute their combined HP at turn end. If one faints, the linked partner also faints.	Threads	One thread total per Pokemon. At most 2 of each color across the co-op group (separate in Vs). Soul Link challenge threads cannot be transferred.
+Violet Thread	1	Matching-color holders gain 15% of each other's unbonded stats and redistribute their combined HP at turn end. If one faints, the linked partner also faints.	Threads	One thread total per Pokemon. At most 2 of each color across the co-op group (separate in Vs). Soul Link challenge threads cannot be transferred.
+Black Belt	99	Boosts Fighting-type move power by 20% per stack.	Type boosters	99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.
+Black Glasses	99	Boosts Dark-type move power by 20% per stack.	Type boosters	99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.
+Charcoal	99	Boosts Fire-type move power by 20% per stack.	Type boosters	99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.
+Dragon Fang	99	Boosts Dragon-type move power by 20% per stack.	Type boosters	99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.
+Fairy Feather	99	Boosts Fairy-type move power by 20% per stack.	Type boosters	99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.
+Hard Stone	99	Boosts Rock-type move power by 20% per stack.	Type boosters	99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.
+Magnet	99	Boosts Electric-type move power by 20% per stack.	Type boosters	99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.
+Metal Coat	99	Boosts Steel-type move power by 20% per stack.	Type boosters	99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.
+Miracle Seed	99	Boosts Grass-type move power by 20% per stack.	Type boosters	99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.
+Mystic Water	99	Boosts Water-type move power by 20% per stack.	Type boosters	99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.
+Never-Melt Ice	99	Boosts Ice-type move power by 20% per stack.	Type boosters	99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.
+Poison Barb	99	Boosts Poison-type move power by 20% per stack.	Type boosters	99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.
+Sharp Beak	99	Boosts Flying-type move power by 20% per stack.	Type boosters	99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.
+Silk Scarf	99	Boosts Normal-type move power by 20% per stack.	Type boosters	99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.
+Silver Powder	99	Boosts Bug-type move power by 20% per stack.	Type boosters	99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.
+Soft Sand	99	Boosts Ground-type move power by 20% per stack.	Type boosters	99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.
+Spell Tag	99	Boosts Ghost-type move power by 20% per stack.	Type boosters	99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.
+Twisted Spoon	99	Boosts Psychic-type move power by 20% per stack.	Type boosters	99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.
+Bug Gem	1	Boosts one eligible Bug-type attack by 30%, including every hit and target of that attack.	Type gems	One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.
+Dark Gem	1	Boosts one eligible Dark-type attack by 30%, including every hit and target of that attack.	Type gems	One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.
+Dragon Gem	1	Boosts one eligible Dragon-type attack by 30%, including every hit and target of that attack.	Type gems	One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.
+Electric Gem	1	Boosts one eligible Electric-type attack by 30%, including every hit and target of that attack.	Type gems	One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.
+Fairy Gem	1	Boosts one eligible Fairy-type attack by 30%, including every hit and target of that attack.	Type gems	One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.
+Fighting Gem	1	Boosts one eligible Fighting-type attack by 30%, including every hit and target of that attack.	Type gems	One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.
+Fire Gem	1	Boosts one eligible Fire-type attack by 30%, including every hit and target of that attack.	Type gems	One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.
+Flying Gem	1	Boosts one eligible Flying-type attack by 30%, including every hit and target of that attack.	Type gems	One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.
+Ghost Gem	1	Boosts one eligible Ghost-type attack by 30%, including every hit and target of that attack.	Type gems	One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.
+Grass Gem	1	Boosts one eligible Grass-type attack by 30%, including every hit and target of that attack.	Type gems	One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.
+Ground Gem	1	Boosts one eligible Ground-type attack by 30%, including every hit and target of that attack.	Type gems	One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.
+Ice Gem	1	Boosts one eligible Ice-type attack by 30%, including every hit and target of that attack.	Type gems	One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.
+Normal Gem	1	Boosts one eligible Normal-type attack by 30%, including every hit and target of that attack.	Type gems	One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.
+Poison Gem	1	Boosts one eligible Poison-type attack by 30%, including every hit and target of that attack.	Type gems	One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.
+Psychic Gem	1	Boosts one eligible Psychic-type attack by 30%, including every hit and target of that attack.	Type gems	One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.
+Rock Gem	1	Boosts one eligible Rock-type attack by 30%, including every hit and target of that attack.	Type gems	One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.
+Steel Gem	1	Boosts one eligible Steel-type attack by 30%, including every hit and target of that attack.	Type gems	One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.
+Water Gem	1	Boosts one eligible Water-type attack by 30%, including every hit and target of that attack.	Type gems	One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.
+Calcium	Matching IV (normally 0-31)	Increases base Sp. Atk by 10% per stack.	Vitamins	Cap equals the holder's Sp. Atk IV. Normally 0-31 (31 stacks = +310%). Cannot be transferred. Scripted final-boss bonuses can exceed the usual cap.
+Carbos	Matching IV (normally 0-31)	Increases base Speed by 10% per stack.	Vitamins	Cap equals the holder's Speed IV. Normally 0-31 (31 stacks = +310%). Cannot be transferred. Scripted final-boss bonuses can exceed the usual cap.
+HP Up	Matching IV (normally 0-31)	Increases base HP by 10% per stack.	Vitamins	Cap equals the holder's HP IV. Normally 0-31 (31 stacks = +310%). Cannot be transferred. Scripted final-boss bonuses can exceed the usual cap.
+Iron	Matching IV (normally 0-31)	Increases base Defense by 10% per stack.	Vitamins	Cap equals the holder's Defense IV. Normally 0-31 (31 stacks = +310%). Cannot be transferred. Scripted final-boss bonuses can exceed the usual cap.
+Protein	Matching IV (normally 0-31)	Increases base Attack by 10% per stack.	Vitamins	Cap equals the holder's Attack IV. Normally 0-31 (31 stacks = +310%). Cannot be transferred. Scripted final-boss bonuses can exceed the usual cap.
+Zinc	Matching IV (normally 0-31)	Increases base Sp. Def by 10% per stack.	Vitamins	Cap equals the holder's Sp. Def IV. Normally 0-31 (31 stacks = +310%). Cannot be transferred. Scripted final-boss bonuses can exceed the usual cap.
+Aloraichium Z	1	Allows Alolan Raichu to upgrade Thunderbolt into Stoked Sparksurfer.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Buginium Z	1	Allows the holder to upgrade a compatible Bug-type move into a Z-Move.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Darkinium Z	1	Allows the holder to upgrade a compatible Dark-type move into a Z-Move.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Decidium Z	1	Allows Decidueye to upgrade Spirit Shackle into Sinister Arrow Raid.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Dragonium Z	1	Allows the holder to upgrade a compatible Dragon-type move into a Z-Move.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Eevium Z	1	Allows Eevee to upgrade Last Resort into Extreme Evoboost.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Electrium Z	1	Allows the holder to upgrade a compatible Electric-type move into a Z-Move.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Fairium Z	1	Allows the holder to upgrade a compatible Fairy-type move into a Z-Move.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Fightinium Z	1	Allows the holder to upgrade a compatible Fighting-type move into a Z-Move.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Firium Z	1	Allows the holder to upgrade a compatible Fire-type move into a Z-Move.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Flyinium Z	1	Allows the holder to upgrade a compatible Flying-type move into a Z-Move.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Ghostium Z	1	Allows the holder to upgrade a compatible Ghost-type move into a Z-Move.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Grassium Z	1	Allows the holder to upgrade a compatible Grass-type move into a Z-Move.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Groundium Z	1	Allows the holder to upgrade a compatible Ground-type move into a Z-Move.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Icium Z	1	Allows the holder to upgrade a compatible Ice-type move into a Z-Move.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Incinium Z	1	Allows Incineroar to upgrade Darkest Lariat into Malicious Moonsault.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Kommonium Z	1	Allows Kommo-o to upgrade Clanging Scales into Clangorous Soulblaze.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Lunalium Z	1	Allows Lunala or Necrozma to upgrade Moongeist Beam into Menacing Moonraze Maelstrom.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Lycanium Z	1	Allows Lycanroc to upgrade Stone Edge into Splintered Stormshards.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Marshadium Z	1	Allows Marshadow to upgrade Spectral Thief into Soul-Stealing 7-Star Strike.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Mewnium Z	1	Allows Mew to upgrade Psychic into Genesis Supernova.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Mimikium Z	1	Allows Mimikyu to upgrade Play Rough into Let's Snuggle Forever.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Normalium Z	1	Allows the holder to upgrade a compatible Normal-type move into a Z-Move.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Pikanium Z	1	Allows Pikachu to upgrade Volt Tackle into Catastropika.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Pikashunium Z	1	Allows Pikachu in a cap to upgrade Thunderbolt into 10,000,000 Volt Thunderbolt.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Poisonium Z	1	Allows the holder to upgrade a compatible Poison-type move into a Z-Move.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Primarium Z	1	Allows Primarina to upgrade Sparkling Aria into Oceanic Operetta.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Psychium Z	1	Allows the holder to upgrade a compatible Psychic-type move into a Z-Move.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Rockium Z	1	Allows the holder to upgrade a compatible Rock-type move into a Z-Move.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Snorlium Z	1	Allows Snorlax to upgrade Giga Impact into Pulverizing Pancake.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Solganium Z	1	Allows Solgaleo or Necrozma to upgrade Sunsteel Strike into Searing Sunraze Smash.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Steelium Z	1	Allows the holder to upgrade a compatible Steel-type move into a Z-Move.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Tapunium Z	1	Allows a guardian deity to upgrade Nature's Madness into Guardian of Alola.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.
+Ultranecrozium Z	1	Allows Necrozma to upgrade Photon Geyser into Light That Burns the Sky. Also enables Ultra Necrozma from Dawn Wings/Dusk Mane through the form-item system.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred. Separate form-item and Z-Crystal representations exist; cap 1 in each.
+Waterium Z	1	Allows the holder to upgrade a compatible Water-type move into a Z-Move.	Z-Crystals	Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.

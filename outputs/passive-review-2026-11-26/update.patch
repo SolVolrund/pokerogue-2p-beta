@@ -1,0 +1,2586 @@
+*** Begin Patch
+*** Update File: C:/Users/Daniel/Documents/PokeRogue 2P/pokerogue-beta/src/data/balance/species/generation-01.ts
+@@   generationOneSpeciesData[SpeciesId.CHARMANDER] = {
+-    passives: [AbilityId.SHEER_FORCE, AbilityId.WHITE_SMOKE],
++    passives: [AbilityId.SHEER_FORCE, AbilityId.DRAGONS_MAW],
+@@   generationOneSpeciesData[SpeciesId.CHARIZARD] = {
+-    passives: {
+-      0: [AbilityId.BATTLE_BOND, AbilityId.DRAGONS_MAW],
+-      1: [AbilityId.LEVITATE, AbilityId.DRAGONIZE],
+-      2: [AbilityId.TURBOBLAZE, AbilityId.INTIMIDATE],
+-      3: [AbilityId.UNNERVE, AbilityId.DRAGONS_MAW],
+-    },
++    passives: {
++      0: [AbilityId.BATTLE_BOND, AbilityId.DRAGONS_MAW],
++      1: [AbilityId.LEVITATE, AbilityId.DRAGONIZE],
++      2: [AbilityId.TURBOBLAZE, AbilityId.FLASH_FIRE],
++      3: [AbilityId.UNNERVE, AbilityId.DRAGONS_MAW],
++    },
+@@   generationOneSpeciesData[SpeciesId.SQUIRTLE] = {
+-    passives: [AbilityId.BULLETPROOF, AbilityId.STORM_DRAIN],
++    passives: [AbilityId.BULLETPROOF, AbilityId.STURDY],
+@@   generationOneSpeciesData[SpeciesId.WARTORTLE] = {
+-    passives: [AbilityId.BULLETPROOF, AbilityId.STORM_DRAIN],
++    passives: [AbilityId.BULLETPROOF, AbilityId.STURDY],
+@@   generationOneSpeciesData[SpeciesId.BLASTOISE] = {
+-    passives: {
+-      0: [AbilityId.BULLETPROOF, AbilityId.STORM_DRAIN],
+-      1: [AbilityId.BULLETPROOF, AbilityId.MOLD_BREAKER],
+-      2: [AbilityId.BULLETPROOF, AbilityId.NO_GUARD],
+-    },
++    passives: {
++      0: [AbilityId.BULLETPROOF, AbilityId.STURDY],
++      1: [AbilityId.BULLETPROOF, AbilityId.STORM_DRAIN],
++      2: [AbilityId.BULLETPROOF, AbilityId.NO_GUARD],
++    },
+@@   generationOneSpeciesData[SpeciesId.SPEAROW] = {
+-    passives: [AbilityId.SPEED_BOOST, AbilityId.MOXIE],
++    passives: [AbilityId.MOXIE, AbilityId.SPEED_BOOST],
+@@   generationOneSpeciesData[SpeciesId.FEAROW] = {
+-    passives: [AbilityId.SPEED_BOOST, AbilityId.MOXIE],
++    passives: [AbilityId.MOXIE, AbilityId.SPEED_BOOST],
+@@   generationOneSpeciesData[SpeciesId.PIKACHU] = {
+-    passives: {
+-      0: [AbilityId.TRANSISTOR, AbilityId.PICKUP],
+-      1: [AbilityId.STURDY, AbilityId.BATTLE_BOND],
+-      2: [AbilityId.COSTAR, AbilityId.VICTORY_STAR],
+-      3: [AbilityId.IRON_FIST, AbilityId.DEFIANT],
+-      4: [AbilityId.QUEENLY_MAJESTY, AbilityId.OVERCOAT],
+-      5: [AbilityId.MISTY_SURGE, AbilityId.DANCER],
+-      6: [AbilityId.TINTED_LENS, AbilityId.COMPOUND_EYES],
+-      7: [AbilityId.LIBERO, AbilityId.MOLD_BREAKER],
+-      8: [AbilityId.THICK_FAT, AbilityId.CHEEK_POUCH],
+-      9: AbilityId.TERAVOLT,
+-    },
++    passives: {
++      0: [AbilityId.TRANSISTOR, AbilityId.PICKUP],
++      1: [AbilityId.STURDY, AbilityId.BATTLE_BOND],
++      2: [AbilityId.COSTAR, AbilityId.VICTORY_STAR],
++      3: [AbilityId.STEELY_SPIRIT, AbilityId.ROCK_HEAD],
++      4: [AbilityId.QUEENLY_MAJESTY, AbilityId.HOSPITALITY],
++      5: [AbilityId.MISTY_SURGE, AbilityId.COMPETITIVE],
++      6: [AbilityId.TINTED_LENS, AbilityId.COMPOUND_EYES],
++      7: [AbilityId.LIBERO, AbilityId.DEFIANT],
++      8: [AbilityId.THICK_FAT, AbilityId.CHEEK_POUCH],
++      9: AbilityId.TERAVOLT,
++    },
+@@   generationOneSpeciesData[SpeciesId.RAICHU] = {
+-    passives: {
+-      0: [AbilityId.TRANSISTOR, AbilityId.SHEER_FORCE],
+-      1: [AbilityId.MAGIC_GUARD, AbilityId.QUARK_DRIVE],
+-      2: [AbilityId.TERAVOLT, AbilityId.LIGHTNING_ROD],
+-    },
++    passives: {
++      0: [AbilityId.TRANSISTOR, AbilityId.SHEER_FORCE],
++      1: [AbilityId.MAGIC_GUARD, AbilityId.MOXIE],
++      2: [AbilityId.TERAVOLT, AbilityId.ARMOR_TAIL],
++    },
+@@   generationOneSpeciesData[SpeciesId.CLEFAIRY] = {
+-    passives: [AbilityId.PRANKSTER, AbilityId.TELEPATHY],
++    passives: [AbilityId.PRANKSTER, AbilityId.SERENE_GRACE],
+@@   generationOneSpeciesData[SpeciesId.CLEFABLE] = {
+-    passives: {
+-      0: [AbilityId.NEUROFORCE, AbilityId.TELEPATHY],
+-      1: [AbilityId.UNAWARE, AbilityId.FRIEND_GUARD],
+-    },
++    passives: {
++      0: [AbilityId.NEUROFORCE, AbilityId.SERENE_GRACE],
++      1: [AbilityId.UNAWARE, AbilityId.SERENE_GRACE],
++    },
+@@   generationOneSpeciesData[SpeciesId.VULPIX] = {
+-    passives: [AbilityId.FUR_COAT, AbilityId.MAGICIAN],
++    passives: [AbilityId.FUR_COAT, AbilityId.SOLAR_POWER],
+@@   generationOneSpeciesData[SpeciesId.NINETALES] = {
+-    passives: [AbilityId.FUR_COAT, AbilityId.MAGICIAN],
++    passives: [AbilityId.FUR_COAT, AbilityId.SOLAR_POWER],
+@@   generationOneSpeciesData[SpeciesId.ZUBAT] = {
+-    passives: [AbilityId.INTIMIDATE, AbilityId.POISON_TOUCH],
++    passives: [AbilityId.INTIMIDATE, AbilityId.WIND_RIDER],
+@@   generationOneSpeciesData[SpeciesId.GOLBAT] = {
+-    passives: [AbilityId.INTIMIDATE, AbilityId.TINTED_LENS],
++    passives: [AbilityId.INTIMIDATE, AbilityId.WIND_RIDER],
+@@   generationOneSpeciesData[SpeciesId.PARAS] = {
+-    passives: [AbilityId.TRIAGE, AbilityId.UNNERVE],
++    passives: [AbilityId.TRIAGE, AbilityId.PRANKSTER],
+@@   generationOneSpeciesData[SpeciesId.PARASECT] = {
+-    passives: [AbilityId.TRIAGE, AbilityId.UNNERVE],
++    passives: [AbilityId.TRIAGE, AbilityId.PRANKSTER],
+@@   generationOneSpeciesData[SpeciesId.VENONAT] = {
+-    passives: [AbilityId.FLUFFY, AbilityId.SHIELD_DUST],
++    passives: [AbilityId.FLUFFY, AbilityId.EFFECT_SPORE],
+@@   generationOneSpeciesData[SpeciesId.TENTACOOL] = {
+-    passives: [AbilityId.TOXIC_CHAIN, AbilityId.STORM_DRAIN],
++    passives: [AbilityId.TOXIC_CHAIN, AbilityId.WATER_ABSORB],
+@@   generationOneSpeciesData[SpeciesId.TENTACRUEL] = {
+-    passives: [AbilityId.TOXIC_CHAIN, AbilityId.STORM_DRAIN],
++    passives: [AbilityId.TOXIC_CHAIN, AbilityId.WATER_ABSORB],
+@@   generationOneSpeciesData[SpeciesId.SLOWBRO] = {
+-    passives: {
+-      0: [AbilityId.UNAWARE, AbilityId.ARMOR_TAIL],
+-      1: [AbilityId.REGENERATOR, AbilityId.ANALYTIC],
+-    },
++    passives: {
++      0: [AbilityId.UNAWARE, AbilityId.ARMOR_TAIL],
++      1: [AbilityId.REGENERATOR, AbilityId.ARMOR_TAIL],
++    },
+@@   generationOneSpeciesData[SpeciesId.CLOYSTER] = {
+-    passives: [AbilityId.ICE_SCALES, AbilityId.FILTER],
++    passives: [AbilityId.STURDY, AbilityId.FILTER],
+@@   generationOneSpeciesData[SpeciesId.DROWZEE] = {
+-    passives: [AbilityId.MAGICIAN, AbilityId.BAD_DREAMS],
++    passives: [AbilityId.MAGICIAN, AbilityId.NO_GUARD],
+@@   generationOneSpeciesData[SpeciesId.HYPNO] = {
+-    passives: [AbilityId.MAGICIAN, AbilityId.BAD_DREAMS],
++    passives: [AbilityId.MAGICIAN, AbilityId.NO_GUARD],
+@@   generationOneSpeciesData[SpeciesId.RHYHORN] = {
+-    passives: [AbilityId.SOLID_ROCK, AbilityId.SAND_RUSH],
++    passives: [AbilityId.SOLID_ROCK, AbilityId.WEAK_ARMOR],
+@@   generationOneSpeciesData[SpeciesId.RHYDON] = {
+-    passives: [AbilityId.SOLID_ROCK, AbilityId.SAND_RUSH],
++    passives: [AbilityId.SOLID_ROCK, AbilityId.WEAK_ARMOR],
+@@   generationOneSpeciesData[SpeciesId.CHANSEY] = {
+-    passives: [AbilityId.FRIEND_GUARD, AbilityId.TRIAGE],
++    passives: [AbilityId.FRIEND_GUARD, AbilityId.SYMBIOSIS],
+@@   generationOneSpeciesData[SpeciesId.TAUROS] = {
+-    passives: [AbilityId.MOXIE, AbilityId.SPEED_BOOST],
++    passives: [AbilityId.MOXIE, AbilityId.ROCK_HEAD],
+@@   generationOneSpeciesData[SpeciesId.SNORLAX] = {
+-    passives: {
+-      0: [AbilityId.CHEEK_POUCH, AbilityId.FLUFFY],
+-      1: [AbilityId.RIPEN, AbilityId.THICK_FAT],
+-    },
++    passives: {
++      0: [AbilityId.CHEEK_POUCH, AbilityId.CUD_CHEW],
++      1: [AbilityId.RIPEN, AbilityId.THICK_FAT],
++    },
+*** Update File: C:/Users/Daniel/Documents/PokeRogue 2P/pokerogue-beta/src/data/balance/species/generation-02.ts
+@@   generationTwoSpeciesData[SpeciesId.TOTODILE] = {
+-    passives: [AbilityId.STRONG_JAW, AbilityId.MULTISCALE],
++    passives: [AbilityId.STRONG_JAW, AbilityId.INTIMIDATE],
+@@   generationTwoSpeciesData[SpeciesId.CROCONAW] = {
+-    passives: [AbilityId.STRONG_JAW, AbilityId.MULTISCALE],
++    passives: [AbilityId.STRONG_JAW, AbilityId.INTIMIDATE],
+@@   generationTwoSpeciesData[SpeciesId.FERALIGATR] = {
+-    passives: {
+-      0: [AbilityId.STRONG_JAW, AbilityId.MULTISCALE],
+-      1: [AbilityId.STRONG_JAW, AbilityId.SHEER_FORCE],
+-    },
++    passives: {
++      0: [AbilityId.STRONG_JAW, AbilityId.INTIMIDATE],
++      1: [AbilityId.STRONG_JAW, AbilityId.INTIMIDATE],
++    },
+@@   generationTwoSpeciesData[SpeciesId.CROBAT] = {
+-    passives: [AbilityId.INTIMIDATE, AbilityId.TINTED_LENS],
++    passives: [AbilityId.INTIMIDATE, AbilityId.WIND_RIDER],
+@@   generationTwoSpeciesData[SpeciesId.CLEFFA] = {
+-    passives: [AbilityId.PRANKSTER, AbilityId.TELEPATHY],
++    passives: [AbilityId.PRANKSTER, AbilityId.SERENE_GRACE],
+@@   generationTwoSpeciesData[SpeciesId.NATU] = {
+-    passives: [AbilityId.TINTED_LENS, AbilityId.SHEER_FORCE],
++    passives: [AbilityId.SHEER_FORCE, AbilityId.TINTED_LENS],
+@@   generationTwoSpeciesData[SpeciesId.AMPHAROS] = {
+-    passives: {
+-      0: [AbilityId.ELECTROMORPHOSIS, AbilityId.COTTON_DOWN],
+-      1: [AbilityId.FLUFFY, AbilityId.ELECTROMORPHOSIS],
+-    },
++    passives: {
++      0: [AbilityId.ELECTROMORPHOSIS, AbilityId.BATTERY],
++      1: [AbilityId.ELECTROMORPHOSIS, AbilityId.FLUFFY],
++    },
+@@   generationTwoSpeciesData[SpeciesId.POLITOED] = {
+-    passives: [AbilityId.NO_GUARD, AbilityId.DRY_SKIN],
++    passives: [AbilityId.NO_GUARD, AbilityId.RAIN_DISH],
+@@   generationTwoSpeciesData[SpeciesId.HOPPIP] = {
+-    passives: [AbilityId.WIND_RIDER, AbilityId.FRIEND_GUARD],
++    passives: [AbilityId.WIND_RIDER, AbilityId.SPEED_BOOST],
+@@   generationTwoSpeciesData[SpeciesId.SKIPLOOM] = {
+-    passives: [AbilityId.WIND_RIDER, AbilityId.FRIEND_GUARD],
++    passives: [AbilityId.WIND_RIDER, AbilityId.SPEED_BOOST],
+@@   generationTwoSpeciesData[SpeciesId.JUMPLUFF] = {
+-    passives: [AbilityId.FLUFFY, AbilityId.REGENERATOR],
++    passives: [AbilityId.WIND_RIDER, AbilityId.FLUFFY],
+@@   generationTwoSpeciesData[SpeciesId.AIPOM] = {
+-    passives: [AbilityId.SCRAPPY, AbilityId.LONG_REACH],
++    passives: [AbilityId.SCRAPPY, AbilityId.ADAPTABILITY],
+@@   generationTwoSpeciesData[SpeciesId.SUNKERN] = {
+-    passives: [AbilityId.DROUGHT, AbilityId.SEED_SOWER],
++    passives: [AbilityId.STURDY, AbilityId.SEED_SOWER],
+@@   generationTwoSpeciesData[SpeciesId.SUNFLORA] = {
+-    passives: [AbilityId.DROUGHT, AbilityId.GRASSY_SURGE],
++    passives: [AbilityId.MEGA_SOL, AbilityId.GRASSY_SURGE],
+@@   generationTwoSpeciesData[SpeciesId.WOOPER] = {
+-    passives: [AbilityId.WATER_VEIL, AbilityId.SIMPLE],
++    passives: [AbilityId.WONDER_SKIN, AbilityId.REGENERATOR],
+@@   generationTwoSpeciesData[SpeciesId.QUAGSIRE] = {
+-    passives: [AbilityId.COMATOSE, AbilityId.SIMPLE],
++    passives: [AbilityId.COMATOSE, AbilityId.REGENERATOR],
+@@   generationTwoSpeciesData[SpeciesId.ESPEON] = {
+-    passives: [AbilityId.MAGICIAN, AbilityId.PROTOSYNTHESIS],
++    passives: [AbilityId.MAGICIAN, AbilityId.AURA_GUARD],
+@@   generationTwoSpeciesData[SpeciesId.SLOWKING] = {
+-    passives: [AbilityId.UNAWARE, AbilityId.NEUROFORCE],
++    passives: [AbilityId.UNAWARE, AbilityId.ANALYTIC],
+@@   generationTwoSpeciesData[SpeciesId.UNOWN] = {
+-    passives: {
+-      0: [AbilityId.ADAPTABILITY, AbilityId.ANGER_SHELL],
+-      1: [AbilityId.BEAST_BOOST, AbilityId.BEADS_OF_RUIN],
+-      2: [AbilityId.CONTRARY, AbilityId.COMPOUND_EYES],
+-      3: [AbilityId.DAZZLING, AbilityId.DOWNLOAD],
+-      4: [AbilityId.EMERGENCY_EXIT, AbilityId.EFFECT_SPORE],
+-      5: [AbilityId.FRIEND_GUARD, AbilityId.FOREWARN],
+-      6: [AbilityId.GOOD_AS_GOLD, AbilityId.GOOEY],
+-      7: [AbilityId.HONEY_GATHER, AbilityId.HARVEST],
+-      8: [AbilityId.IMPOSTER, AbilityId.INNARDS_OUT],
+-      9: [AbilityId.JUSTIFIED, AbilityId.STRONG_JAW],
+-      10: [AbilityId.KLUTZ, AbilityId.KEEN_EYE],
+-      11: [AbilityId.LIBERO, AbilityId.LIQUID_OOZE],
+-      12: [AbilityId.MOODY, AbilityId.MAGICIAN],
+-      13: [AbilityId.NEUTRALIZING_GAS, AbilityId.NEUROFORCE],
+-      14: [AbilityId.OPPORTUNIST, AbilityId.OVERCOAT],
+-      15: [AbilityId.PICKUP, AbilityId.PERISH_BODY],
+-      16: [AbilityId.QUICK_DRAW, AbilityId.QUARK_DRIVE],
+-      17: [AbilityId.RUN_AWAY, AbilityId.REGENERATOR],
+-      18: [AbilityId.SIMPLE, AbilityId.SERENE_GRACE],
+-      19: [AbilityId.TRACE, AbilityId.TINTED_LENS],
+-      20: [AbilityId.UNNERVE, AbilityId.UNBURDEN],
+-      21: [AbilityId.VICTORY_STAR, AbilityId.VESSEL_OF_RUIN],
+-      22: [AbilityId.WANDERING_SPIRIT, AbilityId.WONDER_SKIN],
+-      23: [AbilityId.FAIRY_AURA, AbilityId.CONTRARY],
+-      24: [AbilityId.DARK_AURA, AbilityId.TERAVOLT],
+-      25: [AbilityId.AURA_BREAK, AbilityId.TERAFORM_ZERO],
+-      26: [AbilityId.PURE_POWER, AbilityId.HUGE_POWER],
+-      27: [AbilityId.UNAWARE, AbilityId.OBLIVIOUS],
+-    },
++    passives: {
++      0: [AbilityId.ADAPTABILITY, AbilityId.ANGER_SHELL],
++      1: [AbilityId.BEAST_BOOST, AbilityId.BEADS_OF_RUIN],
++      2: [AbilityId.CONTRARY, AbilityId.COMPOUND_EYES],
++      3: [AbilityId.DAZZLING, AbilityId.DOWNLOAD],
++      4: [AbilityId.EMERGENCY_EXIT, AbilityId.EFFECT_SPORE],
++      5: [AbilityId.FRIEND_GUARD, AbilityId.FOREWARN],
++      6: [AbilityId.GOOD_AS_GOLD, AbilityId.GOOEY],
++      7: [AbilityId.HONEY_GATHER, AbilityId.HARVEST],
++      8: [AbilityId.IMPOSTER, AbilityId.INNARDS_OUT],
++      9: [AbilityId.JUSTIFIED, AbilityId.STRONG_JAW],
++      10: [AbilityId.KLUTZ, AbilityId.KEEN_EYE],
++      11: [AbilityId.LIBERO, AbilityId.LIQUID_OOZE],
++      12: [AbilityId.MOODY, AbilityId.MAGICIAN],
++      13: [AbilityId.NEUTRALIZING_GAS, AbilityId.NEUROFORCE],
++      14: [AbilityId.OPPORTUNIST, AbilityId.OVERCOAT],
++      15: [AbilityId.PICKUP, AbilityId.PRANKSTER],
++      16: [AbilityId.QUICK_DRAW, AbilityId.QUARK_DRIVE],
++      17: [AbilityId.RUN_AWAY, AbilityId.REGENERATOR],
++      18: [AbilityId.SIMPLE, AbilityId.SERENE_GRACE],
++      19: [AbilityId.TRACE, AbilityId.TINTED_LENS],
++      20: [AbilityId.UNNERVE, AbilityId.UNBURDEN],
++      21: [AbilityId.VICTORY_STAR, AbilityId.VESSEL_OF_RUIN],
++      22: [AbilityId.WANDERING_SPIRIT, AbilityId.WONDER_SKIN],
++      23: [AbilityId.FAIRY_AURA, AbilityId.DEFIANT],
++      24: [AbilityId.DARK_AURA, AbilityId.PERISH_BODY],
++      25: [AbilityId.AURA_BREAK, AbilityId.TERAFORM_ZERO],
++      26: [AbilityId.PURE_POWER, AbilityId.HUGE_POWER],
++      27: [AbilityId.UNAWARE, AbilityId.OBLIVIOUS],
++    },
+@@   generationTwoSpeciesData[SpeciesId.WOBBUFFET] = {
+-    passives: [AbilityId.STURDY, AbilityId.PERISH_BODY],
++    passives: [AbilityId.STURDY, AbilityId.MAGIC_GUARD],
+@@   generationTwoSpeciesData[SpeciesId.GIRAFARIG] = {
+-    passives: [AbilityId.PARENTAL_BOND, AbilityId.CUD_CHEW],
++    passives: [AbilityId.PARENTAL_BOND, AbilityId.UNNERVE],
+@@   generationTwoSpeciesData[SpeciesId.PINECO] = {
+-    passives: [AbilityId.ROUGH_SKIN, AbilityId.SHIELD_DUST],
++    passives: [AbilityId.ROUGH_SKIN, AbilityId.SHELL_ARMOR],
+@@   generationTwoSpeciesData[SpeciesId.FORRETRESS] = {
+-    passives: [AbilityId.IRON_BARBS, AbilityId.HEATPROOF],
++    passives: [AbilityId.IRON_BARBS, AbilityId.STAMINA],
+@@   generationTwoSpeciesData[SpeciesId.DUNSPARCE] = {
+-    passives: [AbilityId.UNAWARE, AbilityId.OBLIVIOUS],
++    passives: [AbilityId.UNAWARE, AbilityId.MULTISCALE],
+@@   generationTwoSpeciesData[SpeciesId.GLIGAR] = {
+-    passives: [AbilityId.POISON_TOUCH, AbilityId.WIND_RIDER],
++    passives: [AbilityId.POISON_TOUCH, AbilityId.AERILATE],
+@@   generationTwoSpeciesData[SpeciesId.SNUBBULL] = {
+-    passives: [AbilityId.PIXILATE, AbilityId.ANGER_POINT],
++    passives: [AbilityId.PIXILATE, AbilityId.GUTS],
+@@   generationTwoSpeciesData[SpeciesId.GRANBULL] = {
+-    passives: [AbilityId.PIXILATE, AbilityId.ANGER_POINT],
++    passives: [AbilityId.PIXILATE, AbilityId.GUTS],
+@@   generationTwoSpeciesData[SpeciesId.QWILFISH] = {
+-    passives: [AbilityId.TOXIC_DEBRIS, AbilityId.WATER_ABSORB],
++    passives: [AbilityId.TOXIC_DEBRIS, AbilityId.REGENERATOR],
+@@   generationTwoSpeciesData[SpeciesId.SCIZOR] = {
+-    passives: {
+-      0: [AbilityId.TOUGH_CLAWS, AbilityId.FULL_METAL_BODY],
+-      1: [AbilityId.TOUGH_CLAWS, AbilityId.FULL_METAL_BODY],
+-    },
++    passives: {
++      0: [AbilityId.TOUGH_CLAWS, AbilityId.INTIMIDATE],
++      1: [AbilityId.TOUGH_CLAWS, AbilityId.INTIMIDATE],
++    },
+@@   generationTwoSpeciesData[SpeciesId.HERACROSS] = {
+-    passives: {
+-      0: [AbilityId.TECHNICIAN, AbilityId.INNER_FOCUS],
+-      1: [AbilityId.TECHNICIAN, AbilityId.GUTS],
+-    },
++    passives: {
++      0: [AbilityId.TECHNICIAN, AbilityId.SAP_SIPPER],
++      1: [AbilityId.TECHNICIAN, AbilityId.GUTS],
++    },
+@@   generationTwoSpeciesData[SpeciesId.REMORAID] = {
+-    passives: [AbilityId.SIMPLE, AbilityId.ANALYTIC],
++    passives: [AbilityId.SIMPLE, AbilityId.TECHNICIAN],
+@@   generationTwoSpeciesData[SpeciesId.OCTILLERY] = {
+-    passives: [AbilityId.SIMPLE, AbilityId.SKILL_LINK],
++    passives: [AbilityId.SIMPLE, AbilityId.TECHNICIAN],
+@@   generationTwoSpeciesData[SpeciesId.SMEARGLE] = {
+-    passives: [AbilityId.PRANKSTER, AbilityId.QUICK_DRAW],
++    passives: [AbilityId.PRANKSTER, AbilityId.TRACE],
+@@   generationTwoSpeciesData[SpeciesId.BLISSEY] = {
+-    passives: [AbilityId.FUR_COAT, AbilityId.TRIAGE],
++    passives: [AbilityId.FUR_COAT, AbilityId.SYMBIOSIS],
+@@   generationTwoSpeciesData[SpeciesId.RAIKOU] = {
+-    passives: [AbilityId.BEAST_BOOST, AbilityId.REGENERATOR],
++    passives: [AbilityId.BEAST_BOOST, AbilityId.QUARK_DRIVE],
+@@   generationTwoSpeciesData[SpeciesId.ENTEI] = {
+-    passives: [AbilityId.BEAST_BOOST, AbilityId.REGENERATOR],
++    passives: [AbilityId.BEAST_BOOST, AbilityId.PROTOSYNTHESIS],
+@@   generationTwoSpeciesData[SpeciesId.SUICUNE] = {
+-    passives: [AbilityId.BEAST_BOOST, AbilityId.REGENERATOR],
++    passives: [AbilityId.BEAST_BOOST, AbilityId.SWIFT_SWIM],
+@@   generationTwoSpeciesData[SpeciesId.CELEBI] = {
+-    passives: [AbilityId.PSYCHIC_SURGE, AbilityId.FLOWER_VEIL],
++    passives: [AbilityId.PSYCHIC_SURGE, AbilityId.GRASSY_SURGE],
+*** Update File: C:/Users/Daniel/Documents/PokeRogue 2P/pokerogue-beta/src/data/balance/species/generation-03.ts
+@@   generationThreeSpeciesData[SpeciesId.MUDKIP] = {
+-    passives: [AbilityId.REGENERATOR, AbilityId.DRY_SKIN],
++    passives: [AbilityId.REGENERATOR, AbilityId.WATER_ABSORB],
+@@   generationThreeSpeciesData[SpeciesId.MARSHTOMP] = {
+-    passives: [AbilityId.REGENERATOR, AbilityId.DRY_SKIN],
++    passives: [AbilityId.REGENERATOR, AbilityId.WATER_ABSORB],
+@@   generationThreeSpeciesData[SpeciesId.SWAMPERT] = {
+-    passives: {
+-      0: [AbilityId.REGENERATOR, AbilityId.DRY_SKIN],
+-      1: [AbilityId.REGENERATOR, AbilityId.DRY_SKIN],
+-    },
++    passives: {
++      0: [AbilityId.REGENERATOR, AbilityId.WATER_ABSORB],
++      1: [AbilityId.REGENERATOR, AbilityId.WATER_ABSORB],
++    },
+@@   generationThreeSpeciesData[SpeciesId.ZIGZAGOON] = {
+-    passives: [AbilityId.RUN_AWAY, AbilityId.SCRAPPY],
++    passives: [AbilityId.RUN_AWAY, AbilityId.PICKPOCKET],
+@@   generationThreeSpeciesData[SpeciesId.LINOONE] = {
+-    passives: [AbilityId.RUN_AWAY, AbilityId.SCRAPPY],
++    passives: [AbilityId.RUN_AWAY, AbilityId.PICKPOCKET],
+@@   generationThreeSpeciesData[SpeciesId.WURMPLE] = {
+-    passives: [AbilityId.POISON_POINT, AbilityId.GLUTTONY],
++    passives: [AbilityId.POISON_POINT, AbilityId.WIMP_OUT],
+@@   generationThreeSpeciesData[SpeciesId.SILCOON] = {
+-    passives: [AbilityId.STURDY, AbilityId.POISON_POINT],
++    passives: [AbilityId.POISON_POINT, AbilityId.STURDY],
+@@   generationThreeSpeciesData[SpeciesId.CASCOON] = {
+-    passives: [AbilityId.STURDY, AbilityId.POISON_POINT],
++    passives: [AbilityId.POISON_POINT, AbilityId.STURDY],
+@@   generationThreeSpeciesData[SpeciesId.SEEDOT] = {
+-    passives: [AbilityId.STURDY, AbilityId.STAKEOUT],
++    passives: [AbilityId.STURDY, AbilityId.DEFIANT],
+@@   generationThreeSpeciesData[SpeciesId.NUZLEAF] = {
+-    passives: [AbilityId.SHARPNESS, AbilityId.STAKEOUT],
++    passives: [AbilityId.SHARPNESS, AbilityId.DEFIANT],
+@@   generationThreeSpeciesData[SpeciesId.SHIFTRY] = {
+-    passives: [AbilityId.SHARPNESS, AbilityId.CONTRARY],
++    passives: [AbilityId.SHARPNESS, AbilityId.AERILATE],
+@@   generationThreeSpeciesData[SpeciesId.RALTS] = {
+-    passives: [AbilityId.NEUROFORCE, AbilityId.COMPETITIVE],
++    passives: [AbilityId.NEUROFORCE, AbilityId.FRIEND_GUARD],
+@@   generationThreeSpeciesData[SpeciesId.KIRLIA] = {
+-    passives: [AbilityId.NEUROFORCE, AbilityId.COMPETITIVE],
++    passives: [AbilityId.NEUROFORCE, AbilityId.FRIEND_GUARD],
+@@   generationThreeSpeciesData[SpeciesId.GARDEVOIR] = {
+-    passives: {
+-      0: [AbilityId.NEUROFORCE, AbilityId.COMPETITIVE],
+-      1: [AbilityId.PSYCHIC_SURGE, AbilityId.COMPETITIVE],
+-    },
++    passives: {
++      0: [AbilityId.NEUROFORCE, AbilityId.FRIEND_GUARD],
++      1: [AbilityId.PSYCHIC_SURGE, AbilityId.FRIEND_GUARD],
++    },
+@@   generationThreeSpeciesData[SpeciesId.BRELOOM] = {
+-    passives: [AbilityId.GUTS, AbilityId.LONG_REACH],
++    passives: [AbilityId.GUTS, AbilityId.QUICK_FEET],
+@@   generationThreeSpeciesData[SpeciesId.SLAKOTH] = {
+-    passives: [AbilityId.COMATOSE, AbilityId.HUSTLE],
++    passives: [AbilityId.COMATOSE, AbilityId.OWN_TEMPO],
+@@   generationThreeSpeciesData[SpeciesId.SHEDINJA] = {
+-    passives: [AbilityId.MAGIC_GUARD, AbilityId.ANTICIPATION],
++    passives: [AbilityId.MAGIC_GUARD, AbilityId.PERISH_BODY],
+@@   generationThreeSpeciesData[SpeciesId.WHISMUR] = {
+-    passives: [AbilityId.PUNK_ROCK, AbilityId.TECHNICIAN],
++    passives: [AbilityId.PUNK_ROCK, AbilityId.FLARE_BOOST],
+@@   generationThreeSpeciesData[SpeciesId.LOUDRED] = {
+-    passives: [AbilityId.PUNK_ROCK, AbilityId.TECHNICIAN],
++    passives: [AbilityId.PUNK_ROCK, AbilityId.FLARE_BOOST],
+@@   generationThreeSpeciesData[SpeciesId.EXPLOUD] = {
+-    passives: [AbilityId.PUNK_ROCK, AbilityId.PROTEAN],
++    passives: [AbilityId.PUNK_ROCK, AbilityId.FLARE_BOOST],
+@@   generationThreeSpeciesData[SpeciesId.NOSEPASS] = {
+-    passives: [AbilityId.SOLID_ROCK, AbilityId.TRANSISTOR],
++    passives: [AbilityId.SOLID_ROCK, AbilityId.POWER_SPOT],
+@@   generationThreeSpeciesData[SpeciesId.MAWILE] = {
+-    passives: {
+-      0: [AbilityId.ADAPTABILITY, AbilityId.ARMOR_TAIL],
+-      1: [AbilityId.INTIMIDATE, AbilityId.LONG_REACH],
+-    },
++    passives: {
++      0: [AbilityId.ADAPTABILITY, AbilityId.MISTY_SURGE],
++      1: [AbilityId.INTIMIDATE, AbilityId.MISTY_SURGE],
++    },
+@@   generationThreeSpeciesData[SpeciesId.ELECTRIKE] = {
+-    passives: [AbilityId.BALL_FETCH, AbilityId.SPEED_BOOST],
++    passives: [AbilityId.BALL_FETCH, AbilityId.STAKEOUT],
+@@   generationThreeSpeciesData[SpeciesId.MANECTRIC] = {
+-    passives: {
+-      0: [AbilityId.FLASH_FIRE, AbilityId.BERSERK],
+-      1: [AbilityId.FLASH_FIRE, AbilityId.BERSERK],
+-    },
++    passives: {
++      0: [AbilityId.FLASH_FIRE, AbilityId.QUARK_DRIVE],
++      1: [AbilityId.FLASH_FIRE, AbilityId.QUARK_DRIVE],
++    },
+@@   generationThreeSpeciesData[SpeciesId.PLUSLE] = {
+-    passives: [AbilityId.POWER_SPOT, AbilityId.QUARK_DRIVE],
++    passives: [AbilityId.POWER_SPOT, AbilityId.TRANSISTOR],
+@@   generationThreeSpeciesData[SpeciesId.MINUN] = {
+-    passives: [AbilityId.FRIEND_GUARD, AbilityId.PRANKSTER],
++    passives: [AbilityId.FRIEND_GUARD, AbilityId.TRANSISTOR],
+@@   generationThreeSpeciesData[SpeciesId.CARVANHA] = {
+-    passives: [AbilityId.SHEER_FORCE, AbilityId.STAKEOUT],
++    passives: [AbilityId.SHEER_FORCE, AbilityId.INTIMIDATE],
+@@   generationThreeSpeciesData[SpeciesId.SHARPEDO] = {
+-    passives: {
+-      0: [AbilityId.SHEER_FORCE, AbilityId.STAKEOUT],
+-      1: [AbilityId.SPEED_BOOST, AbilityId.MOLD_BREAKER],
+-    },
++    passives: {
++      0: [AbilityId.SHEER_FORCE, AbilityId.INTIMIDATE],
++      1: [AbilityId.SPEED_BOOST, AbilityId.INTIMIDATE],
++    },
+@@   generationThreeSpeciesData[SpeciesId.SPINDA] = {
+-    passives: [AbilityId.SIMPLE, AbilityId.SCRAPPY],
++    passives: [AbilityId.SIMPLE, AbilityId.DANCER],
+@@   generationThreeSpeciesData[SpeciesId.CACNEA] = {
+-    passives: [AbilityId.SAND_RUSH, AbilityId.ROUGH_SKIN],
++    passives: [AbilityId.SAND_RUSH, AbilityId.MOODY],
+@@   generationThreeSpeciesData[SpeciesId.CACTURNE] = {
+-    passives: [AbilityId.SAND_RUSH, AbilityId.SAND_STREAM],
++    passives: [AbilityId.SAND_RUSH, AbilityId.MOODY],
+@@   generationThreeSpeciesData[SpeciesId.SEVIPER] = {
+-    passives: [AbilityId.MULTISCALE, AbilityId.INTIMIDATE],
++    passives: [AbilityId.MULTISCALE, AbilityId.SHEER_FORCE],
+@@   generationThreeSpeciesData[SpeciesId.SOLROCK] = {
+-    passives: [AbilityId.DROUGHT, AbilityId.MEGA_SOL],
++    passives: [AbilityId.MEGA_SOL, AbilityId.DROUGHT],
+@@   generationThreeSpeciesData[SpeciesId.BALTOY] = {
+-    passives: [AbilityId.WELL_BAKED_BODY, AbilityId.DRY_SKIN],
++    passives: [AbilityId.WELL_BAKED_BODY, AbilityId.SOLID_ROCK],
+@@   generationThreeSpeciesData[SpeciesId.CLAYDOL] = {
+-    passives: [AbilityId.WELL_BAKED_BODY, AbilityId.DRY_SKIN],
++    passives: [AbilityId.WELL_BAKED_BODY, AbilityId.SOLID_ROCK],
+@@   generationThreeSpeciesData[SpeciesId.LILEEP] = {
+-    passives: [AbilityId.SEED_SOWER, AbilityId.SOLID_ROCK],
++    passives: [AbilityId.SEED_SOWER, AbilityId.ARENA_TRAP],
+@@   generationThreeSpeciesData[SpeciesId.CRADILY] = {
+-    passives: [AbilityId.SEED_SOWER, AbilityId.SOLID_ROCK],
++    passives: [AbilityId.SEED_SOWER, AbilityId.ARENA_TRAP],
+@@   generationThreeSpeciesData[SpeciesId.ANORITH] = {
+-    passives: [AbilityId.WATER_ABSORB, AbilityId.TOUGH_CLAWS],
++    passives: [AbilityId.WATER_ABSORB, AbilityId.TECHNICIAN],
+@@   generationThreeSpeciesData[SpeciesId.ARMALDO] = {
+-    passives: [AbilityId.WATER_ABSORB, AbilityId.TOUGH_CLAWS],
++    passives: [AbilityId.WATER_ABSORB, AbilityId.TECHNICIAN],
+@@   generationThreeSpeciesData[SpeciesId.KECLEON] = {
+-    passives: [AbilityId.ADAPTABILITY, AbilityId.PRISM_ARMOR],
++    passives: [AbilityId.ADAPTABILITY, AbilityId.MULTISCALE],
+@@   generationThreeSpeciesData[SpeciesId.WYNAUT] = {
+-    passives: [AbilityId.STURDY, AbilityId.PERISH_BODY],
++    passives: [AbilityId.STURDY, AbilityId.FRIEND_GUARD],
+@@   generationThreeSpeciesData[SpeciesId.HUNTAIL] = {
+-    passives: [AbilityId.ARENA_TRAP, AbilityId.EELEVATE],
++    passives: [AbilityId.EELEVATE, AbilityId.STURDY],
+@@   generationThreeSpeciesData[SpeciesId.GOREBYSS] = {
+-    passives: [AbilityId.ARENA_TRAP, AbilityId.EELEVATE],
++    passives: [AbilityId.EELEVATE, AbilityId.STURDY],
+@@   generationThreeSpeciesData[SpeciesId.RELICANTH] = {
+-    passives: [AbilityId.PRIMORDIAL_SEA, AbilityId.SOLID_ROCK],
++    passives: [AbilityId.PRIMORDIAL_SEA, AbilityId.RECKLESS],
+@@   generationThreeSpeciesData[SpeciesId.JIRACHI] = {
+-    passives: [AbilityId.PURIFYING_SALT, AbilityId.VICTORY_STAR],
++    passives: [AbilityId.COMATOSE, AbilityId.VICTORY_STAR],
+@@   generationThreeSpeciesData[SpeciesId.DEOXYS] = {
+-    passives: {
+-      0: [AbilityId.PROTEAN, AbilityId.NEUROFORCE],
+-      1: [AbilityId.ADAPTABILITY, AbilityId.PROTEAN],
+-      2: [AbilityId.REGENERATOR, AbilityId.PROTEAN],
+-      3: [AbilityId.SHADOW_SHIELD, AbilityId.PROTEAN],
+-    },
++    passives: {
++      0: [AbilityId.NEUROFORCE, AbilityId.PROTEAN],
++      1: [AbilityId.ADAPTABILITY, AbilityId.PROTEAN],
++      2: [AbilityId.REGENERATOR, AbilityId.PROTEAN],
++      3: [AbilityId.SHADOW_SHIELD, AbilityId.PROTEAN],
++    },
+*** Update File: C:/Users/Daniel/Documents/PokeRogue 2P/pokerogue-beta/src/data/balance/species/generation-04.ts
+@@   generationFourSpeciesData[SpeciesId.CHIMCHAR] = {
+-    passives: [AbilityId.DEFIANT, AbilityId.OWN_TEMPO],
++    passives: [AbilityId.DEFIANT, AbilityId.HUSTLE],
+@@   generationFourSpeciesData[SpeciesId.MONFERNO] = {
+-    passives: [AbilityId.DEFIANT, AbilityId.OWN_TEMPO],
++    passives: [AbilityId.DEFIANT, AbilityId.GORILLA_TACTICS],
+@@   generationFourSpeciesData[SpeciesId.INFERNAPE] = {
+-    passives: [AbilityId.BATTLE_BOND, AbilityId.OWN_TEMPO],
++    passives: [AbilityId.BATTLE_BOND, AbilityId.GORILLA_TACTICS],
+@@   generationFourSpeciesData[SpeciesId.BURMY] = {
+-    passives: {
+-      0: [AbilityId.STURDY, AbilityId.HONEY_GATHER],
+-      1: [AbilityId.STURDY, AbilityId.HONEY_GATHER],
+-      2: [AbilityId.STURDY, AbilityId.HONEY_GATHER],
+-    },
++    passives: {
++      0: [AbilityId.STURDY, AbilityId.WEAK_ARMOR],
++      1: [AbilityId.STURDY, AbilityId.WEAK_ARMOR],
++      2: [AbilityId.STURDY, AbilityId.WEAK_ARMOR],
++    },
+@@   generationFourSpeciesData[SpeciesId.WORMADAM] = {
+-    passives: {
+-      0: [AbilityId.STURDY, AbilityId.GRASSY_SURGE],
+-      1: [AbilityId.STURDY, AbilityId.SAND_STREAM],
+-      2: [AbilityId.STURDY, AbilityId.STEELY_SPIRIT],
+-    },
++    passives: {
++      0: [AbilityId.STURDY, AbilityId.WEAK_ARMOR],
++      1: [AbilityId.STURDY, AbilityId.WEAK_ARMOR],
++      2: [AbilityId.STURDY, AbilityId.WEAK_ARMOR],
++    },
+@@   generationFourSpeciesData[SpeciesId.MOTHIM] = {
+-    passives: [AbilityId.SPEED_BOOST, AbilityId.HONEY_GATHER],
++    passives: [AbilityId.SPEED_BOOST, AbilityId.PROTEAN],
+@@   generationFourSpeciesData[SpeciesId.BUIZEL] = {
+-    passives: [AbilityId.MOXIE, AbilityId.TECHNICIAN],
++    passives: [AbilityId.MOXIE, AbilityId.PROPELLER_TAIL],
+@@   generationFourSpeciesData[SpeciesId.FLOATZEL] = {
+-    passives: [AbilityId.MOXIE, AbilityId.TECHNICIAN],
++    passives: [AbilityId.MOXIE, AbilityId.PROPELLER_TAIL],
+@@   generationFourSpeciesData[SpeciesId.SHELLOS] = {
+-    passives: {
+-      0: [AbilityId.REGENERATOR, AbilityId.SHIELD_DUST],
+-      1: [AbilityId.REGENERATOR, AbilityId.CLEAR_BODY],
+-    },
++    passives: {
++      0: [AbilityId.REGENERATOR, AbilityId.RAIN_DISH],
++      1: [AbilityId.REGENERATOR, AbilityId.RAIN_DISH],
++    },
+@@   generationFourSpeciesData[SpeciesId.GASTRODON] = {
+-    passives: {
+-      0: [AbilityId.REGENERATOR, AbilityId.SHIELD_DUST],
+-      1: [AbilityId.REGENERATOR, AbilityId.CLEAR_BODY],
+-    },
++    passives: {
++      0: [AbilityId.REGENERATOR, AbilityId.RAIN_DISH],
++      1: [AbilityId.REGENERATOR, AbilityId.RAIN_DISH],
++    },
+@@   generationFourSpeciesData[SpeciesId.AMBIPOM] = {
+-    passives: [AbilityId.SCRAPPY, AbilityId.LONG_REACH],
++    passives: [AbilityId.SCRAPPY, AbilityId.ADAPTABILITY],
+@@   generationFourSpeciesData[SpeciesId.DRIFLOON] = {
+-    passives: [AbilityId.MAGIC_GUARD, AbilityId.CURSED_BODY],
++    passives: [AbilityId.MAGIC_GUARD, AbilityId.PICKUP],
+@@   generationFourSpeciesData[SpeciesId.DRIFBLIM] = {
+-    passives: [AbilityId.MAGIC_GUARD, AbilityId.CURSED_BODY],
++    passives: [AbilityId.MAGIC_GUARD, AbilityId.PICKUP],
+@@   generationFourSpeciesData[SpeciesId.BUNEARY] = {
+-    passives: [AbilityId.ADAPTABILITY, AbilityId.NORMALIZE],
++    passives: [AbilityId.ADAPTABILITY, AbilityId.CUTE_CHARM],
+@@   generationFourSpeciesData[SpeciesId.LOPUNNY] = {
+-    passives: {
+-      0: [AbilityId.ADAPTABILITY, AbilityId.RECKLESS],
+-      1: [AbilityId.SUPER_LUCK, AbilityId.RECKLESS],
+-    },
++    passives: {
++      0: [AbilityId.ADAPTABILITY, AbilityId.RECKLESS],
++      1: [AbilityId.LONG_REACH, AbilityId.RECKLESS],
++    },
+@@   generationFourSpeciesData[SpeciesId.GLAMEOW] = {
+-    passives: [AbilityId.PICKUP, AbilityId.TOUGH_CLAWS],
++    passives: [AbilityId.PICKUP, AbilityId.GUTS],
+@@   generationFourSpeciesData[SpeciesId.STUNKY] = {
+-    passives: [AbilityId.NEUTRALIZING_GAS, AbilityId.FUR_COAT],
++    passives: [AbilityId.NEUTRALIZING_GAS, AbilityId.FLUFFY],
+@@   generationFourSpeciesData[SpeciesId.SKUNTANK] = {
+-    passives: [AbilityId.NEUTRALIZING_GAS, AbilityId.FUR_COAT],
++    passives: [AbilityId.NEUTRALIZING_GAS, AbilityId.FLUFFY],
+@@   generationFourSpeciesData[SpeciesId.BRONZOR] = {
+-    passives: [AbilityId.MIRROR_ARMOR, AbilityId.POWER_SPOT],
++    passives: [AbilityId.MIRROR_ARMOR, AbilityId.FOREWARN],
+@@   generationFourSpeciesData[SpeciesId.GIBLE] = {
+-    passives: [AbilityId.ARENA_TRAP, AbilityId.STAKEOUT],
++    passives: [AbilityId.ARENA_TRAP, AbilityId.SAND_RUSH],
+@@   generationFourSpeciesData[SpeciesId.GABITE] = {
+-    passives: [AbilityId.ARENA_TRAP, AbilityId.STAKEOUT],
++    passives: [AbilityId.ARENA_TRAP, AbilityId.SAND_RUSH],
+@@   generationFourSpeciesData[SpeciesId.GARCHOMP] = {
+-    passives: {
+-      0: [AbilityId.ARENA_TRAP, AbilityId.STAKEOUT],
+-      1: [AbilityId.MOLD_BREAKER, AbilityId.SAND_RUSH],
+-      2: [AbilityId.INTIMIDATE, AbilityId.SAND_FORCE],
+-    },
++    passives: {
++      0: [AbilityId.ARENA_TRAP, AbilityId.SAND_RUSH],
++      1: [AbilityId.MOLD_BREAKER, AbilityId.SAND_RUSH],
++      2: [AbilityId.INTIMIDATE, AbilityId.SAND_FORCE],
++    },
+@@   generationFourSpeciesData[SpeciesId.MUNCHLAX] = {
+-    passives: [AbilityId.CHEEK_POUCH, AbilityId.FLUFFY],
++    passives: [AbilityId.CHEEK_POUCH, AbilityId.CUD_CHEW],
+@@   generationFourSpeciesData[SpeciesId.RIOLU] = {
+-    passives: [AbilityId.MINDS_EYE, AbilityId.DEFIANT],
++    passives: [AbilityId.MINDS_EYE, AbilityId.TELEPATHY],
+@@   generationFourSpeciesData[SpeciesId.LUCARIO] = {
+-    passives: {
+-      0: [AbilityId.MINDS_EYE, AbilityId.BATTLE_BOND],
+-      1: [AbilityId.MINDS_EYE, AbilityId.MOLD_BREAKER],
+-      2: [AbilityId.NEUROFORCE, AbilityId.MAGIC_GUARD],
+-    },
++    passives: {
++      0: [AbilityId.MINDS_EYE, AbilityId.TELEPATHY],
++      1: [AbilityId.SCRAPPY, AbilityId.TELEPATHY],
++      2: [AbilityId.NEUROFORCE, AbilityId.TELEPATHY],
++    },
+@@   generationFourSpeciesData[SpeciesId.HIPPOPOTAS] = {
+-    passives: [AbilityId.UNAWARE, AbilityId.SAND_RUSH],
++    passives: [AbilityId.UNAWARE, AbilityId.REGENERATOR],
+@@   generationFourSpeciesData[SpeciesId.HIPPOWDON] = {
+-    passives: [AbilityId.UNAWARE, AbilityId.SAND_RUSH],
++    passives: [AbilityId.UNAWARE, AbilityId.REGENERATOR],
+@@   generationFourSpeciesData[SpeciesId.SKORUPI] = {
+-    passives: [AbilityId.SUPER_LUCK, AbilityId.TOXIC_CHAIN],
++    passives: [AbilityId.SUPER_LUCK, AbilityId.SAND_RUSH],
+@@   generationFourSpeciesData[SpeciesId.DRAPION] = {
+-    passives: [AbilityId.SUPER_LUCK, AbilityId.TOXIC_CHAIN],
++    passives: [AbilityId.SUPER_LUCK, AbilityId.SAND_RUSH],
+@@   generationFourSpeciesData[SpeciesId.CROAGUNK] = {
+-    passives: [AbilityId.MOXIE, AbilityId.MERCILESS],
++    passives: [AbilityId.MOXIE, AbilityId.CONTRARY],
+@@   generationFourSpeciesData[SpeciesId.TOXICROAK] = {
+-    passives: [AbilityId.MOXIE, AbilityId.MERCILESS],
++    passives: [AbilityId.MOXIE, AbilityId.CONTRARY],
+@@   generationFourSpeciesData[SpeciesId.SNOVER] = {
+-    passives: [AbilityId.SLUSH_RUSH, AbilityId.FILTER],
++    passives: [AbilityId.SLUSH_RUSH, AbilityId.THICK_FAT],
+@@   generationFourSpeciesData[SpeciesId.MAGNEZONE] = {
+-    passives: [AbilityId.LEVITATE, AbilityId.SOUL_HEART],
++    passives: [AbilityId.LEVITATE, AbilityId.DOWNLOAD],
+@@   generationFourSpeciesData[SpeciesId.RHYPERIOR] = {
+-    passives: [AbilityId.FILTER, AbilityId.SAND_RUSH],
++    passives: [AbilityId.FILTER, AbilityId.STAMINA],
+@@   generationFourSpeciesData[SpeciesId.YANMEGA] = {
+-    passives: [AbilityId.SHEER_FORCE, AbilityId.COMPOUND_EYES],
++    passives: [AbilityId.COMPOUND_EYES, AbilityId.SHEER_FORCE],
+@@   generationFourSpeciesData[SpeciesId.GLISCOR] = {
+-    passives: [AbilityId.TOXIC_BOOST, AbilityId.WIND_RIDER],
++    passives: [AbilityId.TOXIC_BOOST, AbilityId.AERILATE],
+@@   generationFourSpeciesData[SpeciesId.PORYGON_Z] = {
+-    passives: [AbilityId.PROTEAN, AbilityId.MOTOR_DRIVE],
++    passives: [AbilityId.PROTEAN, AbilityId.QUARK_DRIVE],
+@@   generationFourSpeciesData[SpeciesId.GALLADE] = {
+-    passives: {
+-      0: [AbilityId.NEUROFORCE, AbilityId.DEFIANT],
+-      1: [AbilityId.SHARPNESS, AbilityId.INTREPID_SWORD],
+-    },
++    passives: {
++      0: [AbilityId.NEUROFORCE, AbilityId.FRIEND_GUARD],
++      1: [AbilityId.SHARPNESS, AbilityId.FRIEND_GUARD],
++    },
+@@   generationFourSpeciesData[SpeciesId.ROTOM] = {
+-    passives: {
+-      0: [AbilityId.HADRON_ENGINE, AbilityId.PROTEAN],
+-      1: [AbilityId.HADRON_ENGINE, AbilityId.WELL_BAKED_BODY],
+-      2: [AbilityId.HADRON_ENGINE, AbilityId.WATER_ABSORB],
+-      3: [AbilityId.HADRON_ENGINE, AbilityId.FILTER],
+-      4: [AbilityId.HADRON_ENGINE, AbilityId.SPEED_BOOST],
+-      5: [AbilityId.HADRON_ENGINE, AbilityId.MOLD_BREAKER],
+-    },
++    passives: {
++      0: [AbilityId.HADRON_ENGINE, AbilityId.ADAPTABILITY],
++      1: [AbilityId.HADRON_ENGINE, AbilityId.WELL_BAKED_BODY],
++      2: [AbilityId.HADRON_ENGINE, AbilityId.WATER_ABSORB],
++      3: [AbilityId.HADRON_ENGINE, AbilityId.REFRIGERATE],
++      4: [AbilityId.HADRON_ENGINE, AbilityId.SPEED_BOOST],
++      5: [AbilityId.HADRON_ENGINE, AbilityId.MOLD_BREAKER],
++    },
+@@   generationFourSpeciesData[SpeciesId.UXIE] = {
+-    passives: [AbilityId.MAGIC_BOUNCE, AbilityId.AURA_GUARD],
++    passives: [AbilityId.AURA_GUARD, AbilityId.ILLUSION],
+@@   generationFourSpeciesData[SpeciesId.MESPRIT] = {
+-    passives: [AbilityId.MOODY, AbilityId.SOUL_HEART],
++    passives: [AbilityId.MOODY, AbilityId.PIXILATE],
+@@   generationFourSpeciesData[SpeciesId.AZELF] = {
+-    passives: [AbilityId.NEUROFORCE, AbilityId.POWER_SPOT],
++    passives: [AbilityId.NEUROFORCE, AbilityId.VICTORY_STAR],
+@@   generationFourSpeciesData[SpeciesId.DIALGA] = {
+-    passives: {
+-      0: [AbilityId.BERSERK, AbilityId.SPEED_BOOST],
+-      1: [AbilityId.BERSERK, AbilityId.SPEED_BOOST],
+-    },
++    passives: {
++      0: [AbilityId.BERSERK, AbilityId.LEVITATE],
++      1: [AbilityId.BERSERK, AbilityId.LEVITATE],
++    },
+@@   generationFourSpeciesData[SpeciesId.PALKIA] = {
+-    passives: {
+-      0: AbilityId.BERSERK,
+-      1: AbilityId.BERSERK,
+-    },
++    passives: {
++      0: [AbilityId.BERSERK, AbilityId.LEVITATE],
++      1: [AbilityId.BERSERK, AbilityId.LEVITATE],
++    },
+@@   generationFourSpeciesData[SpeciesId.GIRATINA] = {
+-    passives: {
+-      0: [AbilityId.SHADOW_SHIELD, AbilityId.SHADOW_TAG],
+-      1: [AbilityId.SHADOW_SHIELD, AbilityId.SHADOW_TAG],
+-    },
++    passives: {
++      0: [AbilityId.SHADOW_SHIELD, AbilityId.TOUGH_CLAWS],
++      1: [AbilityId.SHADOW_SHIELD, AbilityId.TOUGH_CLAWS],
++    },
+@@   generationFourSpeciesData[SpeciesId.PHIONE] = {
+-    passives: [AbilityId.SIMPLE, AbilityId.STORM_DRAIN],
++    passives: [AbilityId.SIMPLE, AbilityId.SOUL_HEART],
+@@   generationFourSpeciesData[SpeciesId.MANAPHY] = {
+-    passives: [AbilityId.PRIMORDIAL_SEA, AbilityId.WATER_ABSORB],
++    passives: [AbilityId.PRIMORDIAL_SEA, AbilityId.FRIEND_GUARD],
+@@   generationFourSpeciesData[SpeciesId.SHAYMIN] = {
+-    passives: {
+-      0: [AbilityId.GRASSY_SURGE, AbilityId.WIND_RIDER],
+-      1: [AbilityId.DELTA_STREAM, AbilityId.WIND_RIDER],
+-    },
++    passives: {
++      0: [AbilityId.GRASSY_SURGE, AbilityId.POISON_HEAL],
++      1: [AbilityId.DELTA_STREAM, AbilityId.POISON_HEAL],
++    },
+@@   generationFourSpeciesData[SpeciesId.ARCEUS] = {
+-    passives: {
+-      0: [AbilityId.ADAPTABILITY, AbilityId.TRACE],
+-      1: [AbilityId.ADAPTABILITY, AbilityId.MINDS_EYE],
+-      2: [AbilityId.ADAPTABILITY, AbilityId.DELTA_STREAM],
+-      3: [AbilityId.ADAPTABILITY, AbilityId.TOXIC_CHAIN],
+-      4: [AbilityId.ADAPTABILITY, AbilityId.TERAFORM_ZERO],
+-      5: [AbilityId.ADAPTABILITY, AbilityId.SOLID_ROCK],
+-      6: [AbilityId.ADAPTABILITY, AbilityId.TINTED_LENS],
+-      7: [AbilityId.ADAPTABILITY, AbilityId.SHADOW_TAG],
+-      8: [AbilityId.ADAPTABILITY, AbilityId.STEELY_SPIRIT],
+-      9: [AbilityId.ADAPTABILITY, AbilityId.TURBOBLAZE],
+-      10: [AbilityId.ADAPTABILITY, AbilityId.PRIMORDIAL_SEA],
+-      11: [AbilityId.ADAPTABILITY, AbilityId.HARVEST],
+-      12: [AbilityId.ADAPTABILITY, AbilityId.TERAVOLT],
+-      13: [AbilityId.ADAPTABILITY, AbilityId.NEUROFORCE],
+-      14: [AbilityId.ADAPTABILITY, AbilityId.PRISM_ARMOR],
+-      15: [AbilityId.ADAPTABILITY, AbilityId.MULTISCALE],
+-      16: [AbilityId.ADAPTABILITY, AbilityId.DARK_AURA],
+-      17: [AbilityId.ADAPTABILITY, AbilityId.FAIRY_AURA],
+-    },
++    passives: {
++      0: [AbilityId.ADAPTABILITY, AbilityId.MINDS_EYE],
++      1: [AbilityId.ADAPTABILITY, AbilityId.STAMINA],
++      2: [AbilityId.ADAPTABILITY, AbilityId.DELTA_STREAM],
++      3: [AbilityId.ADAPTABILITY, AbilityId.TOXIC_CHAIN],
++      4: [AbilityId.ADAPTABILITY, AbilityId.VESSEL_OF_RUIN],
++      5: [AbilityId.ADAPTABILITY, AbilityId.SAND_STREAM],
++      6: [AbilityId.ADAPTABILITY, AbilityId.UNNERVE],
++      7: [AbilityId.ADAPTABILITY, AbilityId.SUPREME_OVERLORD],
++      8: [AbilityId.ADAPTABILITY, AbilityId.STEELY_SPIRIT],
++      9: [AbilityId.ADAPTABILITY, AbilityId.DESOLATE_LAND],
++      10: [AbilityId.ADAPTABILITY, AbilityId.PRIMORDIAL_SEA],
++      11: [AbilityId.ADAPTABILITY, AbilityId.GRASSY_SURGE],
++      12: [AbilityId.ADAPTABILITY, AbilityId.HADRON_ENGINE],
++      13: [AbilityId.ADAPTABILITY, AbilityId.NEUROFORCE],
++      14: [AbilityId.ADAPTABILITY, AbilityId.SNOW_WARNING],
++      15: [AbilityId.ADAPTABILITY, AbilityId.DRAGONS_MAW],
++      16: [AbilityId.ADAPTABILITY, AbilityId.DARK_AURA],
++      17: [AbilityId.ADAPTABILITY, AbilityId.FAIRY_AURA],
++      18: [AbilityId.ADAPTABILITY, AbilityId.TRACE],
++    },
+*** Update File: C:/Users/Daniel/Documents/PokeRogue 2P/pokerogue-beta/src/data/balance/species/generation-05.ts
+@@   generationFiveSpeciesData[SpeciesId.VICTINI] = {
+-    passives: [AbilityId.SERENE_GRACE, AbilityId.FIRE_MANE],
++    passives: [AbilityId.SERENE_GRACE, AbilityId.POWER_SPOT],
+@@   generationFiveSpeciesData[SpeciesId.SNIVY] = {
+-    passives: AbilityId.MULTISCALE,
++    passives: [AbilityId.MULTISCALE, AbilityId.INTIMIDATE],
+@@   generationFiveSpeciesData[SpeciesId.SERVINE] = {
+-    passives: AbilityId.MULTISCALE,
++    passives: [AbilityId.MULTISCALE, AbilityId.INTIMIDATE],
+@@   generationFiveSpeciesData[SpeciesId.SERPERIOR] = {
+-    passives: [AbilityId.MULTISCALE, AbilityId.SUPREME_OVERLORD],
++    passives: [AbilityId.MULTISCALE, AbilityId.INTIMIDATE],
+@@   generationFiveSpeciesData[SpeciesId.TEPIG] = {
+-    passives: [AbilityId.GLUTTONY, AbilityId.ANGER_POINT],
++    passives: [AbilityId.GLUTTONY, AbilityId.WHITE_SMOKE],
+@@   generationFiveSpeciesData[SpeciesId.PIGNITE] = {
+-    passives: [AbilityId.ROCK_HEAD, AbilityId.SCRAPPY],
++    passives: [AbilityId.ROCK_HEAD, AbilityId.IRON_FIST],
+@@   generationFiveSpeciesData[SpeciesId.EMBOAR] = {
+-    passives: {
+-      0: [AbilityId.ROCK_HEAD, AbilityId.SCRAPPY],
+-      1: [AbilityId.MAGIC_GUARD, AbilityId.FIRE_MANE],
+-    },
++    passives: {
++      0: [AbilityId.ROCK_HEAD, AbilityId.IRON_FIST],
++      1: [AbilityId.MAGIC_GUARD, AbilityId.FIRE_MANE],
++    },
+@@   generationFiveSpeciesData[SpeciesId.OSHAWOTT] = {
+-    passives: [AbilityId.MOLD_BREAKER, AbilityId.TECHNICIAN],
++    passives: [AbilityId.MOLD_BREAKER, AbilityId.HYPER_CUTTER],
+@@   generationFiveSpeciesData[SpeciesId.DEWOTT] = {
+-    passives: [AbilityId.MOLD_BREAKER, AbilityId.TECHNICIAN],
++    passives: [AbilityId.MOLD_BREAKER, AbilityId.HYPER_CUTTER],
+@@   generationFiveSpeciesData[SpeciesId.PATRAT] = {
+-    passives: [AbilityId.NO_GUARD, AbilityId.ARENA_TRAP],
++    passives: [AbilityId.NO_GUARD, AbilityId.ADAPTABILITY],
+@@   generationFiveSpeciesData[SpeciesId.WATCHOG] = {
+-    passives: [AbilityId.NO_GUARD, AbilityId.ARENA_TRAP],
++    passives: [AbilityId.NO_GUARD, AbilityId.ADAPTABILITY],
+@@   generationFiveSpeciesData[SpeciesId.PIDOVE] = {
+-    passives: [AbilityId.SNIPER, AbilityId.SERENE_GRACE],
++    passives: [AbilityId.SNIPER, AbilityId.WIND_RIDER],
+@@   generationFiveSpeciesData[SpeciesId.TRANQUILL] = {
+-    passives: [AbilityId.SNIPER, AbilityId.SERENE_GRACE],
++    passives: [AbilityId.SNIPER, AbilityId.WIND_RIDER],
+@@   generationFiveSpeciesData[SpeciesId.UNFEZANT] = {
+-    passives: [AbilityId.SNIPER, AbilityId.SERENE_GRACE],
++    passives: [AbilityId.SNIPER, AbilityId.WIND_RIDER],
+@@   generationFiveSpeciesData[SpeciesId.BLITZLE] = {
+-    passives: [AbilityId.ELECTRIC_SURGE, AbilityId.RECKLESS],
++    passives: [AbilityId.ELECTRIC_SURGE, AbilityId.TECHNICIAN],
+@@   generationFiveSpeciesData[SpeciesId.ROGGENROLA] = {
+-    passives: [AbilityId.SOLID_ROCK, AbilityId.SHIELD_DUST],
++    passives: [AbilityId.SOLID_ROCK, AbilityId.PURIFYING_SALT],
+@@   generationFiveSpeciesData[SpeciesId.BOLDORE] = {
+-    passives: [AbilityId.SOLID_ROCK, AbilityId.SHIELD_DUST],
++    passives: [AbilityId.SOLID_ROCK, AbilityId.PURIFYING_SALT],
+@@   generationFiveSpeciesData[SpeciesId.GIGALITH] = {
+-    passives: [AbilityId.SOLID_ROCK, AbilityId.SHIELD_DUST],
++    passives: [AbilityId.SOLID_ROCK, AbilityId.PURIFYING_SALT],
+@@   generationFiveSpeciesData[SpeciesId.WOOBAT] = {
+-    passives: AbilityId.OPPORTUNIST,
++    passives: [AbilityId.OPPORTUNIST, AbilityId.SOUNDPROOF],
+@@   generationFiveSpeciesData[SpeciesId.SWOOBAT] = {
+-    passives: AbilityId.OPPORTUNIST,
++    passives: [AbilityId.OPPORTUNIST, AbilityId.SOUNDPROOF],
+@@   generationFiveSpeciesData[SpeciesId.DRILBUR] = {
+-    passives: [AbilityId.STURDY, AbilityId.STEELWORKER],
++    passives: [AbilityId.STURDY, AbilityId.HYPER_CUTTER],
+@@   generationFiveSpeciesData[SpeciesId.EXCADRILL] = {
+-    passives: {
+-      0: [AbilityId.STURDY, AbilityId.UNBURDEN],
+-      1: [AbilityId.MOLD_BREAKER, AbilityId.UNBURDEN],
+-    },
++    passives: {
++      0: [AbilityId.STURDY, AbilityId.STEELWORKER],
++      1: [AbilityId.MOLD_BREAKER, AbilityId.STEELWORKER],
++    },
+@@   generationFiveSpeciesData[SpeciesId.AUDINO] = {
+-    passives: {
+-      0: [AbilityId.FRIEND_GUARD, AbilityId.HOSPITALITY],
+-      1: [AbilityId.FAIRY_AURA, AbilityId.FUR_COAT],
+-    },
++    passives: {
++      0: [AbilityId.FRIEND_GUARD, AbilityId.HOSPITALITY],
++      1: [AbilityId.FAIRY_AURA, AbilityId.AURA_GUARD],
++    },
+@@   generationFiveSpeciesData[SpeciesId.TIMBURR] = {
+-    passives: [AbilityId.ROCKY_PAYLOAD, AbilityId.SCRAPPY],
++    passives: [AbilityId.ROCKY_PAYLOAD, AbilityId.LONG_REACH],
+@@   generationFiveSpeciesData[SpeciesId.GURDURR] = {
+-    passives: [AbilityId.ROCKY_PAYLOAD, AbilityId.SCRAPPY],
++    passives: [AbilityId.ROCKY_PAYLOAD, AbilityId.LONG_REACH],
+@@   generationFiveSpeciesData[SpeciesId.CONKELDURR] = {
+-    passives: [AbilityId.ROCKY_PAYLOAD, AbilityId.SCRAPPY],
++    passives: [AbilityId.ROCKY_PAYLOAD, AbilityId.LONG_REACH],
+@@   generationFiveSpeciesData[SpeciesId.SAWK] = {
+-    passives: AbilityId.SCRAPPY,
++    passives: [AbilityId.SCRAPPY, AbilityId.IRON_FIST],
+@@   generationFiveSpeciesData[SpeciesId.SEWADDLE] = {
+-    passives: [AbilityId.SHIELD_DUST, AbilityId.TINTED_LENS],
++    passives: [AbilityId.SHIELD_DUST, AbilityId.FLOWER_GIFT],
+@@   generationFiveSpeciesData[SpeciesId.SWADLOON] = {
+-    passives: [AbilityId.SHIELD_DUST, AbilityId.TINTED_LENS],
++    passives: [AbilityId.SHIELD_DUST, AbilityId.FLOWER_GIFT],
+@@   generationFiveSpeciesData[SpeciesId.LEAVANNY] = {
+-    passives: [AbilityId.SHARPNESS, AbilityId.TINTED_LENS],
++    passives: [AbilityId.SHARPNESS, AbilityId.FLOWER_GIFT],
+@@   generationFiveSpeciesData[SpeciesId.VENIPEDE] = {
+-    passives: [AbilityId.STAMINA, AbilityId.TOUGH_CLAWS],
++    passives: [AbilityId.STAMINA, AbilityId.POISON_TOUCH],
+@@   generationFiveSpeciesData[SpeciesId.WHIRLIPEDE] = {
+-    passives: [AbilityId.STAMINA, AbilityId.TOUGH_CLAWS],
++    passives: [AbilityId.STAMINA, AbilityId.POISON_TOUCH],
+@@   generationFiveSpeciesData[SpeciesId.SCOLIPEDE] = {
+-    passives: {
+-      0: [AbilityId.STAMINA, AbilityId.TOUGH_CLAWS],
+-      1: [AbilityId.SPEED_BOOST, AbilityId.TOUGH_CLAWS],
+-    },
++    passives: {
++      0: [AbilityId.STAMINA, AbilityId.POISON_TOUCH],
++      1: [AbilityId.SPEED_BOOST, AbilityId.TINTED_LENS],
++    },
+@@   generationFiveSpeciesData[SpeciesId.BASCULIN] = {
+-    passives: {
+-      0: AbilityId.MOXIE,
+-      1: AbilityId.MOXIE,
+-    },
++    passives: {
++      0: [AbilityId.MOXIE, AbilityId.MOODY],
++      1: [AbilityId.MOXIE, AbilityId.MOODY],
++    },
+@@   generationFiveSpeciesData[SpeciesId.DARUMAKA] = {
+-    passives: [AbilityId.GORILLA_TACTICS, AbilityId.TURBOBLAZE],
++    passives: [AbilityId.GORILLA_TACTICS, AbilityId.FLAME_BODY],
+@@   generationFiveSpeciesData[SpeciesId.DARMANITAN] = {
+-    passives: {
+-      0: [AbilityId.GORILLA_TACTICS, AbilityId.TURBOBLAZE],
+-      1: [AbilityId.PSYCHIC_SURGE, AbilityId.TURBOBLAZE],
+-    },
++    passives: {
++      0: [AbilityId.GORILLA_TACTICS, AbilityId.MAGIC_GUARD],
++      1: [AbilityId.PSYCHIC_SURGE, AbilityId.SHEER_FORCE],
++    },
+@@   generationFiveSpeciesData[SpeciesId.DWEBBLE] = {
+-    passives: [AbilityId.ROCKY_PAYLOAD, AbilityId.UNBURDEN],
++    passives: [AbilityId.ROCKY_PAYLOAD, AbilityId.STAMINA],
+@@   generationFiveSpeciesData[SpeciesId.CRUSTLE] = {
+-    passives: [AbilityId.ROCKY_PAYLOAD, AbilityId.UNBURDEN],
++    passives: [AbilityId.ROCKY_PAYLOAD, AbilityId.STAMINA],
+@@   generationFiveSpeciesData[SpeciesId.SCRAGGY] = {
+-    passives: AbilityId.UNBURDEN,
++    passives: [AbilityId.UNBURDEN, AbilityId.PICKPOCKET],
+@@   generationFiveSpeciesData[SpeciesId.SCRAFTY] = {
+-    passives: {
+-      0: AbilityId.UNBURDEN,
+-      1: AbilityId.MOXIE,
+-    },
++    passives: {
++      0: [AbilityId.UNBURDEN, AbilityId.PICKPOCKET],
++      1: [AbilityId.MOXIE, AbilityId.PICKPOCKET],
++    },
+@@   generationFiveSpeciesData[SpeciesId.ZORUA] = {
+-    passives: [AbilityId.ADAPTABILITY, AbilityId.MAGICIAN],
++    passives: [AbilityId.ADAPTABILITY, AbilityId.TOUGH_CLAWS],
+@@   generationFiveSpeciesData[SpeciesId.ZOROARK] = {
+-    passives: [AbilityId.ADAPTABILITY, AbilityId.MAGICIAN],
++    passives: [AbilityId.ADAPTABILITY, AbilityId.TOUGH_CLAWS],
+@@   generationFiveSpeciesData[SpeciesId.MINCCINO] = {
+-    passives: AbilityId.FUR_COAT,
++    passives: [AbilityId.FUR_COAT, AbilityId.PICKUP],
+@@   generationFiveSpeciesData[SpeciesId.CINCCINO] = {
+-    passives: AbilityId.FUR_COAT,
++    passives: [AbilityId.FUR_COAT, AbilityId.PICKUP],
+@@   generationFiveSpeciesData[SpeciesId.SOLOSIS] = {
+-    passives: [AbilityId.PSYCHIC_SURGE, AbilityId.CLEAR_BODY],
++    passives: [AbilityId.PSYCHIC_SURGE, AbilityId.GOOEY],
+@@   generationFiveSpeciesData[SpeciesId.DUOSION] = {
+-    passives: [AbilityId.PSYCHIC_SURGE, AbilityId.CLEAR_BODY],
++    passives: [AbilityId.PSYCHIC_SURGE, AbilityId.GOOEY],
+@@   generationFiveSpeciesData[SpeciesId.REUNICLUS] = {
+-    passives: [AbilityId.PSYCHIC_SURGE, AbilityId.CLEAR_BODY],
++    passives: [AbilityId.PSYCHIC_SURGE, AbilityId.PURE_POWER],
+@@   generationFiveSpeciesData[SpeciesId.DUCKLETT] = {
+-    passives: [AbilityId.DRIZZLE, AbilityId.SWIFT_SWIM],
++    passives: [AbilityId.DRIZZLE, AbilityId.PICKUP],
+@@   generationFiveSpeciesData[SpeciesId.SWANNA] = {
+-    passives: [AbilityId.DRIZZLE, AbilityId.SWIFT_SWIM],
++    passives: [AbilityId.DRIZZLE, AbilityId.DANCER],
+@@   generationFiveSpeciesData[SpeciesId.VANILLUXE] = {
+-    passives: [AbilityId.SLUSH_RUSH, AbilityId.SNOW_CLOAK],
++    passives: [AbilityId.SLUSH_RUSH, AbilityId.STURDY],
+@@   generationFiveSpeciesData[SpeciesId.DEERLING] = {
+-    passives: {
+-      0: AbilityId.FLOWER_VEIL,
+-      1: AbilityId.CUD_CHEW,
+-      2: AbilityId.HARVEST,
+-      3: AbilityId.FUR_COAT,
+-    },
++    passives: {
++      0: [AbilityId.FLOWER_VEIL, AbilityId.FLOWER_GIFT],
++      1: [AbilityId.CUD_CHEW, AbilityId.GRASS_PELT],
++      2: [AbilityId.HARVEST, AbilityId.MOXIE],
++      3: [AbilityId.FUR_COAT, AbilityId.SNOW_WARNING],
++    },
+@@   generationFiveSpeciesData[SpeciesId.SAWSBUCK] = {
+-    passives: {
+-      0: AbilityId.FLOWER_VEIL,
+-      1: AbilityId.CUD_CHEW,
+-      2: AbilityId.HARVEST,
+-      3: AbilityId.FUR_COAT,
+-    },
++    passives: {
++      0: [AbilityId.FLOWER_VEIL, AbilityId.FLOWER_GIFT],
++      1: [AbilityId.CUD_CHEW, AbilityId.GRASS_PELT],
++      2: [AbilityId.HARVEST, AbilityId.MOXIE],
++      3: [AbilityId.FUR_COAT, AbilityId.SNOW_WARNING],
++    },
+@@   generationFiveSpeciesData[SpeciesId.EMOLGA] = {
+-    passives: [AbilityId.SERENE_GRACE, AbilityId.WIND_POWER],
++    passives: [AbilityId.SERENE_GRACE, AbilityId.FLUFFY],
+@@   generationFiveSpeciesData[SpeciesId.ESCAVALIER] = {
+-    passives: [AbilityId.QUICK_DRAW, AbilityId.SHIELD_DUST],
++    passives: [AbilityId.QUICK_DRAW, AbilityId.MIRROR_ARMOR],
+@@   generationFiveSpeciesData[SpeciesId.FOONGUS] = {
+-    passives: AbilityId.MYCELIUM_MIGHT,
++    passives: [AbilityId.CURIOUS_MEDICINE, AbilityId.MYCELIUM_MIGHT],
+@@   generationFiveSpeciesData[SpeciesId.AMOONGUSS] = {
+-    passives: AbilityId.THICK_FAT,
++    passives: [AbilityId.THICK_FAT, AbilityId.MYCELIUM_MIGHT],
+@@   generationFiveSpeciesData[SpeciesId.FRILLISH] = {
+-    passives: [AbilityId.POISON_HEAL, AbilityId.SHADOW_SHIELD],
++    passives: [AbilityId.POISON_HEAL, AbilityId.POISON_POINT],
+@@   generationFiveSpeciesData[SpeciesId.JELLICENT] = {
+-    passives: [AbilityId.POISON_HEAL, AbilityId.SHADOW_SHIELD],
++    passives: [AbilityId.POISON_HEAL, AbilityId.WATER_BUBBLE],
+@@   generationFiveSpeciesData[SpeciesId.ALOMOMOLA] = {
+-    passives: AbilityId.MULTISCALE,
++    passives: [AbilityId.MULTISCALE, AbilityId.SERENE_GRACE],
+@@   generationFiveSpeciesData[SpeciesId.JOLTIK] = {
+-    passives: AbilityId.TRANSISTOR,
++    passives: [AbilityId.TRANSISTOR, AbilityId.VOLT_ABSORB],
+@@   generationFiveSpeciesData[SpeciesId.GALVANTULA] = {
+-    passives: AbilityId.TRANSISTOR,
++    passives: [AbilityId.TRANSISTOR, AbilityId.VOLT_ABSORB],
+@@   generationFiveSpeciesData[SpeciesId.FERROSEED] = {
+-    passives: AbilityId.ROUGH_SKIN,
++    passives: [AbilityId.ROUGH_SKIN, AbilityId.BULLETPROOF],
+@@   generationFiveSpeciesData[SpeciesId.FERROTHORN] = {
+-    passives: AbilityId.ROUGH_SKIN,
++    passives: [AbilityId.ROUGH_SKIN, AbilityId.BULLETPROOF],
+@@   generationFiveSpeciesData[SpeciesId.ELGYEM] = {
+-    passives: AbilityId.BEADS_OF_RUIN,
++    passives: [AbilityId.BEADS_OF_RUIN, AbilityId.PSYCHIC_SURGE],
+@@   generationFiveSpeciesData[SpeciesId.BEHEEYEM] = {
+-    passives: AbilityId.BEADS_OF_RUIN,
++    passives: [AbilityId.BEADS_OF_RUIN, AbilityId.PSYCHIC_SURGE],
+@@   generationFiveSpeciesData[SpeciesId.AXEW] = {
+-    passives: [AbilityId.SHARPNESS, AbilityId.HYPER_CUTTER],
++    passives: [AbilityId.SHARPNESS, AbilityId.MOXIE],
+@@   generationFiveSpeciesData[SpeciesId.FRAXURE] = {
+-    passives: [AbilityId.SHARPNESS, AbilityId.ARMOR_TAIL],
++    passives: [AbilityId.SHARPNESS, AbilityId.MOXIE],
+@@   generationFiveSpeciesData[SpeciesId.HAXORUS] = {
+-    passives: [AbilityId.SHARPNESS, AbilityId.ARMOR_TAIL],
++    passives: [AbilityId.SHARPNESS, AbilityId.BEAST_BOOST],
+@@   generationFiveSpeciesData[SpeciesId.CRYOGONAL] = {
+-    passives: [AbilityId.SNOW_WARNING, AbilityId.ICE_FACE],
++    passives: [AbilityId.SNOW_WARNING, AbilityId.HEATPROOF],
+@@   generationFiveSpeciesData[SpeciesId.SHELMET] = {
+-    passives: AbilityId.STAMINA,
++    passives: [AbilityId.STAMINA, AbilityId.STURDY],
+@@   generationFiveSpeciesData[SpeciesId.MIENFOO] = {
+-    passives: AbilityId.NO_GUARD,
++    passives: [AbilityId.NO_GUARD, AbilityId.SCRAPPY],
+@@   generationFiveSpeciesData[SpeciesId.MIENSHAO] = {
+-    passives: AbilityId.NO_GUARD,
++    passives: [AbilityId.NO_GUARD, AbilityId.SCRAPPY],
+@@   generationFiveSpeciesData[SpeciesId.GOLETT] = {
+-    passives: AbilityId.SHADOW_SHIELD,
++    passives: [AbilityId.SHADOW_SHIELD, AbilityId.SOLID_ROCK],
+@@   generationFiveSpeciesData[SpeciesId.GOLURK] = {
+-    passives: {
+-      0: AbilityId.SHADOW_SHIELD,
+-      1: AbilityId.SHADOW_SHIELD,
+-    },
++    passives: {
++      0: [AbilityId.SHADOW_SHIELD, AbilityId.SOLID_ROCK],
++      1: [AbilityId.SHADOW_SHIELD, AbilityId.IRON_FIST],
++    },
+@@   generationFiveSpeciesData[SpeciesId.PAWNIARD] = {
+-    passives: [AbilityId.SWORD_OF_RUIN, AbilityId.DARK_AURA],
++    passives: [AbilityId.SWORD_OF_RUIN, AbilityId.SHARPNESS],
+@@   generationFiveSpeciesData[SpeciesId.BISHARP] = {
+-    passives: [AbilityId.SWORD_OF_RUIN, AbilityId.DARK_AURA],
++    passives: [AbilityId.SWORD_OF_RUIN, AbilityId.SHARPNESS],
+@@   generationFiveSpeciesData[SpeciesId.HEATMOR] = {
+-    passives: [AbilityId.SPICY_SPRAY, AbilityId.MOLD_BREAKER],
++    passives: [AbilityId.SPICY_SPRAY, AbilityId.FIRE_MANE],
+@@   generationFiveSpeciesData[SpeciesId.DEINO] = {
+-    passives: [AbilityId.NO_GUARD, AbilityId.STRONG_JAW],
++    passives: [AbilityId.SHEER_FORCE, AbilityId.DARK_AURA],
+@@   generationFiveSpeciesData[SpeciesId.ZWEILOUS] = {
+-    passives: [AbilityId.NO_GUARD, AbilityId.STRONG_JAW],
++    passives: [AbilityId.SHEER_FORCE, AbilityId.DARK_AURA],
+@@   generationFiveSpeciesData[SpeciesId.LARVESTA] = {
+-    passives: [AbilityId.FLASH_FIRE, AbilityId.COMPOUND_EYES],
++    passives: [AbilityId.FLASH_FIRE, AbilityId.TECHNICIAN],
+@@   generationFiveSpeciesData[SpeciesId.TERRAKION] = {
+-    passives: [AbilityId.ROCKY_PAYLOAD, AbilityId.ROCK_HEAD],
++    passives: [AbilityId.ROCKY_PAYLOAD, AbilityId.MOLD_BREAKER],
+@@   generationFiveSpeciesData[SpeciesId.VIRIZION] = {
+-    passives: [AbilityId.SHARPNESS, AbilityId.SEED_SOWER],
++    passives: [AbilityId.SHARPNESS, AbilityId.TRIAGE],
+@@   generationFiveSpeciesData[SpeciesId.KYUREM] = {
+-    passives: {
+-      0: [AbilityId.SNOW_WARNING, AbilityId.MOLD_BREAKER],
+-      1: [AbilityId.HADRON_ENGINE, AbilityId.SNOW_WARNING],
+-      2: [AbilityId.ORICHALCUM_PULSE, AbilityId.SNOW_WARNING],
+-    },
++    passives: {
++      0: [AbilityId.SNOW_WARNING, AbilityId.MOLD_BREAKER],
++      1: [AbilityId.SNOW_WARNING, AbilityId.TRANSISTOR],
++      2: [AbilityId.SNOW_WARNING, AbilityId.FIRE_MANE],
++    },
+@@   generationFiveSpeciesData[SpeciesId.KELDEO] = {
+-    passives: {
+-      0: [AbilityId.GRIM_NEIGH, AbilityId.SERENE_GRACE],
+-      1: [AbilityId.GRIM_NEIGH, AbilityId.SHEER_FORCE],
+-    },
++    passives: {
++      0: [AbilityId.GRIM_NEIGH, AbilityId.NO_GUARD],
++      1: [AbilityId.GRIM_NEIGH, AbilityId.AURA_GUARD],
++    },
+@@   generationFiveSpeciesData[SpeciesId.MELOETTA] = {
+-    passives: {
+-      0: [AbilityId.PUNK_ROCK, AbilityId.DANCER],
+-      1: [AbilityId.SCRAPPY, AbilityId.DANCER],
+-    },
++    passives: {
++      0: [AbilityId.PUNK_ROCK, AbilityId.MINDS_EYE],
++      1: [AbilityId.SCRAPPY, AbilityId.DANCER],
++    },
+*** Update File: C:/Users/Daniel/Documents/PokeRogue 2P/pokerogue-beta/src/data/balance/species/generation-06.ts
+@@   generationSixSpeciesData[SpeciesId.CHESPIN] = {
+-    passives: AbilityId.ROUGH_SKIN,
++    passives: [AbilityId.ROUGH_SKIN, AbilityId.FRIEND_GUARD],
+@@   generationSixSpeciesData[SpeciesId.QUILLADIN] = {
+-    passives: AbilityId.ROUGH_SKIN,
++    passives: [AbilityId.ROUGH_SKIN, AbilityId.FRIEND_GUARD],
+@@   generationSixSpeciesData[SpeciesId.CHESNAUGHT] = {
+-    passives: {
+-      0: AbilityId.ROUGH_SKIN,
+-      1: AbilityId.ROUGH_SKIN,
+-    },
++    passives: {
++      0: [AbilityId.ROUGH_SKIN, AbilityId.FRIEND_GUARD],
++      1: [AbilityId.ROUGH_SKIN, AbilityId.FRIEND_GUARD],
++    },
+@@   generationSixSpeciesData[SpeciesId.FENNEKIN] = {
+-    passives: AbilityId.NEUROFORCE,
++    passives: [AbilityId.NEUROFORCE, AbilityId.DAZZLING],
+@@   generationSixSpeciesData[SpeciesId.BRAIXEN] = {
+-    passives: AbilityId.NEUROFORCE,
++    passives: [AbilityId.NEUROFORCE, AbilityId.DAZZLING],
+@@   generationSixSpeciesData[SpeciesId.DELPHOX] = {
+-    passives: {
+-      0: AbilityId.NEUROFORCE,
+-      1: AbilityId.MAGICIAN,
+-    },
++    passives: {
++      0: [AbilityId.NEUROFORCE, AbilityId.DAZZLING],
++      1: [AbilityId.MAGICIAN, AbilityId.DAZZLING],
++    },
+@@   generationSixSpeciesData[SpeciesId.FROAKIE] = {
+-    passives: [AbilityId.STAKEOUT, AbilityId.DRY_SKIN],
++    passives: [AbilityId.STAKEOUT, AbilityId.OPPORTUNIST],
+@@   generationSixSpeciesData[SpeciesId.FROGADIER] = {
+-    passives: [AbilityId.STAKEOUT, AbilityId.DRY_SKIN],
++    passives: [AbilityId.STAKEOUT, AbilityId.OPPORTUNIST],
+@@   generationSixSpeciesData[SpeciesId.GRENINJA] = {
+-    passives: {
+-      0: [AbilityId.STAKEOUT, AbilityId.DRY_SKIN],
+-      1: [AbilityId.LEVITATE, AbilityId.OPPORTUNIST],
+-    },
++    passives: {
++      0: [AbilityId.STAKEOUT, AbilityId.OPPORTUNIST],
++      1: [AbilityId.LEVITATE, AbilityId.OPPORTUNIST],
++    },
+@@   generationSixSpeciesData[SpeciesId.BUNNELBY] = {
+-    passives: [AbilityId.INNER_FOCUS, AbilityId.SCRAPPY],
++    passives: [AbilityId.INNER_FOCUS, AbilityId.MOLD_BREAKER],
+@@   generationSixSpeciesData[SpeciesId.DIGGERSBY] = {
+-    passives: [AbilityId.THICK_FAT, AbilityId.SCRAPPY],
++    passives: [AbilityId.THICK_FAT, AbilityId.MOLD_BREAKER],
+@@   generationSixSpeciesData[SpeciesId.FLETCHLING] = {
+-    passives: [AbilityId.FLAME_BODY, AbilityId.TOUGH_CLAWS],
++    passives: [AbilityId.FLAME_BODY, AbilityId.KEEN_EYE],
+@@   generationSixSpeciesData[SpeciesId.SCATTERBUG] = {
+-    passives: {
+-      0: AbilityId.RUN_AWAY,
+-    },
++    passives: {
++      0: [AbilityId.RUN_AWAY, AbilityId.WIMP_OUT],
++      1: [AbilityId.RUN_AWAY],
++      2: [AbilityId.RUN_AWAY],
++      3: [AbilityId.RUN_AWAY],
++      4: [AbilityId.RUN_AWAY],
++      5: [AbilityId.RUN_AWAY],
++      6: [AbilityId.RUN_AWAY],
++      7: [AbilityId.RUN_AWAY],
++      8: [AbilityId.RUN_AWAY],
++      9: [AbilityId.RUN_AWAY],
++      10: [AbilityId.RUN_AWAY],
++      11: [AbilityId.RUN_AWAY],
++      12: [AbilityId.RUN_AWAY],
++      13: [AbilityId.RUN_AWAY],
++      14: [AbilityId.RUN_AWAY],
++      15: [AbilityId.RUN_AWAY],
++      16: [AbilityId.RUN_AWAY],
++      17: [AbilityId.RUN_AWAY],
++      18: [AbilityId.RUN_AWAY],
++      19: [AbilityId.RUN_AWAY],
++    },
+@@   generationSixSpeciesData[SpeciesId.SPEWPA] = {
+-    passives: {
+-      0: AbilityId.COMPOUND_EYES,
+-    },
++    passives: {
++      0: [AbilityId.COMPOUND_EYES, AbilityId.OVERCOAT],
++      1: [AbilityId.COMPOUND_EYES],
++      2: [AbilityId.COMPOUND_EYES],
++      3: [AbilityId.COMPOUND_EYES],
++      4: [AbilityId.COMPOUND_EYES],
++      5: [AbilityId.COMPOUND_EYES],
++      6: [AbilityId.COMPOUND_EYES],
++      7: [AbilityId.COMPOUND_EYES],
++      8: [AbilityId.COMPOUND_EYES],
++      9: [AbilityId.COMPOUND_EYES],
++      10: [AbilityId.COMPOUND_EYES],
++      11: [AbilityId.COMPOUND_EYES],
++      12: [AbilityId.COMPOUND_EYES],
++      13: [AbilityId.COMPOUND_EYES],
++      14: [AbilityId.COMPOUND_EYES],
++      15: [AbilityId.COMPOUND_EYES],
++      16: [AbilityId.COMPOUND_EYES],
++      17: [AbilityId.COMPOUND_EYES],
++      18: [AbilityId.COMPOUND_EYES],
++      19: [AbilityId.COMPOUND_EYES],
++    },
+@@   generationSixSpeciesData[SpeciesId.VIVILLON] = {
+-    passives: {
+-      0: [AbilityId.PRANKSTER, AbilityId.SWEET_VEIL],
+-      1: [AbilityId.PRANKSTER, AbilityId.SNOW_CLOAK],
+-      2: [AbilityId.PRANKSTER, AbilityId.CLEAR_BODY],
+-      3: [AbilityId.PRANKSTER, AbilityId.ICE_BODY],
+-      4: [AbilityId.PRANKSTER, AbilityId.POWER_OF_ALCHEMY],
+-      5: [AbilityId.PRANKSTER, AbilityId.AROMA_VEIL],
+-      6: [AbilityId.PRANKSTER, AbilityId.SERENE_GRACE],
+-      7: [AbilityId.PRANKSTER, AbilityId.SCREEN_CLEANER],
+-      8: [AbilityId.PRANKSTER, AbilityId.DAMP],
+-      9: [AbilityId.PRANKSTER, AbilityId.AIR_LOCK],
+-      10: [AbilityId.PRANKSTER, AbilityId.WANDERING_SPIRIT],
+-      11: [AbilityId.PRANKSTER, AbilityId.SAND_VEIL],
+-      12: [AbilityId.PRANKSTER, AbilityId.HYDRATION],
+-      13: [AbilityId.PRANKSTER, AbilityId.RAIN_DISH],
+-      14: [AbilityId.PRANKSTER, AbilityId.WONDER_SKIN],
+-      15: [AbilityId.PRANKSTER, AbilityId.RIPEN],
+-      16: [AbilityId.PRANKSTER, AbilityId.WATER_COMPACTION],
+-      17: [AbilityId.PRANKSTER, AbilityId.LEAF_GUARD],
+-      18: [AbilityId.PRANKSTER, AbilityId.PASTEL_VEIL],
+-      19: [AbilityId.PRANKSTER, AbilityId.BALL_FETCH],
+-    },
++    passives: {
++      0: [AbilityId.PRANKSTER, AbilityId.SERENE_GRACE],
++      1: [AbilityId.PRANKSTER, AbilityId.ICE_SCALES],
++      2: [AbilityId.PRANKSTER, AbilityId.SNOW_CLOAK],
++      3: [AbilityId.PRANKSTER, AbilityId.SLUSH_RUSH],
++      4: [AbilityId.PRANKSTER, AbilityId.TINTED_LENS],
++      5: [AbilityId.PRANKSTER, AbilityId.HONEY_GATHER],
++      6: [AbilityId.PRANKSTER, AbilityId.TECHNICIAN],
++      7: [AbilityId.PRANKSTER, AbilityId.SYMBIOSIS],
++      8: [AbilityId.PRANKSTER, AbilityId.CLOUD_NINE],
++      9: [AbilityId.PRANKSTER, AbilityId.DRY_SKIN],
++      10: [AbilityId.PRANKSTER, AbilityId.WIND_RIDER],
++      11: [AbilityId.PRANKSTER, AbilityId.SAND_RUSH],
++      12: [AbilityId.PRANKSTER, AbilityId.STORM_DRAIN],
++      13: [AbilityId.PRANKSTER, AbilityId.SWIFT_SWIM],
++      14: [AbilityId.PRANKSTER, AbilityId.CHLOROPHYLL],
++      15: [AbilityId.PRANKSTER, AbilityId.SOLAR_POWER],
++      16: [AbilityId.PRANKSTER, AbilityId.HEATPROOF],
++      17: [AbilityId.PRANKSTER, AbilityId.HARVEST],
++      18: [AbilityId.PRANKSTER, AbilityId.MULTISCALE],
++      19: [AbilityId.PRANKSTER, AbilityId.BALL_FETCH],
++    },
+@@   generationSixSpeciesData[SpeciesId.LITLEO] = {
+-    passives: [AbilityId.INTIMIDATE, AbilityId.SOLAR_POWER],
++    passives: [AbilityId.INTIMIDATE, AbilityId.COMPETITIVE],
+@@   generationSixSpeciesData[SpeciesId.PYROAR] = {
+-    passives: {
+-      0: [AbilityId.INTIMIDATE, AbilityId.SOLAR_POWER],
+-      1: [AbilityId.INTIMIDATE, AbilityId.SOLAR_POWER],
+-    },
++    passives: {
++      0: [AbilityId.INTIMIDATE, AbilityId.COMPETITIVE],
++      1: [AbilityId.INTIMIDATE, AbilityId.COMPETITIVE],
++    },
+@@   generationSixSpeciesData[SpeciesId.FLABEBE] = {
+-    passives: {
+-      0: [AbilityId.GRASSY_SURGE, AbilityId.FRIEND_GUARD],
+-      1: [AbilityId.GRASSY_SURGE, AbilityId.FRIEND_GUARD],
+-      2: [AbilityId.GRASSY_SURGE, AbilityId.FRIEND_GUARD],
+-      3: [AbilityId.GRASSY_SURGE, AbilityId.FRIEND_GUARD],
+-      4: [AbilityId.GRASSY_SURGE, AbilityId.FRIEND_GUARD],
+-    },
++    passives: {
++      0: [AbilityId.GRASSY_SURGE, AbilityId.TRIAGE],
++      1: [AbilityId.GRASSY_SURGE, AbilityId.HARVEST],
++      2: [AbilityId.GRASSY_SURGE, AbilityId.SOLAR_POWER],
++      3: [AbilityId.GRASSY_SURGE, AbilityId.REGENERATOR],
++      4: [AbilityId.GRASSY_SURGE, AbilityId.CHLOROPHYLL],
++    },
+@@   generationSixSpeciesData[SpeciesId.FLOETTE] = {
+-    passives: {
+-      0: [AbilityId.GRASSY_SURGE, AbilityId.FRIEND_GUARD],
+-      1: [AbilityId.GRASSY_SURGE, AbilityId.FRIEND_GUARD],
+-      2: [AbilityId.GRASSY_SURGE, AbilityId.FRIEND_GUARD],
+-      3: [AbilityId.GRASSY_SURGE, AbilityId.FRIEND_GUARD],
+-      4: [AbilityId.GRASSY_SURGE, AbilityId.FRIEND_GUARD],
+-    },
++    passives: {
++      0: [AbilityId.GRASSY_SURGE, AbilityId.TRIAGE],
++      1: [AbilityId.GRASSY_SURGE, AbilityId.HARVEST],
++      2: [AbilityId.GRASSY_SURGE, AbilityId.SOLAR_POWER],
++      3: [AbilityId.GRASSY_SURGE, AbilityId.REGENERATOR],
++      4: [AbilityId.GRASSY_SURGE, AbilityId.CHLOROPHYLL],
++    },
+@@   generationSixSpeciesData[SpeciesId.FLORGES] = {
+-    passives: {
+-      0: [AbilityId.GRASSY_SURGE, AbilityId.FRIEND_GUARD],
+-      1: [AbilityId.GRASSY_SURGE, AbilityId.FRIEND_GUARD],
+-      2: [AbilityId.GRASSY_SURGE, AbilityId.FRIEND_GUARD],
+-      3: [AbilityId.GRASSY_SURGE, AbilityId.FRIEND_GUARD],
+-      4: [AbilityId.GRASSY_SURGE, AbilityId.FRIEND_GUARD],
+-    },
++    passives: {
++      0: [AbilityId.GRASSY_SURGE, AbilityId.TRIAGE],
++      1: [AbilityId.GRASSY_SURGE, AbilityId.HARVEST],
++      2: [AbilityId.GRASSY_SURGE, AbilityId.MEGA_SOL],
++      3: [AbilityId.GRASSY_SURGE, AbilityId.REGENERATOR],
++      4: [AbilityId.GRASSY_SURGE, AbilityId.CHLOROPHYLL],
++    },
+@@   generationSixSpeciesData[SpeciesId.PANCHAM] = {
+-    passives: AbilityId.TECHNICIAN,
++    passives: [AbilityId.TECHNICIAN, AbilityId.DEFIANT],
+@@   generationSixSpeciesData[SpeciesId.PANGORO] = {
+-    passives: AbilityId.FUR_COAT,
++    passives: [AbilityId.FUR_COAT, AbilityId.DEFIANT],
+@@   generationSixSpeciesData[SpeciesId.FURFROU] = {
+-    passives: {
+-      0: [AbilityId.FLUFFY, AbilityId.SCRAPPY],
+-      1: [AbilityId.FLUFFY, AbilityId.GUTS],
+-      2: [AbilityId.FLUFFY, AbilityId.VICTORY_STAR],
+-      3: [AbilityId.FLUFFY, AbilityId.ROCK_HEAD],
+-      4: [AbilityId.FLUFFY, AbilityId.HONEY_GATHER],
+-      5: [AbilityId.FLUFFY, AbilityId.HEALER],
+-      6: [AbilityId.FLUFFY, AbilityId.MOXIE],
+-      7: [AbilityId.FLUFFY, AbilityId.QUEENLY_MAJESTY],
+-      8: [AbilityId.FLUFFY, AbilityId.SERENE_GRACE],
+-      9: [AbilityId.FLUFFY, AbilityId.MUMMY],
+-    },
++    passives: {
++      0: [AbilityId.FLUFFY, AbilityId.DEFIANT],
++      1: [AbilityId.FLUFFY, AbilityId.GUTS],
++      2: [AbilityId.FLUFFY, AbilityId.VICTORY_STAR],
++      3: [AbilityId.FLUFFY, AbilityId.ROCK_HEAD],
++      4: [AbilityId.FLUFFY, AbilityId.HONEY_GATHER],
++      5: [AbilityId.FLUFFY, AbilityId.HEALER],
++      6: [AbilityId.FLUFFY, AbilityId.MOXIE],
++      7: [AbilityId.FLUFFY, AbilityId.QUEENLY_MAJESTY],
++      8: [AbilityId.FLUFFY, AbilityId.SERENE_GRACE],
++      9: [AbilityId.FLUFFY, AbilityId.MUMMY],
++    },
+@@   generationSixSpeciesData[SpeciesId.ESPURR] = {
+-    passives: AbilityId.FLUFFY,
++    passives: [AbilityId.FLUFFY, AbilityId.PRANKSTER],
+@@   generationSixSpeciesData[SpeciesId.MEOWSTIC] = {
+-    passives: {
+-      0: AbilityId.FUR_COAT,
+-      1: AbilityId.NEUROFORCE,
+-      2: AbilityId.PSYCHIC_SURGE,
+-    },
++    passives: {
++      0: [AbilityId.FUR_COAT, AbilityId.SHEER_FORCE],
++      1: [AbilityId.NEUROFORCE, AbilityId.SHEER_FORCE],
++      2: [AbilityId.PSYCHIC_SURGE, AbilityId.TINTED_LENS],
++    },
+@@   generationSixSpeciesData[SpeciesId.HONEDGE] = {
+-    passives: AbilityId.SHARPNESS,
++    passives: [AbilityId.SHARPNESS, AbilityId.MAGIC_GUARD],
+@@   generationSixSpeciesData[SpeciesId.DOUBLADE] = {
+-    passives: AbilityId.SHARPNESS,
++    passives: [AbilityId.SHARPNESS, AbilityId.MAGIC_GUARD],
+@@   generationSixSpeciesData[SpeciesId.INKAY] = {
+-    passives: AbilityId.GOOEY,
++    passives: [AbilityId.PSYCHIC_SURGE, AbilityId.GOOEY],
+@@   generationSixSpeciesData[SpeciesId.MALAMAR] = {
+-    passives: {
+-      0: AbilityId.PSYCHIC_SURGE,
+-      1: AbilityId.PSYCHIC_SURGE,
+-    },
++    passives: {
++      0: [AbilityId.PSYCHIC_SURGE, AbilityId.SUPREME_OVERLORD],
++      1: [AbilityId.PSYCHIC_SURGE, AbilityId.SUPREME_OVERLORD],
++    },
+@@   generationSixSpeciesData[SpeciesId.BINACLE] = {
+-    passives: AbilityId.SAP_SIPPER,
++    passives: [AbilityId.SAP_SIPPER, AbilityId.SAND_FORCE],
+@@   generationSixSpeciesData[SpeciesId.BARBARACLE] = {
+-    passives: {
+-      0: AbilityId.SAP_SIPPER,
+-      1: [AbilityId.NO_GUARD, AbilityId.SCRAPPY],
+-    },
++    passives: {
++      0: [AbilityId.SAP_SIPPER, AbilityId.SAND_FORCE],
++      1: [AbilityId.COMPOUND_EYES, AbilityId.SAND_FORCE],
++    },
+@@   generationSixSpeciesData[SpeciesId.SKRELP] = {
+-    passives: [AbilityId.WATER_BUBBLE, AbilityId.TOXIC_CHAIN],
++    passives: [AbilityId.TOXIC_CHAIN, AbilityId.WATER_BUBBLE],
+@@   generationSixSpeciesData[SpeciesId.CLAUNCHER] = {
+-    passives: AbilityId.QUICK_DRAW,
++    passives: [AbilityId.QUICK_DRAW, AbilityId.SWIFT_SWIM],
+@@   generationSixSpeciesData[SpeciesId.CLAWITZER] = {
+-    passives: AbilityId.DRAGONS_MAW,
++    passives: [AbilityId.DRAGONS_MAW, AbilityId.SWIFT_SWIM],
+@@   generationSixSpeciesData[SpeciesId.TYRANTRUM] = {
+-    passives: [AbilityId.DRAGONIZE, AbilityId.SUPREME_OVERLORD],
++    passives: [AbilityId.DRAGONIZE, AbilityId.SHEER_FORCE],
+@@   generationSixSpeciesData[SpeciesId.SYLVEON] = {
+-    passives: [AbilityId.COMPETITIVE, AbilityId.AURA_GUARD],
++    passives: [AbilityId.COMPETITIVE, AbilityId.OPPORTUNIST],
+@@   generationSixSpeciesData[SpeciesId.HAWLUCHA] = {
+-    passives: {
+-      0: AbilityId.STAMINA,
+-      1: AbilityId.STAMINA,
+-    },
++    passives: {
++      0: [AbilityId.STAMINA, AbilityId.MOXIE],
++      1: [AbilityId.STAMINA, AbilityId.HUSTLE],
++    },
+@@   generationSixSpeciesData[SpeciesId.DEDENNE] = {
+-    passives: [AbilityId.PIXILATE, AbilityId.FRIEND_GUARD],
++    passives: [AbilityId.PIXILATE, AbilityId.GALVANIZE],
+@@   generationSixSpeciesData[SpeciesId.CARBINK] = {
+-    passives: [AbilityId.SOLID_ROCK, AbilityId.LEVITATE],
++    passives: [AbilityId.SOLID_ROCK, AbilityId.POWER_SPOT],
+@@   generationSixSpeciesData[SpeciesId.GOOMY] = {
+-    passives: [AbilityId.REGENERATOR, AbilityId.LIQUID_OOZE],
++    passives: [AbilityId.REGENERATOR, AbilityId.DRIZZLE],
+@@   generationSixSpeciesData[SpeciesId.SLIGGOO] = {
+-    passives: [AbilityId.POISON_HEAL, AbilityId.WATER_COMPACTION],
++    passives: [AbilityId.POISON_HEAL, AbilityId.DRIZZLE],
+@@   generationSixSpeciesData[SpeciesId.GOODRA] = {
+-    passives: [AbilityId.POISON_HEAL, AbilityId.WATER_COMPACTION],
++    passives: [AbilityId.POISON_HEAL, AbilityId.DRIZZLE],
+@@   generationSixSpeciesData[SpeciesId.KLEFKI] = {
+-    passives: AbilityId.LEVITATE,
++    passives: [AbilityId.LEVITATE, AbilityId.STEELY_SPIRIT],
+@@   generationSixSpeciesData[SpeciesId.PUMPKABOO] = {
+-    passives: {
+-      0: [AbilityId.ILLUMINATE, AbilityId.PRANKSTER],
+-      1: AbilityId.ADAPTABILITY,
+-      2: [AbilityId.WELL_BAKED_BODY, AbilityId.THICK_FAT],
+-      3: [AbilityId.SEED_SOWER, AbilityId.REGENERATOR],
+-    },
++    passives: {
++      0: [AbilityId.ILLUMINATE, AbilityId.PRANKSTER],
++      1: [AbilityId.ADAPTABILITY, AbilityId.ILLUSION],
++      2: [AbilityId.WELL_BAKED_BODY, AbilityId.THICK_FAT],
++      3: [AbilityId.SEED_SOWER, AbilityId.REGENERATOR],
++    },
+@@   generationSixSpeciesData[SpeciesId.GOURGEIST] = {
+-    passives: {
+-      0: [AbilityId.ILLUMINATE, AbilityId.PRANKSTER],
+-      1: AbilityId.ADAPTABILITY,
+-      2: [AbilityId.WELL_BAKED_BODY, AbilityId.THICK_FAT],
+-      3: [AbilityId.SEED_SOWER, AbilityId.REGENERATOR],
+-    },
++    passives: {
++      0: [AbilityId.ILLUMINATE, AbilityId.PRANKSTER],
++      1: [AbilityId.ADAPTABILITY, AbilityId.ILLUSION],
++      2: [AbilityId.WELL_BAKED_BODY, AbilityId.THICK_FAT],
++      3: [AbilityId.SEED_SOWER, AbilityId.REGENERATOR],
++    },
+@@   generationSixSpeciesData[SpeciesId.BERGMITE] = {
+-    passives: [AbilityId.ICE_SCALES, AbilityId.CLEAR_BODY],
++    passives: [AbilityId.ICE_SCALES, AbilityId.MIRROR_ARMOR],
+@@   generationSixSpeciesData[SpeciesId.AVALUGG] = {
+-    passives: [AbilityId.ICE_SCALES, AbilityId.ANALYTIC],
++    passives: [AbilityId.ICE_SCALES, AbilityId.MIRROR_ARMOR],
+@@   generationSixSpeciesData[SpeciesId.ZYGARDE] = {
+-    passives: {
+-      0: AbilityId.TERAFORM_ZERO,
+-      1: AbilityId.TERAFORM_ZERO,
+-      2: AbilityId.TERAFORM_ZERO,
+-      3: AbilityId.TERAFORM_ZERO,
+-      4: AbilityId.TERAFORM_ZERO,
+-      5: AbilityId.TERAFORM_ZERO,
+-      6: [AbilityId.MOLD_BREAKER, AbilityId.HUGE_POWER],
+-    },
++    passives: {
++      0: [AbilityId.TERAFORM_ZERO, AbilityId.SOLID_ROCK],
++      1: [AbilityId.TERAFORM_ZERO, AbilityId.AURA_GUARD],
++      2: [AbilityId.TERAFORM_ZERO, AbilityId.SOLID_ROCK],
++      3: [AbilityId.TERAFORM_ZERO, AbilityId.AURA_GUARD],
++      4: [AbilityId.TERAFORM_ZERO, AbilityId.SOLID_ROCK],
++      5: [AbilityId.TERAFORM_ZERO, AbilityId.SOLID_ROCK],
++      6: [AbilityId.MOLD_BREAKER, AbilityId.HUGE_POWER],
++    },
+@@   generationSixSpeciesData[SpeciesId.HOOPA] = {
+-    passives: {
+-      0: AbilityId.OPPORTUNIST,
+-      1: AbilityId.OPPORTUNIST,
+-    },
++    passives: {
++      0: [AbilityId.OPPORTUNIST, AbilityId.ILLUSION],
++      1: [AbilityId.OPPORTUNIST, AbilityId.ILLUSION],
++    },
+@@   generationSixSpeciesData[SpeciesId.VOLCANION] = {
+-    passives: [AbilityId.NEUTRALIZING_GAS, AbilityId.MOLD_BREAKER],
++    passives: [AbilityId.NEUTRALIZING_GAS, AbilityId.SHEER_FORCE],
+@@   generationSixSpeciesData[SpeciesId.ETERNAL_FLOETTE] = {
+-    passives: {
+-      0: [AbilityId.MAGIC_GUARD, AbilityId.DAZZLING],
+-      1: [AbilityId.MAGIC_GUARD, AbilityId.DAZZLING],
+-    },
++    passives: {
++      0: [AbilityId.MAGIC_GUARD, AbilityId.BERSERK],
++      1: [AbilityId.MAGIC_GUARD, AbilityId.BERSERK],
++    },
+*** Update File: C:/Users/Daniel/Documents/PokeRogue 2P/pokerogue-beta/src/data/balance/species/generation-07.ts
+@@   generationSevenSpeciesData[SpeciesId.ROWLET] = {
+-    passives: [AbilityId.WIND_RIDER, AbilityId.SNIPER],
++    passives: [AbilityId.TECHNICIAN, AbilityId.WIND_RIDER],
+@@   generationSevenSpeciesData[SpeciesId.DARTRIX] = {
+-    passives: [AbilityId.WIND_RIDER, AbilityId.SNIPER],
++    passives: [AbilityId.TECHNICIAN, AbilityId.WIND_RIDER],
+@@   generationSevenSpeciesData[SpeciesId.LITTEN] = {
+-    passives: [AbilityId.TOUGH_CLAWS, AbilityId.PICKPOCKET],
++    passives: [AbilityId.TOUGH_CLAWS, AbilityId.OPPORTUNIST],
+@@   generationSevenSpeciesData[SpeciesId.TORRACAT] = {
+-    passives: [AbilityId.TOUGH_CLAWS, AbilityId.PICKPOCKET],
++    passives: [AbilityId.TOUGH_CLAWS, AbilityId.OPPORTUNIST],
+@@   generationSevenSpeciesData[SpeciesId.INCINEROAR] = {
+-    passives: [AbilityId.TOUGH_CLAWS, AbilityId.FIRE_MANE],
++    passives: [AbilityId.TOUGH_CLAWS, AbilityId.OPPORTUNIST],
+@@   generationSevenSpeciesData[SpeciesId.POPPLIO] = {
+-    passives: [AbilityId.PUNK_ROCK, AbilityId.SWIFT_SWIM],
++    passives: [AbilityId.PUNK_ROCK, AbilityId.MISTY_SURGE],
+@@   generationSevenSpeciesData[SpeciesId.BRIONNE] = {
+-    passives: [AbilityId.PUNK_ROCK, AbilityId.SWIFT_SWIM],
++    passives: [AbilityId.PUNK_ROCK, AbilityId.MISTY_SURGE],
+@@   generationSevenSpeciesData[SpeciesId.PRIMARINA] = {
+-    passives: [AbilityId.PUNK_ROCK, AbilityId.SWIFT_SWIM],
++    passives: [AbilityId.PUNK_ROCK, AbilityId.MISTY_SURGE],
+@@   generationSevenSpeciesData[SpeciesId.PIKIPEK] = {
+-    passives: [AbilityId.TECHNICIAN, AbilityId.EARLY_BIRD],
++    passives: [AbilityId.TECHNICIAN, AbilityId.FLARE_BOOST],
+@@   generationSevenSpeciesData[SpeciesId.TRUMBEAK] = {
+-    passives: [AbilityId.TECHNICIAN, AbilityId.CHEEK_POUCH],
++    passives: [AbilityId.TECHNICIAN, AbilityId.FLARE_BOOST],
+@@   generationSevenSpeciesData[SpeciesId.YUNGOOS] = {
+-    passives: [AbilityId.TOUGH_CLAWS, AbilityId.RATTLED],
++    passives: [AbilityId.TOUGH_CLAWS, AbilityId.MOODY],
+@@   generationSevenSpeciesData[SpeciesId.GUMSHOOS] = {
+-    passives: [AbilityId.TOUGH_CLAWS, AbilityId.QUICK_DRAW],
++    passives: [AbilityId.TOUGH_CLAWS, AbilityId.MOODY],
+@@   generationSevenSpeciesData[SpeciesId.GRUBBIN] = {
+-    passives: [AbilityId.SHIELD_DUST, AbilityId.STRONG_JAW],
++    passives: [AbilityId.SHIELD_DUST, AbilityId.ELECTROMORPHOSIS],
+@@   generationSevenSpeciesData[SpeciesId.CHARJABUG] = {
+-    passives: [AbilityId.POWER_SPOT, AbilityId.SHELL_ARMOR],
++    passives: [AbilityId.POWER_SPOT, AbilityId.ELECTROMORPHOSIS],
+@@   generationSevenSpeciesData[SpeciesId.VIKAVOLT] = {
+-    passives: [AbilityId.SPEED_BOOST, AbilityId.WIND_POWER],
++    passives: [AbilityId.SPEED_BOOST, AbilityId.ELECTROMORPHOSIS],
+@@   generationSevenSpeciesData[SpeciesId.CRABRAWLER] = {
+-    passives: AbilityId.OPPORTUNIST,
++    passives: [AbilityId.TOUGH_CLAWS, AbilityId.MOXIE],
+@@   generationSevenSpeciesData[SpeciesId.CRABOMINABLE] = {
+-    passives: {
+-      0: AbilityId.TOUGH_CLAWS,
+-      1: [AbilityId.TOUGH_CLAWS, AbilityId.THERMAL_EXCHANGE],
+-    },
++    passives: {
++      0: [AbilityId.TOUGH_CLAWS, AbilityId.NO_GUARD],
++      1: [AbilityId.TOUGH_CLAWS, AbilityId.NO_GUARD],
++    },
+@@   generationSevenSpeciesData[SpeciesId.ORICORIO] = {
+-    passives: {
+-      0: [AbilityId.ADAPTABILITY, AbilityId.FLASH_FIRE],
+-      1: [AbilityId.ADAPTABILITY, AbilityId.VOLT_ABSORB],
+-      2: [AbilityId.ADAPTABILITY, AbilityId.DAZZLING],
+-      3: [AbilityId.ADAPTABILITY, AbilityId.SHADOW_TAG],
+-    },
++    passives: {
++      0: [AbilityId.ADAPTABILITY, AbilityId.COMPETITIVE],
++      1: [AbilityId.ADAPTABILITY, AbilityId.VOLT_ABSORB],
++      2: [AbilityId.ADAPTABILITY, AbilityId.UNAWARE],
++      3: [AbilityId.ADAPTABILITY, AbilityId.SHADOW_TAG],
++    },
+@@   generationSevenSpeciesData[SpeciesId.CUTIEFLY] = {
+-    passives: [AbilityId.PICKUP, AbilityId.PRANKSTER],
++    passives: [AbilityId.PICKUP, AbilityId.SYMBIOSIS],
+@@   generationSevenSpeciesData[SpeciesId.RIBOMBEE] = {
+-    passives: [AbilityId.PICKUP, AbilityId.PRANKSTER],
++    passives: [AbilityId.PICKUP, AbilityId.SYMBIOSIS],
+@@   generationSevenSpeciesData[SpeciesId.ROCKRUFF] = {
+-    passives: {
+-      0: AbilityId.PICKUP,
+-      1: AbilityId.PICKUP,
+-    },
++    passives: {
++      0: [AbilityId.PICKUP, AbilityId.GUARD_DOG],
++      1: [AbilityId.PICKUP, AbilityId.GUARD_DOG],
++    },
+@@   generationSevenSpeciesData[SpeciesId.MAREANIE] = {
+-    passives: [AbilityId.TOXIC_DEBRIS, AbilityId.ROUGH_SKIN],
++    passives: [AbilityId.TOXIC_DEBRIS, AbilityId.CORROSION],
+@@   generationSevenSpeciesData[SpeciesId.TOXAPEX] = {
+-    passives: [AbilityId.TOXIC_DEBRIS, AbilityId.ROUGH_SKIN],
++    passives: [AbilityId.TOXIC_DEBRIS, AbilityId.CORROSION],
+@@   generationSevenSpeciesData[SpeciesId.FOMANTIS] = {
+-    passives: AbilityId.SHARPNESS,
++    passives: [AbilityId.SHARPNESS, AbilityId.MIMICRY],
+@@   generationSevenSpeciesData[SpeciesId.LURANTIS] = {
+-    passives: AbilityId.SHARPNESS,
++    passives: [AbilityId.SHARPNESS, AbilityId.MIMICRY],
+@@   generationSevenSpeciesData[SpeciesId.MORELULL] = {
+-    passives: [AbilityId.TRIAGE, AbilityId.PRANKSTER],
++    passives: [AbilityId.TRIAGE, AbilityId.DRY_SKIN],
+@@   generationSevenSpeciesData[SpeciesId.SHIINOTIC] = {
+-    passives: [AbilityId.TRIAGE, AbilityId.PRANKSTER],
++    passives: [AbilityId.TRIAGE, AbilityId.DRY_SKIN],
+@@   generationSevenSpeciesData[SpeciesId.SALAZZLE] = {
+-    passives: [AbilityId.DRAGONS_MAW, AbilityId.MERCILESS],
++    passives: [AbilityId.DRAGONS_MAW, AbilityId.POISON_PUPPETEER],
+@@   generationSevenSpeciesData[SpeciesId.BOUNSWEET] = {
+-    passives: AbilityId.SIMPLE,
++    passives: [AbilityId.SIMPLE, AbilityId.RIPEN],
+@@   generationSevenSpeciesData[SpeciesId.STEENEE] = {
+-    passives: AbilityId.SIMPLE,
++    passives: [AbilityId.SIMPLE, AbilityId.RIPEN],
+@@   generationSevenSpeciesData[SpeciesId.TSAREENA] = {
+-    passives: AbilityId.MOXIE,
++    passives: [AbilityId.MOXIE, AbilityId.RIPEN],
+@@   generationSevenSpeciesData[SpeciesId.ORANGURU] = {
+-    passives: [AbilityId.POWER_SPOT, AbilityId.HOSPITALITY],
++    passives: [AbilityId.FRIEND_GUARD, AbilityId.HOSPITALITY],
+@@   generationSevenSpeciesData[SpeciesId.PASSIMIAN] = {
+-    passives: AbilityId.LIBERO,
++    passives: [AbilityId.LIBERO, AbilityId.VICTORY_STAR],
+@@   generationSevenSpeciesData[SpeciesId.WIMPOD] = {
+-    passives: [AbilityId.REGENERATOR, AbilityId.RATTLED],
++    passives: [AbilityId.REGENERATOR, AbilityId.SWARM],
+@@   generationSevenSpeciesData[SpeciesId.GOLISOPOD] = {
+-    passives: {
+-      0: [AbilityId.REGENERATOR, AbilityId.TOUGH_CLAWS],
+-      1: [AbilityId.REGENERATOR, AbilityId.TOUGH_CLAWS],
+-    },
++    passives: {
++      0: [AbilityId.REGENERATOR, AbilityId.WEAK_ARMOR],
++      1: [AbilityId.REGENERATOR, AbilityId.WEAK_ARMOR],
++    },
+@@   generationSevenSpeciesData[SpeciesId.SANDYGAST] = {
+-    passives: AbilityId.SAND_SPIT,
++    passives: [AbilityId.SAND_SPIT, AbilityId.ARENA_TRAP],
+@@   generationSevenSpeciesData[SpeciesId.PALOSSAND] = {
+-    passives: AbilityId.SAND_SPIT,
++    passives: [AbilityId.SAND_SPIT, AbilityId.ARENA_TRAP],
+@@   generationSevenSpeciesData[SpeciesId.TYPE_NULL] = {
+-    passives: AbilityId.CLEAR_BODY,
++    passives: [AbilityId.CLEAR_BODY, AbilityId.DAUNTLESS_SHIELD],
+@@   generationSevenSpeciesData[SpeciesId.SILVALLY] = {
+-    passives: {
+-      0: AbilityId.ADAPTABILITY,
+-      1: AbilityId.ADAPTABILITY,
+-      2: AbilityId.ADAPTABILITY,
+-      3: AbilityId.ADAPTABILITY,
+-      4: AbilityId.ADAPTABILITY,
+-      5: AbilityId.ADAPTABILITY,
+-      6: AbilityId.ADAPTABILITY,
+-      7: AbilityId.ADAPTABILITY,
+-      8: AbilityId.ADAPTABILITY,
+-      9: AbilityId.ADAPTABILITY,
+-      10: AbilityId.ADAPTABILITY,
+-      11: AbilityId.ADAPTABILITY,
+-      12: AbilityId.ADAPTABILITY,
+-      13: AbilityId.ADAPTABILITY,
+-      14: AbilityId.ADAPTABILITY,
+-      15: AbilityId.ADAPTABILITY,
+-      16: AbilityId.ADAPTABILITY,
+-      17: AbilityId.ADAPTABILITY,
+-    },
++    passives: {
++      0: [AbilityId.ADAPTABILITY, AbilityId.TOUGH_CLAWS],
++      1: [AbilityId.ADAPTABILITY, AbilityId.TOUGH_CLAWS],
++      2: [AbilityId.ADAPTABILITY, AbilityId.TOUGH_CLAWS],
++      3: [AbilityId.ADAPTABILITY, AbilityId.TOUGH_CLAWS],
++      4: [AbilityId.ADAPTABILITY, AbilityId.TOUGH_CLAWS],
++      5: [AbilityId.ADAPTABILITY, AbilityId.TOUGH_CLAWS],
++      6: [AbilityId.ADAPTABILITY, AbilityId.TOUGH_CLAWS],
++      7: [AbilityId.ADAPTABILITY, AbilityId.TOUGH_CLAWS],
++      8: [AbilityId.ADAPTABILITY, AbilityId.TOUGH_CLAWS],
++      9: [AbilityId.ADAPTABILITY, AbilityId.TOUGH_CLAWS],
++      10: [AbilityId.ADAPTABILITY, AbilityId.TOUGH_CLAWS],
++      11: [AbilityId.ADAPTABILITY, AbilityId.TOUGH_CLAWS],
++      12: [AbilityId.ADAPTABILITY, AbilityId.TOUGH_CLAWS],
++      13: [AbilityId.ADAPTABILITY, AbilityId.TOUGH_CLAWS],
++      14: [AbilityId.ADAPTABILITY, AbilityId.TOUGH_CLAWS],
++      15: [AbilityId.ADAPTABILITY, AbilityId.TOUGH_CLAWS],
++      16: [AbilityId.ADAPTABILITY, AbilityId.TOUGH_CLAWS],
++      17: [AbilityId.ADAPTABILITY, AbilityId.TOUGH_CLAWS],
++    },
+@@   generationSevenSpeciesData[SpeciesId.TOGEDEMARU] = {
+-    passives: AbilityId.CHEEK_POUCH,
++    passives: [AbilityId.CHEEK_POUCH, AbilityId.ELECTRIC_SURGE],
+@@   generationSevenSpeciesData[SpeciesId.MIMIKYU] = {
+-    passives: {
+-      0: [AbilityId.TOUGH_CLAWS, AbilityId.CURSED_BODY],
+-      1: [AbilityId.TOUGH_CLAWS, AbilityId.INTIMIDATE],
+-    },
++    passives: {
++      0: [AbilityId.TOUGH_CLAWS, AbilityId.ILLUSION],
++      1: [AbilityId.TOUGH_CLAWS, AbilityId.INTIMIDATE],
++    },
+@@   generationSevenSpeciesData[SpeciesId.BRUXISH] = {
+-    passives: AbilityId.MULTISCALE,
++    passives: [AbilityId.MULTISCALE, AbilityId.MISTY_SURGE],
+@@   generationSevenSpeciesData[SpeciesId.DRAMPA] = {
+-    passives: {
+-      0: AbilityId.FLUFFY,
+-      1: AbilityId.ADAPTABILITY,
+-    },
++    passives: {
++      0: [AbilityId.FLUFFY, AbilityId.FRIEND_GUARD],
++      1: [AbilityId.ADAPTABILITY, AbilityId.DRIZZLE],
++    },
+@@   generationSevenSpeciesData[SpeciesId.TAPU_LELE] = {
+-    passives: AbilityId.BERSERK,
++    passives: [AbilityId.BERSERK, AbilityId.PRISM_ARMOR],
+@@   generationSevenSpeciesData[SpeciesId.TAPU_BULU] = {
+-    passives: AbilityId.FLOWER_VEIL,
++    passives: [AbilityId.FLOWER_VEIL, AbilityId.TRIAGE],
+@@   generationSevenSpeciesData[SpeciesId.TAPU_FINI] = {
+-    passives: [AbilityId.FAIRY_AURA, AbilityId.DRIZZLE],
++    passives: [AbilityId.FAIRY_AURA, AbilityId.REGENERATOR],
+@@   generationSevenSpeciesData[SpeciesId.COSMOG] = {
+-    passives: [AbilityId.POWER_SPOT, AbilityId.PICKUP],
++    passives: [AbilityId.FRIEND_GUARD, AbilityId.PICKUP],
+@@   generationSevenSpeciesData[SpeciesId.LUNALA] = {
+-    passives: [AbilityId.BEAST_BOOST, AbilityId.DAZZLING],
++    passives: [AbilityId.BEAST_BOOST, AbilityId.QUEENLY_MAJESTY],
+@@   generationSevenSpeciesData[SpeciesId.NIHILEGO] = {
+-    passives: [AbilityId.LEVITATE, AbilityId.POISON_PUPPETEER],
++    passives: [AbilityId.LEVITATE, AbilityId.TOXIC_CHAIN],
+@@   generationSevenSpeciesData[SpeciesId.BUZZWOLE] = {
+-    passives: [AbilityId.IRON_FIST, AbilityId.WIND_RIDER],
++    passives: [AbilityId.IRON_FIST, AbilityId.DEFIANT],
+@@   generationSevenSpeciesData[SpeciesId.PHEROMOSA] = {
+-    passives: [AbilityId.TINTED_LENS, AbilityId.COMPOUND_EYES],
++    passives: [AbilityId.TINTED_LENS, AbilityId.QUEENLY_MAJESTY],
+@@   generationSevenSpeciesData[SpeciesId.XURKITREE] = {
+-    passives: [AbilityId.TRANSISTOR, AbilityId.NO_GUARD],
++    passives: [AbilityId.TRANSISTOR, AbilityId.QUARK_DRIVE],
+@@   generationSevenSpeciesData[SpeciesId.CELESTEELA] = {
+-    passives: [AbilityId.HEATPROOF, AbilityId.LIGHTNING_ROD],
++    passives: [AbilityId.HEATPROOF, AbilityId.MIRROR_ARMOR],
+@@   generationSevenSpeciesData[SpeciesId.NECROZMA] = {
+-    passives: {
+-      0: AbilityId.BEAST_BOOST,
+-      1: AbilityId.FULL_METAL_BODY,
+-      2: AbilityId.SHADOW_SHIELD,
+-      3: [AbilityId.DAZZLING, AbilityId.DRAGONS_MAW],
+-    },
++    passives: {
++      0: [AbilityId.BEAST_BOOST, AbilityId.OPPORTUNIST],
++      1: [AbilityId.FULL_METAL_BODY, AbilityId.FIRE_MANE],
++      2: [AbilityId.SHADOW_SHIELD, AbilityId.FAIRY_AURA],
++      3: [AbilityId.DAZZLING, AbilityId.DRAGONS_MAW],
++    },
+@@   generationSevenSpeciesData[SpeciesId.MAGEARNA] = {
+-    passives: {
+-      0: [AbilityId.MIRROR_ARMOR, AbilityId.WEAK_ARMOR],
+-      1: [AbilityId.MIRROR_ARMOR, AbilityId.WEAK_ARMOR],
+-      2: [AbilityId.MIRROR_ARMOR, AbilityId.WEAK_ARMOR],
+-      3: [AbilityId.MIRROR_ARMOR, AbilityId.WEAK_ARMOR],
+-    },
++    passives: {
++      0: [AbilityId.MIRROR_ARMOR, AbilityId.MAGIC_GUARD],
++      1: [AbilityId.MIRROR_ARMOR, AbilityId.MAGIC_GUARD],
++      2: [AbilityId.MIRROR_ARMOR, AbilityId.MAGIC_GUARD],
++      3: [AbilityId.MIRROR_ARMOR, AbilityId.MAGIC_GUARD],
++    },
+@@   generationSevenSpeciesData[SpeciesId.MARSHADOW] = {
+-    passives: {
+-      0: AbilityId.IRON_FIST,
+-      1: AbilityId.IRON_FIST,
+-    },
++    passives: {
++      0: [AbilityId.IRON_FIST, AbilityId.AURA_GUARD],
++      1: AbilityId.IRON_FIST,
++    },
+@@   generationSevenSpeciesData[SpeciesId.NAGANADEL] = {
+-    passives: [AbilityId.LEVITATE, AbilityId.MERCILESS],
++    passives: [AbilityId.LEVITATE, AbilityId.SNIPER],
+@@   generationSevenSpeciesData[SpeciesId.STAKATAKA] = {
+-    passives: [AbilityId.SOLID_ROCK, AbilityId.BULLETPROOF],
++    passives: [AbilityId.SOLID_ROCK, AbilityId.STEELY_SPIRIT],
+@@   generationSevenSpeciesData[SpeciesId.BLACEPHALON] = {
+-    passives: [AbilityId.MAGIC_GUARD, AbilityId.DAZZLING],
++    passives: [AbilityId.MAGIC_GUARD, AbilityId.MAGICIAN],
+@@   generationSevenSpeciesData[SpeciesId.ZERAORA] = {
+-    passives: {
+-      0: [AbilityId.IRON_FIST, AbilityId.INNER_FOCUS],
+-      1: [AbilityId.IRON_FIST, AbilityId.INNER_FOCUS],
+-    },
++    passives: {
++      0: [AbilityId.IRON_FIST, AbilityId.ELECTRIC_SURGE],
++      1: [AbilityId.IRON_FIST, AbilityId.ELECTRIC_SURGE],
++    },
+@@   generationSevenSpeciesData[SpeciesId.MELMETAL] = {
+-    passives: {
+-      0: [AbilityId.HEATPROOF, AbilityId.FULL_METAL_BODY],
+-      1: [AbilityId.FULL_METAL_BODY, AbilityId.HEATPROOF],
+-    },
++    passives: {
++      0: [AbilityId.HEATPROOF, AbilityId.FULL_METAL_BODY],
++      1: [AbilityId.HEATPROOF, AbilityId.FULL_METAL_BODY],
++    },
+@@   generationSevenSpeciesData[SpeciesId.ALOLA_RATTATA] = {
+-    passives: [AbilityId.ADAPTABILITY, AbilityId.MOXIE],
++    passives: [AbilityId.ADAPTABILITY, AbilityId.PICKPOCKET],
+@@   generationSevenSpeciesData[SpeciesId.ALOLA_RATICATE] = {
+-    passives: [AbilityId.ADAPTABILITY, AbilityId.MOXIE],
++    passives: [AbilityId.ADAPTABILITY, AbilityId.FLUFFY],
+@@   generationSevenSpeciesData[SpeciesId.ALOLA_RAICHU] = {
+-    passives: [AbilityId.TRANSISTOR, AbilityId.LEVITATE],
++    passives: [AbilityId.TRANSISTOR, AbilityId.MAGICIAN],
+@@   generationSevenSpeciesData[SpeciesId.ALOLA_VULPIX] = {
+-    passives: [AbilityId.ICE_BODY, AbilityId.DAZZLING],
++    passives: [AbilityId.ICE_BODY, AbilityId.SERENE_GRACE],
+@@   generationSevenSpeciesData[SpeciesId.ALOLA_NINETALES] = {
+-    passives: [AbilityId.ICE_BODY, AbilityId.DAZZLING],
++    passives: [AbilityId.ICE_BODY, AbilityId.SERENE_GRACE],
+@@   generationSevenSpeciesData[SpeciesId.ALOLA_DIGLETT] = {
+-    passives: [AbilityId.STURDY, AbilityId.ARENA_TRAP],
++    passives: [AbilityId.STURDY, AbilityId.EMERGENCY_EXIT],
+@@   generationSevenSpeciesData[SpeciesId.ALOLA_DUGTRIO] = {
+-    passives: [AbilityId.STURDY, AbilityId.ARENA_TRAP],
++    passives: [AbilityId.STURDY, AbilityId.PARENTAL_BOND],
+@@   generationSevenSpeciesData[SpeciesId.ALOLA_MEOWTH] = {
+-    passives: AbilityId.DAZZLING,
++    passives: [AbilityId.DAZZLING, AbilityId.PICKPOCKET],
+@@   generationSevenSpeciesData[SpeciesId.ALOLA_PERSIAN] = {
+-    passives: AbilityId.DAZZLING,
++    passives: [AbilityId.DAZZLING, AbilityId.PICKPOCKET],
+@@   generationSevenSpeciesData[SpeciesId.ALOLA_GRIMER] = {
+-    passives: AbilityId.TOXIC_DEBRIS,
++    passives: [AbilityId.TOXIC_DEBRIS, AbilityId.CORROSION],
+@@   generationSevenSpeciesData[SpeciesId.ALOLA_MUK] = {
+-    passives: AbilityId.TOXIC_DEBRIS,
++    passives: [AbilityId.TOXIC_DEBRIS, AbilityId.CORROSION],
+*** Update File: C:/Users/Daniel/Documents/PokeRogue 2P/pokerogue-beta/src/data/balance/species/generation-08.ts
+@@   generationEightSpeciesData[SpeciesId.SOBBLE] = {
+-    passives: AbilityId.SUPER_LUCK,
++    passives: [AbilityId.SUPER_LUCK, AbilityId.TINTED_LENS],
+@@   generationEightSpeciesData[SpeciesId.DRIZZILE] = {
+-    passives: AbilityId.SUPER_LUCK,
++    passives: [AbilityId.SUPER_LUCK, AbilityId.TINTED_LENS],
+@@   generationEightSpeciesData[SpeciesId.INTELEON] = {
+-    passives: {
+-      0: AbilityId.SUPER_LUCK,
+-      1: AbilityId.SUPER_LUCK,
+-    },
++    passives: {
++      0: [AbilityId.SUPER_LUCK, AbilityId.TINTED_LENS],
++      1: [AbilityId.SUPER_LUCK, AbilityId.TINTED_LENS],
++    },
+@@   generationEightSpeciesData[SpeciesId.SKWOVET] = {
+-    passives: [AbilityId.HARVEST, AbilityId.RIPEN],
++    passives: [AbilityId.HARVEST, AbilityId.FLUFFY],
+@@   generationEightSpeciesData[SpeciesId.GREEDENT] = {
+-    passives: [AbilityId.HARVEST, AbilityId.RIPEN],
++    passives: [AbilityId.HARVEST, AbilityId.FLUFFY],
+@@   generationEightSpeciesData[SpeciesId.ROOKIDEE] = {
+-    passives: [AbilityId.GALE_WINGS, AbilityId.INTIMIDATE],
++    passives: [AbilityId.GALE_WINGS, AbilityId.HUSTLE],
+@@   generationEightSpeciesData[SpeciesId.CORVISQUIRE] = {
+-    passives: [AbilityId.GALE_WINGS, AbilityId.INTIMIDATE],
++    passives: [AbilityId.GALE_WINGS, AbilityId.HUSTLE],
+@@   generationEightSpeciesData[SpeciesId.CORVIKNIGHT] = {
+-    passives: {
+-      0: [AbilityId.IRON_BARBS, AbilityId.INTIMIDATE],
+-      1: [AbilityId.IRON_BARBS, AbilityId.INTIMIDATE],
+-    },
++    passives: {
++      0: [AbilityId.IRON_BARBS, AbilityId.HUSTLE],
++      1: [AbilityId.IRON_BARBS, AbilityId.HUSTLE],
++    },
+@@   generationEightSpeciesData[SpeciesId.BLIPBUG] = {
+-    passives: AbilityId.RUN_AWAY,
++    passives: [AbilityId.RUN_AWAY, AbilityId.WIMP_OUT],
+@@   generationEightSpeciesData[SpeciesId.DOTTLER] = {
+-    passives: AbilityId.PSYCHIC_SURGE,
++    passives: [AbilityId.PSYCHIC_SURGE, AbilityId.WONDER_SKIN],
+@@   generationEightSpeciesData[SpeciesId.ORBEETLE] = {
+-    passives: {
+-      0: AbilityId.PSYCHIC_SURGE,
+-      1: AbilityId.PSYCHIC_SURGE,
+-    },
++    passives: {
++      0: [AbilityId.PSYCHIC_SURGE, AbilityId.COMPOUND_EYES],
++      1: [AbilityId.PSYCHIC_SURGE, AbilityId.TINTED_LENS],
++    },
+@@   generationEightSpeciesData[SpeciesId.GOSSIFLEUR] = {
+-    passives: AbilityId.SEED_SOWER,
++    passives: [AbilityId.SEED_SOWER, AbilityId.HEALER],
+@@   generationEightSpeciesData[SpeciesId.ELDEGOSS] = {
+-    passives: AbilityId.SEED_SOWER,
++    passives: [AbilityId.SEED_SOWER, AbilityId.HEALER],
+@@   generationEightSpeciesData[SpeciesId.CHEWTLE] = {
+-    passives: AbilityId.SOLID_ROCK,
++    passives: [AbilityId.SOLID_ROCK, AbilityId.ANGER_POINT],
+@@   generationEightSpeciesData[SpeciesId.DREDNAW] = {
+-    passives: {
+-      0: AbilityId.SOLID_ROCK,
+-      1: AbilityId.SOLID_ROCK,
+-    },
++    passives: {
++      0: [AbilityId.SOLID_ROCK, AbilityId.ROCKY_PAYLOAD],
++      1: [AbilityId.SOLID_ROCK, AbilityId.ROCKY_PAYLOAD],
++    },
+@@   generationEightSpeciesData[SpeciesId.YAMPER] = {
+-    passives: AbilityId.PICKUP,
++    passives: [AbilityId.PICKUP, AbilityId.STRONG_JAW],
+@@   generationEightSpeciesData[SpeciesId.BOLTUND] = {
+-    passives: AbilityId.SHEER_FORCE,
++    passives: [AbilityId.SHEER_FORCE, AbilityId.BALL_FETCH],
+@@   generationEightSpeciesData[SpeciesId.ROLYCOLY] = {
+-    passives: AbilityId.SOLID_ROCK,
++    passives: [AbilityId.SOLID_ROCK, AbilityId.EARTH_EATER],
+@@   generationEightSpeciesData[SpeciesId.CARKOL] = {
+-    passives: AbilityId.SOLID_ROCK,
++    passives: [AbilityId.SOLID_ROCK, AbilityId.EARTH_EATER],
+@@   generationEightSpeciesData[SpeciesId.COALOSSAL] = {
+-    passives: {
+-      0: [AbilityId.SOLID_ROCK, AbilityId.DROUGHT],
+-      1: [AbilityId.SOLID_ROCK, AbilityId.DROUGHT],
+-    },
++    passives: {
++      0: [AbilityId.SOLID_ROCK, AbilityId.EARTH_EATER],
++      1: [AbilityId.SOLID_ROCK, AbilityId.EARTH_EATER],
++    },
+@@   generationEightSpeciesData[SpeciesId.APPLIN] = {
+-    passives: [AbilityId.STURDY, AbilityId.SHELL_ARMOR],
++    passives: [AbilityId.STURDY, AbilityId.SWEET_VEIL],
+@@   generationEightSpeciesData[SpeciesId.FLAPPLE] = {
+-    passives: {
+-      0: [AbilityId.NO_GUARD, AbilityId.UNBURDEN],
+-      1: [AbilityId.NO_GUARD, AbilityId.UNBURDEN],
+-    },
++    passives: {
++      0: [AbilityId.NO_GUARD, AbilityId.LEVITATE],
++      1: [AbilityId.NO_GUARD, AbilityId.RIPEN],
++    },
+@@   generationEightSpeciesData[SpeciesId.SILICOBRA] = {
+-    passives: AbilityId.SAND_RUSH,
++    passives: [AbilityId.SAND_RUSH, AbilityId.SAND_FORCE],
+@@   generationEightSpeciesData[SpeciesId.SANDACONDA] = {
+-    passives: AbilityId.SAND_RUSH,
++    passives: {
++      0: [AbilityId.SAND_RUSH, AbilityId.SAND_FORCE],
++      1: [AbilityId.SAND_RUSH],
++    },
+@@   generationEightSpeciesData[SpeciesId.CRAMORANT] = {
+-    passives: {
+-      0: [AbilityId.LIGHTNING_ROD, AbilityId.GLUTTONY],
+-      1: [AbilityId.LIGHTNING_ROD, AbilityId.GLUTTONY],
+-      2: [AbilityId.LIGHTNING_ROD, AbilityId.GLUTTONY],
+-    },
++    passives: {
++      0: [AbilityId.LIGHTNING_ROD, AbilityId.HARVEST],
++      1: [AbilityId.LIGHTNING_ROD, AbilityId.HARVEST],
++      2: [AbilityId.LIGHTNING_ROD, AbilityId.HARVEST],
++    },
+@@   generationEightSpeciesData[SpeciesId.ARROKUDA] = {
+-    passives: AbilityId.SPEED_BOOST,
++    passives: [AbilityId.SPEED_BOOST, AbilityId.SHEER_FORCE],
+@@   generationEightSpeciesData[SpeciesId.BARRASKEWDA] = {
+-    passives: AbilityId.INTIMIDATE,
++    passives: [AbilityId.INTIMIDATE, AbilityId.SHEER_FORCE],
+@@   generationEightSpeciesData[SpeciesId.TOXEL] = {
+-    passives: AbilityId.ELECTRIC_SURGE,
++    passives: [AbilityId.ELECTRIC_SURGE, AbilityId.SURGE_SURFER],
+@@   generationEightSpeciesData[SpeciesId.TOXTRICITY] = {
+-    passives: {
+-      0: AbilityId.ELECTRIC_SURGE,
+-      1: AbilityId.ELECTRIC_SURGE,
+-      2: AbilityId.ELECTRIC_SURGE,
+-    },
++    passives: {
++      0: [AbilityId.ELECTRIC_SURGE, AbilityId.SURGE_SURFER],
++      1: [AbilityId.ELECTRIC_SURGE, AbilityId.SURGE_SURFER],
++      2: [AbilityId.ELECTRIC_SURGE, AbilityId.SURGE_SURFER],
++    },
+@@   generationEightSpeciesData[SpeciesId.SIZZLIPEDE] = {
+-    passives: AbilityId.HUSTLE,
++    passives: [AbilityId.HUSTLE, AbilityId.MOLD_BREAKER],
+@@   generationEightSpeciesData[SpeciesId.CENTISKORCH] = {
+-    passives: {
+-      0: AbilityId.HUSTLE,
+-      1: AbilityId.HUSTLE,
+-    },
++    passives: {
++      0: [AbilityId.HUSTLE, AbilityId.MOLD_BREAKER],
++      1: [AbilityId.HUSTLE, AbilityId.FIRE_MANE],
++    },
+@@   generationEightSpeciesData[SpeciesId.SINISTEA] = {
+-    passives: {
+-      0: AbilityId.WATER_ABSORB,
+-      1: AbilityId.STURDY,
+-    },
++    passives: {
++      0: [AbilityId.WATER_ABSORB, AbilityId.LEVITATE],
++      1: [AbilityId.STURDY, AbilityId.LEVITATE],
++    },
+@@   generationEightSpeciesData[SpeciesId.POLTEAGEIST] = {
+-    passives: {
+-      0: AbilityId.WATER_ABSORB,
+-      1: AbilityId.STURDY,
+-    },
++    passives: {
++      0: [AbilityId.WATER_ABSORB, AbilityId.LEVITATE],
++      1: [AbilityId.STURDY, AbilityId.LEVITATE],
++    },
+@@   generationEightSpeciesData[SpeciesId.HATENNA] = {
+-    passives: [AbilityId.FAIRY_AURA, AbilityId.MAGIC_GUARD],
++    passives: [AbilityId.FAIRY_AURA, AbilityId.COMPETITIVE],
+@@   generationEightSpeciesData[SpeciesId.HATTREM] = {
+-    passives: [AbilityId.FAIRY_AURA, AbilityId.MAGIC_GUARD],
++    passives: [AbilityId.FAIRY_AURA, AbilityId.COMPETITIVE],
+@@   generationEightSpeciesData[SpeciesId.HATTERENE] = {
+-    passives: {
+-      0: [AbilityId.FAIRY_AURA, AbilityId.PSYCHIC_SURGE],
+-      1: [AbilityId.FAIRY_AURA, AbilityId.PSYCHIC_SURGE],
+-    },
++    passives: {
++      0: [AbilityId.FAIRY_AURA, AbilityId.COMPETITIVE],
++      1: [AbilityId.FAIRY_AURA, AbilityId.MAGICIAN],
++    },
+@@   generationEightSpeciesData[SpeciesId.IMPIDIMP] = {
+-    passives: [AbilityId.INTIMIDATE, AbilityId.DARK_AURA],
++    passives: [AbilityId.DARK_AURA, AbilityId.INTIMIDATE],
+@@   generationEightSpeciesData[SpeciesId.MORGREM] = {
+-    passives: [AbilityId.INTIMIDATE, AbilityId.DARK_AURA],
++    passives: [AbilityId.DARK_AURA, AbilityId.INTIMIDATE],
+@@   generationEightSpeciesData[SpeciesId.GRIMMSNARL] = {
+-    passives: {
+-      0: [AbilityId.INTIMIDATE, AbilityId.DARK_AURA],
+-      1: [AbilityId.INTIMIDATE, AbilityId.DARK_AURA],
+-    },
++    passives: {
++      0: [AbilityId.DARK_AURA, AbilityId.INTIMIDATE],
++      1: [AbilityId.DARK_AURA, AbilityId.INTIMIDATE],
++    },
+@@   generationEightSpeciesData[SpeciesId.OBSTAGOON] = {
+-    passives: AbilityId.POISON_HEAL,
++    passives: [AbilityId.POISON_HEAL, AbilityId.PICKPOCKET],
+@@   generationEightSpeciesData[SpeciesId.PERRSERKER] = {
+-    passives: AbilityId.UNBURDEN,
++    passives: [AbilityId.UNBURDEN, AbilityId.MOXIE],
+@@   generationEightSpeciesData[SpeciesId.MR_RIME] = {
+-    passives: [AbilityId.PRANKSTER, AbilityId.SNOW_WARNING],
++    passives: [AbilityId.PRANKSTER, AbilityId.MAGICIAN],
+@@   generationEightSpeciesData[SpeciesId.RUNERIGUS] = {
+-    passives: AbilityId.TABLETS_OF_RUIN,
++    passives: [AbilityId.TABLETS_OF_RUIN, AbilityId.SOLID_ROCK],
+@@   generationEightSpeciesData[SpeciesId.FALINKS] = {
+-    passives: {
+-      0: [AbilityId.DAUNTLESS_SHIELD, AbilityId.PARENTAL_BOND],
+-      1: [AbilityId.DAUNTLESS_SHIELD, AbilityId.PARENTAL_BOND],
+-    },
++    passives: {
++      0: [AbilityId.DAUNTLESS_SHIELD, AbilityId.FRIEND_GUARD],
++      1: [AbilityId.DAUNTLESS_SHIELD, AbilityId.FRIEND_GUARD],
++    },
+@@   generationEightSpeciesData[SpeciesId.PINCURCHIN] = {
+-    passives: [AbilityId.ELECTROMORPHOSIS, AbilityId.POWER_SPOT],
++    passives: [AbilityId.ELECTROMORPHOSIS, AbilityId.BATTERY],
+@@   generationEightSpeciesData[SpeciesId.SNOM] = {
+-    passives: [AbilityId.SNOW_WARNING, AbilityId.STURDY],
++    passives: [AbilityId.SNOW_WARNING, AbilityId.WIMP_OUT],
+@@   generationEightSpeciesData[SpeciesId.STONJOURNER] = {
+-    passives: [AbilityId.STURDY, AbilityId.FRIEND_GUARD],
++    passives: [AbilityId.STURDY, AbilityId.ROCKY_PAYLOAD],
+@@   generationEightSpeciesData[SpeciesId.EISCUE] = {
+-    passives: {
+-      0: [AbilityId.ICE_SCALES, AbilityId.FILTER],
+-      1: [AbilityId.ICE_SCALES, AbilityId.ADAPTABILITY],
+-    },
++    passives: {
++      0: [AbilityId.ICE_SCALES, AbilityId.SWIFT_SWIM],
++      1: [AbilityId.ICE_SCALES, AbilityId.SWIFT_SWIM],
++    },
+@@   generationEightSpeciesData[SpeciesId.CUFANT] = {
+-    passives: AbilityId.EARTH_EATER,
++    passives: [AbilityId.EARTH_EATER, AbilityId.STEELWORKER],
+@@   generationEightSpeciesData[SpeciesId.COPPERAJAH] = {
+-    passives: {
+-      0: AbilityId.EARTH_EATER,
+-      1: AbilityId.EARTH_EATER,
+-    },
++    passives: {
++      0: [AbilityId.EARTH_EATER, AbilityId.STEELWORKER],
++      1: [AbilityId.EARTH_EATER, AbilityId.STEELWORKER],
++    },
+@@   generationEightSpeciesData[SpeciesId.DURALUDON] = {
+-    passives: {
+-      0: AbilityId.FILTER,
+-      1: AbilityId.FILTER,
+-    },
++    passives: {
++      0: [AbilityId.FILTER, AbilityId.MIRROR_ARMOR],
++      1: [AbilityId.FILTER, AbilityId.MIRROR_ARMOR],
++    },
+@@   generationEightSpeciesData[SpeciesId.ZACIAN] = {
+-    passives: {
+-      0: [AbilityId.UNNERVE, AbilityId.LONG_REACH],
+-      1: [AbilityId.UNNERVE, AbilityId.LONG_REACH],
+-    },
++    passives: {
++      0: [AbilityId.UNNERVE, AbilityId.GUARD_DOG],
++      1: [AbilityId.UNNERVE, AbilityId.GUARD_DOG],
++    },
+@@   generationEightSpeciesData[SpeciesId.ZAMAZENTA] = {
+-    passives: {
+-      0: [AbilityId.UNNERVE, AbilityId.BATTLE_ARMOR],
+-      1: [AbilityId.UNNERVE, AbilityId.PRISM_ARMOR],
+-    },
++    passives: {
++      0: [AbilityId.UNNERVE, AbilityId.BATTLE_ARMOR],
++      1: [AbilityId.UNNERVE, AbilityId.MIRROR_ARMOR],
++    },
+@@   generationEightSpeciesData[SpeciesId.ZARUDE] = {
+-    passives: {
+-      0: [AbilityId.TOUGH_CLAWS, AbilityId.PROTOSYNTHESIS],
+-      1: AbilityId.TOUGH_CLAWS,
+-    },
++    passives: {
++      0: [AbilityId.TOUGH_CLAWS, AbilityId.GORILLA_TACTICS],
++      1: AbilityId.TOUGH_CLAWS,
++    },
+@@   generationEightSpeciesData[SpeciesId.REGIDRAGO] = {
+-    passives: [AbilityId.MULTISCALE, AbilityId.UNBURDEN],
++    passives: [AbilityId.MULTISCALE, AbilityId.LEVITATE],
+@@   generationEightSpeciesData[SpeciesId.SPECTRIER] = {
+-    passives: [AbilityId.DAZZLING, AbilityId.MAGIC_GUARD],
++    passives: [AbilityId.DAZZLING, AbilityId.SUPREME_OVERLORD],
+@@   generationEightSpeciesData[SpeciesId.CALYREX] = {
+-    passives: {
+-      0: AbilityId.HARVEST,
+-      1: [AbilityId.FILTER, AbilityId.STAMINA],
+-      2: [AbilityId.DAZZLING, AbilityId.MAGIC_GUARD],
+-    },
++    passives: {
++      0: [AbilityId.BATTLE_BOND, AbilityId.HARVEST],
++      1: [AbilityId.FILTER, AbilityId.HARVEST],
++      2: [AbilityId.DAZZLING, AbilityId.HARVEST],
++    },
+@@   generationEightSpeciesData[SpeciesId.BASCULEGION] = {
+-    passives: {
+-      0: AbilityId.SUPREME_OVERLORD,
+-      1: AbilityId.SUPREME_OVERLORD,
+-    },
++    passives: {
++      0: [AbilityId.SUPREME_OVERLORD, AbilityId.ROCK_HEAD],
++      1: [AbilityId.SUPREME_OVERLORD, AbilityId.SHADOW_SHIELD],
++    },
+@@   generationEightSpeciesData[SpeciesId.SNEASLER] = {
+-    passives: AbilityId.SCRAPPY,
++    passives: [AbilityId.SCRAPPY, AbilityId.OPPORTUNIST],
+@@   generationEightSpeciesData[SpeciesId.ENAMORUS] = {
+-    passives: {
+-      0: AbilityId.FAIRY_AURA,
+-      1: AbilityId.FAIRY_AURA,
+-    },
++    passives: {
++      0: [AbilityId.CLOUD_NINE, AbilityId.QUEENLY_MAJESTY],
++      1: [AbilityId.FAIRY_AURA, AbilityId.QUEENLY_MAJESTY],
++    },
+@@   generationEightSpeciesData[SpeciesId.GALAR_MEOWTH] = {
+-    passives: AbilityId.UNBURDEN,
++    passives: [AbilityId.UNBURDEN, AbilityId.MOXIE],
+@@   generationEightSpeciesData[SpeciesId.GALAR_SLOWPOKE] = {
+-    passives: AbilityId.OBLIVIOUS,
++    passives: [AbilityId.LINGERING_AROMA, AbilityId.FRISK],
+@@   generationEightSpeciesData[SpeciesId.GALAR_SLOWBRO] = {
+-    passives: [AbilityId.NEUROFORCE, AbilityId.ARMOR_TAIL],
++    passives: [AbilityId.NEUROFORCE, AbilityId.SHEER_FORCE],
+@@   generationEightSpeciesData[SpeciesId.GALAR_FARFETCHD] = {
+-    passives: [AbilityId.STAKEOUT, AbilityId.ANTICIPATION],
++    passives: [AbilityId.STAKEOUT, AbilityId.STURDY],
+@@   generationEightSpeciesData[SpeciesId.GALAR_MR_MIME] = {
+-    passives: [AbilityId.PRANKSTER, AbilityId.SNOW_WARNING],
++    passives: [AbilityId.PRANKSTER, AbilityId.MAGICIAN],
+@@   generationEightSpeciesData[SpeciesId.GALAR_ARTICUNO] = {
+-    passives: [AbilityId.SERENE_GRACE, AbilityId.SNOW_CLOAK],
++    passives: [AbilityId.SERENE_GRACE, AbilityId.TINTED_LENS],
+@@   generationEightSpeciesData[SpeciesId.GALAR_SLOWKING] = {
+-    passives: [AbilityId.INTIMIDATE, AbilityId.TELEPATHY],
++    passives: [AbilityId.INTIMIDATE, AbilityId.SHEER_FORCE],
+@@   generationEightSpeciesData[SpeciesId.GALAR_ZIGZAGOON] = {
+-    passives: AbilityId.POISON_HEAL,
++    passives: [AbilityId.POISON_HEAL, AbilityId.PICKPOCKET],
+@@   generationEightSpeciesData[SpeciesId.GALAR_LINOONE] = {
+-    passives: AbilityId.POISON_HEAL,
++    passives: [AbilityId.POISON_HEAL, AbilityId.PICKPOCKET],
+@@   generationEightSpeciesData[SpeciesId.GALAR_DARUMAKA] = {
+-    passives: [AbilityId.FLASH_FIRE, AbilityId.MOLD_BREAKER],
++    passives: [AbilityId.FLASH_FIRE, AbilityId.SHEER_FORCE],
+@@   generationEightSpeciesData[SpeciesId.GALAR_DARMANITAN] = {
+-    passives: {
+-      0: [AbilityId.FLASH_FIRE, AbilityId.MOLD_BREAKER],
+-      1: [AbilityId.FLASH_FIRE, AbilityId.MOLD_BREAKER],
+-    },
++    passives: {
++      0: [AbilityId.FLASH_FIRE, AbilityId.SHEER_FORCE],
++      1: [AbilityId.FLASH_FIRE, AbilityId.NEUROFORCE],
++    },
+@@   generationEightSpeciesData[SpeciesId.GALAR_YAMASK] = {
+-    passives: AbilityId.TABLETS_OF_RUIN,
++    passives: [AbilityId.TABLETS_OF_RUIN, AbilityId.SOLID_ROCK],
+@@   generationEightSpeciesData[SpeciesId.HISUI_VOLTORB] = {
+-    passives: AbilityId.MAGIC_GUARD,
++    passives: [AbilityId.MAGIC_GUARD, AbilityId.GRASSY_SURGE],
+@@   generationEightSpeciesData[SpeciesId.HISUI_ELECTRODE] = {
+-    passives: AbilityId.MAGIC_GUARD,
++    passives: [AbilityId.MAGIC_GUARD, AbilityId.GRASSY_SURGE],
+@@   generationEightSpeciesData[SpeciesId.HISUI_SNEASEL] = {
+-    passives: AbilityId.SCRAPPY,
++    passives: [AbilityId.SCRAPPY, AbilityId.OPPORTUNIST],
+@@   generationEightSpeciesData[SpeciesId.HISUI_BASCULIN] = {
+-    passives: AbilityId.RECKLESS,
++    passives: [AbilityId.RECKLESS, AbilityId.HUSTLE],
+@@   generationEightSpeciesData[SpeciesId.HISUI_ZORUA] = {
+-    passives: [AbilityId.SHADOW_SHIELD, AbilityId.CLEAR_BODY],
++    passives: [AbilityId.SHADOW_SHIELD, AbilityId.TOUGH_CLAWS],
+@@   generationEightSpeciesData[SpeciesId.HISUI_ZOROARK] = {
+-    passives: [AbilityId.SHADOW_SHIELD, AbilityId.CLEAR_BODY],
++    passives: [AbilityId.SHADOW_SHIELD, AbilityId.TOUGH_CLAWS],
+@@   generationEightSpeciesData[SpeciesId.HISUI_SLIGGOO] = {
+-    passives: [AbilityId.REGENERATOR, AbilityId.ARMOR_TAIL],
++    passives: [AbilityId.REGENERATOR, AbilityId.FILTER],
+@@   generationEightSpeciesData[SpeciesId.HISUI_GOODRA] = {
+-    passives: [AbilityId.REGENERATOR, AbilityId.ARMOR_TAIL],
++    passives: [AbilityId.REGENERATOR, AbilityId.FILTER],
+*** Update File: C:/Users/Daniel/Documents/PokeRogue 2P/pokerogue-beta/src/data/balance/species/generation-09.ts
+@@   generationNineSpeciesData[SpeciesId.SPRIGATITO] = {
+-    passives: AbilityId.PICKUP,
++    passives: [AbilityId.PICKUP, AbilityId.SNIPER],
+@@   generationNineSpeciesData[SpeciesId.FLORAGATO] = {
+-    passives: AbilityId.MAGICIAN,
++    passives: [AbilityId.MAGICIAN, AbilityId.SNIPER],
+@@   generationNineSpeciesData[SpeciesId.MEOWSCARADA] = {
+-    passives: AbilityId.MAGICIAN,
++    passives: [AbilityId.MAGICIAN, AbilityId.SNIPER],
+@@   generationNineSpeciesData[SpeciesId.FUECOCO] = {
+-    passives: [AbilityId.FLAME_BODY, AbilityId.GLUTTONY],
++    passives: [AbilityId.GLUTTONY, AbilityId.FLAME_BODY],
+@@   generationNineSpeciesData[SpeciesId.LECHONK] = {
+-    passives: AbilityId.SIMPLE,
++    passives: [AbilityId.SIMPLE, AbilityId.SAP_SIPPER],
+@@   generationNineSpeciesData[SpeciesId.OINKOLOGNE] = {
+-    passives: {
+-      0: AbilityId.SIMPLE,
+-      1: AbilityId.SIMPLE,
+-    },
++    passives: {
++      0: [AbilityId.SIMPLE, AbilityId.SAP_SIPPER],
++      1: [AbilityId.SIMPLE, AbilityId.SAP_SIPPER],
++    },
+@@   generationNineSpeciesData[SpeciesId.LOKIX] = {
+-    passives: [AbilityId.GUTS, AbilityId.RATTLED],
++    passives: [AbilityId.TECHNICIAN, AbilityId.GUTS],
+@@   generationNineSpeciesData[SpeciesId.SQUAWKABILLY] = {
+-    passives: {
+-      0: AbilityId.MOXIE,
+-      1: AbilityId.MOXIE,
+-      2: AbilityId.MOXIE,
+-      3: AbilityId.MOXIE,
+-    },
++    passives: {
++      0: [AbilityId.MOXIE, AbilityId.FRIEND_GUARD],
++      1: [AbilityId.MOXIE, AbilityId.FRIEND_GUARD],
++      2: [AbilityId.MOXIE, AbilityId.FRIEND_GUARD],
++      3: [AbilityId.MOXIE, AbilityId.FRIEND_GUARD],
++    },
+@@   generationNineSpeciesData[SpeciesId.NACLI] = {
+-    passives: [AbilityId.SOLID_ROCK, AbilityId.SHIELD_DUST],
++    passives: [AbilityId.SOLID_ROCK, AbilityId.REGENERATOR],
+@@   generationNineSpeciesData[SpeciesId.NACLSTACK] = {
+-    passives: [AbilityId.SOLID_ROCK, AbilityId.SHIELD_DUST],
++    passives: [AbilityId.SOLID_ROCK, AbilityId.REGENERATOR],
+@@   generationNineSpeciesData[SpeciesId.GARGANACL] = {
+-    passives: [AbilityId.SOLID_ROCK, AbilityId.SHIELD_DUST],
++    passives: [AbilityId.SOLID_ROCK, AbilityId.REGENERATOR],
+@@   generationNineSpeciesData[SpeciesId.WATTREL] = {
+-    passives: AbilityId.SHEER_FORCE,
++    passives: [AbilityId.SHEER_FORCE, AbilityId.ELECTROMORPHOSIS],
+@@   generationNineSpeciesData[SpeciesId.KILOWATTREL] = {
+-    passives: AbilityId.SHEER_FORCE,
++    passives: [AbilityId.SHEER_FORCE, AbilityId.ELECTROMORPHOSIS],
+@@   generationNineSpeciesData[SpeciesId.MASCHIFF] = {
+-    passives: AbilityId.STRONG_JAW,
++    passives: [AbilityId.STRONG_JAW, AbilityId.FRIEND_GUARD],
+@@   generationNineSpeciesData[SpeciesId.MABOSSTIFF] = {
+-    passives: AbilityId.STRONG_JAW,
++    passives: [AbilityId.STRONG_JAW, AbilityId.FRIEND_GUARD],
+@@   generationNineSpeciesData[SpeciesId.SHROODLE] = {
+-    passives: [AbilityId.CORROSION, AbilityId.STRONG_JAW],
++    passives: [AbilityId.CORROSION, AbilityId.TECHNICIAN],
+@@   generationNineSpeciesData[SpeciesId.GRAFAIAI] = {
+-    passives: [AbilityId.CORROSION, AbilityId.MOLD_BREAKER],
++    passives: [AbilityId.CORROSION, AbilityId.TECHNICIAN],
+@@   generationNineSpeciesData[SpeciesId.BRAMBLIN] = {
+-    passives: AbilityId.WANDERING_SPIRIT,
++    passives: [AbilityId.WANDERING_SPIRIT, AbilityId.SAND_RUSH],
+@@   generationNineSpeciesData[SpeciesId.BRAMBLEGHAST] = {
+-    passives: AbilityId.SHADOW_SHIELD,
++    passives: [AbilityId.SHADOW_SHIELD, AbilityId.SAND_RUSH],
+@@   generationNineSpeciesData[SpeciesId.TOEDSCOOL] = {
+-    passives: [AbilityId.RUN_AWAY, AbilityId.STORM_DRAIN],
++    passives: [AbilityId.WATER_ABSORB, AbilityId.POISON_HEAL],
+@@   generationNineSpeciesData[SpeciesId.TOEDSCRUEL] = {
+-    passives: [AbilityId.PRANKSTER, AbilityId.STORM_DRAIN],
++    passives: [AbilityId.WATER_ABSORB, AbilityId.POISON_HEAL],
+@@   generationNineSpeciesData[SpeciesId.KLAWF] = {
+-    passives: [AbilityId.WATER_ABSORB, AbilityId.TOUGH_CLAWS],
++    passives: [AbilityId.WATER_ABSORB, AbilityId.SAP_SIPPER],
+@@   generationNineSpeciesData[SpeciesId.CAPSAKID] = {
+-    passives: [AbilityId.FLASH_FIRE, AbilityId.FLAME_BODY],
++    passives: [AbilityId.FLAME_BODY, AbilityId.FLASH_FIRE],
+@@   generationNineSpeciesData[SpeciesId.RELLOR] = {
+-    passives: AbilityId.PRANKSTER,
++    passives: [AbilityId.PRANKSTER, AbilityId.SPEED_BOOST],
+@@   generationNineSpeciesData[SpeciesId.RABSCA] = {
+-    passives: AbilityId.PRANKSTER,
++    passives: [AbilityId.PRANKSTER, AbilityId.PARENTAL_BOND],
+@@   generationNineSpeciesData[SpeciesId.FLITTLE] = {
+-    passives: AbilityId.DAZZLING,
++    passives: [AbilityId.DAZZLING, AbilityId.COSTAR],
+@@   generationNineSpeciesData[SpeciesId.ESPATHRA] = {
+-    passives: AbilityId.DAZZLING,
++    passives: [AbilityId.DAZZLING, AbilityId.COSTAR],
+@@   generationNineSpeciesData[SpeciesId.TINKATINK] = {
+-    passives: [AbilityId.STEELWORKER, AbilityId.RATTLED],
++    passives: [AbilityId.STEELWORKER, AbilityId.PIXILATE],
+@@   generationNineSpeciesData[SpeciesId.TINKATUFF] = {
+-    passives: [AbilityId.STEELWORKER, AbilityId.LONG_REACH],
++    passives: [AbilityId.STEELWORKER, AbilityId.PIXILATE],
+@@   generationNineSpeciesData[SpeciesId.TINKATON] = {
+-    passives: [AbilityId.STEELWORKER, AbilityId.LONG_REACH],
++    passives: [AbilityId.STEELWORKER, AbilityId.PIXILATE],
+@@   generationNineSpeciesData[SpeciesId.FINIZEN] = {
+-    passives: AbilityId.FRIEND_GUARD,
++    passives: [AbilityId.TORRENT, AbilityId.FRIEND_GUARD],
+@@   generationNineSpeciesData[SpeciesId.PALAFIN] = {
+-    passives: {
+-      0: [AbilityId.EMERGENCY_EXIT, AbilityId.LIQUID_VOICE],
+-      1: [AbilityId.IRON_FIST, AbilityId.LIQUID_VOICE],
+-    },
++    passives: {
++      0: [AbilityId.EMERGENCY_EXIT, AbilityId.FRIEND_GUARD],
++      1: [AbilityId.IRON_FIST, AbilityId.FRIEND_GUARD],
++    },
+@@   generationNineSpeciesData[SpeciesId.VAROOM] = {
+-    passives: [AbilityId.LEVITATE, AbilityId.WHITE_SMOKE],
++    passives: [AbilityId.LEVITATE, AbilityId.SPEED_BOOST],
+@@   generationNineSpeciesData[SpeciesId.REVAVROOM] = {
+-    passives: {
+-      0: [AbilityId.LEVITATE, AbilityId.SHEER_FORCE],
+-      1: AbilityId.INTIMIDATE,
+-      2: AbilityId.SPEED_BOOST,
+-      3: AbilityId.TOXIC_DEBRIS,
+-      4: AbilityId.MISTY_SURGE,
+-      5: AbilityId.STAMINA,
+-    },
++    passives: {
++      0: [AbilityId.LEVITATE, AbilityId.SPEED_BOOST],
++      1: [AbilityId.INTIMIDATE, AbilityId.SPEED_BOOST],
++      2: [AbilityId.SPEED_BOOST, AbilityId.DEFIANT],
++      3: [AbilityId.TOXIC_DEBRIS, AbilityId.SPEED_BOOST],
++      4: [AbilityId.MISTY_SURGE, AbilityId.SPEED_BOOST],
++      5: [AbilityId.STAMINA, AbilityId.SPEED_BOOST],
++    },
+@@   generationNineSpeciesData[SpeciesId.CYCLIZAR] = {
+-    passives: [AbilityId.PROTEAN, AbilityId.GUTS],
++    passives: [AbilityId.PROTEAN, AbilityId.ADAPTABILITY],
+@@   generationNineSpeciesData[SpeciesId.ORTHWORM] = {
+-    passives: [AbilityId.REGENERATOR, AbilityId.WELL_BAKED_BODY],
++    passives: [AbilityId.REGENERATOR, AbilityId.HEATPROOF],
+@@   generationNineSpeciesData[SpeciesId.GREAVARD] = {
+-    passives: [AbilityId.UNAWARE, AbilityId.BALL_FETCH],
++    passives: [AbilityId.UNAWARE, AbilityId.PERISH_BODY],
+@@   generationNineSpeciesData[SpeciesId.HOUNDSTONE] = {
+-    passives: [AbilityId.UNAWARE, AbilityId.TOUGH_CLAWS],
++    passives: [AbilityId.UNAWARE, AbilityId.PERISH_BODY],
+@@   generationNineSpeciesData[SpeciesId.CETODDLE] = {
+-    passives: [AbilityId.REFRIGERATE, AbilityId.OWN_TEMPO],
++    passives: [AbilityId.REFRIGERATE, AbilityId.REGENERATOR],
+@@   generationNineSpeciesData[SpeciesId.CETITAN] = {
+-    passives: [AbilityId.REFRIGERATE, AbilityId.SNOW_WARNING],
++    passives: [AbilityId.REFRIGERATE, AbilityId.REGENERATOR],
+@@   generationNineSpeciesData[SpeciesId.TATSUGIRI] = {
+-    passives: {
+-      0: [AbilityId.FRIEND_GUARD, AbilityId.DRAGONS_MAW],
+-      1: [AbilityId.FRIEND_GUARD, AbilityId.DRIZZLE],
+-      2: [AbilityId.FRIEND_GUARD, AbilityId.MULTISCALE],
+-      3: [AbilityId.PARENTAL_BOND, AbilityId.DRAGONS_MAW],
+-      4: [AbilityId.PARENTAL_BOND, AbilityId.DRIZZLE],
+-      5: [AbilityId.PARENTAL_BOND, AbilityId.MULTISCALE],
+-    },
++    passives: {
++      0: [AbilityId.FRIEND_GUARD, AbilityId.MEGA_LAUNCHER],
++      1: [AbilityId.FRIEND_GUARD, AbilityId.MULTISCALE],
++      2: [AbilityId.FRIEND_GUARD, AbilityId.POISON_HEAL],
++      3: [AbilityId.PARENTAL_BOND, AbilityId.MEGA_LAUNCHER],
++      4: [AbilityId.PARENTAL_BOND, AbilityId.MULTISCALE],
++      5: [AbilityId.PARENTAL_BOND, AbilityId.POISON_HEAL],
++    },
+@@   generationNineSpeciesData[SpeciesId.DUDUNSPARCE] = {
+-    passives: {
+-      0: [AbilityId.UNAWARE, AbilityId.OBLIVIOUS],
+-      1: [AbilityId.UNAWARE, AbilityId.MULTISCALE],
+-    },
++    passives: {
++      0: [AbilityId.UNAWARE, AbilityId.MULTISCALE],
++      1: [AbilityId.UNAWARE, AbilityId.HUGE_POWER],
++    },
+@@   generationNineSpeciesData[SpeciesId.KINGAMBIT] = {
+-    passives: [AbilityId.SWORD_OF_RUIN, AbilityId.DARK_AURA],
++    passives: [AbilityId.SWORD_OF_RUIN, AbilityId.SHARPNESS],
+@@   generationNineSpeciesData[SpeciesId.SANDY_SHOCKS] = {
+-    passives: [AbilityId.ELECTRIC_SURGE, AbilityId.ARENA_TRAP],
++    passives: [AbilityId.ELECTRIC_SURGE, AbilityId.DOWNLOAD],
+@@   generationNineSpeciesData[SpeciesId.IRON_THORNS] = {
+-    passives: [AbilityId.SAND_STREAM, AbilityId.ELECTRIC_SURGE],
++    passives: [AbilityId.SAND_STREAM, AbilityId.SHEER_FORCE],
+@@   generationNineSpeciesData[SpeciesId.FRIGIBAX] = {
+-    passives: [AbilityId.HEATPROOF, AbilityId.INTIMIDATE],
++    passives: [AbilityId.HEATPROOF, AbilityId.SLUSH_RUSH],
+@@   generationNineSpeciesData[SpeciesId.ARCTIBAX] = {
+-    passives: [AbilityId.HEATPROOF, AbilityId.INTIMIDATE],
++    passives: [AbilityId.HEATPROOF, AbilityId.SLUSH_RUSH],
+@@   generationNineSpeciesData[SpeciesId.BAXCALIBUR] = {
+-    passives: {
+-      0: [AbilityId.HEATPROOF, AbilityId.INTIMIDATE],
+-      1: [AbilityId.HEATPROOF, AbilityId.INTIMIDATE],
+-    },
++    passives: {
++      0: [AbilityId.HEATPROOF, AbilityId.SLUSH_RUSH],
++      1: [AbilityId.HEATPROOF, AbilityId.SLUSH_RUSH],
++    },
+@@   generationNineSpeciesData[SpeciesId.GIMMIGHOUL] = {
+-    passives: {
+-      0: [AbilityId.HONEY_GATHER, AbilityId.SHELL_ARMOR],
+-      1: [AbilityId.HONEY_GATHER, AbilityId.SUPER_LUCK],
+-    },
++    passives: {
++      0: [AbilityId.HONEY_GATHER, AbilityId.SUPER_LUCK],
++      1: [AbilityId.HONEY_GATHER, AbilityId.SUPER_LUCK],
++    },
+@@   generationNineSpeciesData[SpeciesId.WO_CHIEN] = {
+-    passives: [AbilityId.VESSEL_OF_RUIN, AbilityId.SHADOW_TAG],
++    passives: [AbilityId.TRIAGE, AbilityId.DARK_AURA],
+@@   generationNineSpeciesData[SpeciesId.CHIEN_PAO] = {
+-    passives: [AbilityId.INTIMIDATE, AbilityId.SUPER_LUCK],
++    passives: [AbilityId.DEFIANT, AbilityId.DARK_AURA],
+@@   generationNineSpeciesData[SpeciesId.TING_LU] = {
+-    passives: [AbilityId.STAMINA, AbilityId.SHIELD_DUST],
++    passives: [AbilityId.STAMINA, AbilityId.DARK_AURA],
+@@   generationNineSpeciesData[SpeciesId.CHI_YU] = {
+-    passives: [AbilityId.BERSERK, AbilityId.TURBOBLAZE],
++    passives: [AbilityId.BERSERK, AbilityId.DARK_AURA],
+@@   generationNineSpeciesData[SpeciesId.ROARING_MOON] = {
+-    passives: [AbilityId.INTIMIDATE, AbilityId.SHEER_FORCE],
++    passives: [AbilityId.INTIMIDATE, AbilityId.AERILATE],
+@@   generationNineSpeciesData[SpeciesId.KORAIDON] = {
+-    passives: {
+-      0: [AbilityId.THERMAL_EXCHANGE, AbilityId.OWN_TEMPO],
+-    },
++    passives: {
++      0: [AbilityId.THERMAL_EXCHANGE, AbilityId.GLUTTONY],
++    },
+@@   generationNineSpeciesData[SpeciesId.MIRAIDON] = {
+-    passives: {
+-      0: [AbilityId.COMPOUND_EYES, AbilityId.VOLT_ABSORB],
+-    },
++    passives: {
++      0: [AbilityId.VOLT_ABSORB, AbilityId.GLUTTONY],
++    },
+@@   generationNineSpeciesData[SpeciesId.WALKING_WAKE] = {
+-    passives: [AbilityId.BEAST_BOOST, AbilityId.MULTISCALE],
++    passives: [AbilityId.BEAST_BOOST, AbilityId.DRAGONS_MAW],
+@@   generationNineSpeciesData[SpeciesId.IRON_LEAVES] = {
+-    passives: [AbilityId.SHARPNESS, AbilityId.TINTED_LENS],
++    passives: [AbilityId.SHARPNESS, AbilityId.CONTRARY],
+@@   generationNineSpeciesData[SpeciesId.DIPPLIN] = {
+-    passives: [AbilityId.PARENTAL_BOND, AbilityId.SHELL_ARMOR],
++    passives: [AbilityId.PARENTAL_BOND, AbilityId.GOOEY],
+@@   generationNineSpeciesData[SpeciesId.OKIDOGI] = {
+-    passives: [AbilityId.DARK_AURA, AbilityId.INTIMIDATE],
++    passives: [AbilityId.DARK_AURA, AbilityId.MOXIE],
+@@   generationNineSpeciesData[SpeciesId.MUNKIDORI] = {
+-    passives: [AbilityId.MAGICIAN, AbilityId.MERCILESS],
++    passives: [AbilityId.MAGICIAN, AbilityId.TELEPATHY],
+@@   generationNineSpeciesData[SpeciesId.OGERPON] = {
+-    passives: {
+-      0: AbilityId.OPPORTUNIST,
+-      1: AbilityId.SUPER_LUCK,
+-      2: AbilityId.FLASH_FIRE,
+-      3: AbilityId.MAGIC_GUARD,
+-      4: AbilityId.OPPORTUNIST,
+-      5: AbilityId.SUPER_LUCK,
+-      6: AbilityId.FLASH_FIRE,
+-      7: AbilityId.MAGIC_GUARD,
+-    },
++    passives: {
++      0: [AbilityId.ADAPTABILITY, AbilityId.OPPORTUNIST],
++      1: [AbilityId.SUPER_LUCK, AbilityId.OPPORTUNIST],
++      2: [AbilityId.FLASH_FIRE, AbilityId.OPPORTUNIST],
++      3: [AbilityId.MAGIC_GUARD, AbilityId.OPPORTUNIST],
++      4: [AbilityId.ADAPTABILITY, AbilityId.OPPORTUNIST],
++      5: [AbilityId.SUPER_LUCK, AbilityId.OPPORTUNIST],
++      6: [AbilityId.FLASH_FIRE, AbilityId.OPPORTUNIST],
++      7: [AbilityId.MAGIC_GUARD, AbilityId.OPPORTUNIST],
++    },
+@@   generationNineSpeciesData[SpeciesId.ARCHALUDON] = {
+-    passives: AbilityId.TRANSISTOR,
++    passives: [AbilityId.TRANSISTOR, AbilityId.MIRROR_ARMOR],
+@@   generationNineSpeciesData[SpeciesId.RAGING_BOLT] = {
+-    passives: [AbilityId.BEAST_BOOST, AbilityId.STAMINA],
++    passives: [AbilityId.BEAST_BOOST, AbilityId.TERAVOLT],
+@@   generationNineSpeciesData[SpeciesId.IRON_BOULDER] = {
+-    passives: AbilityId.SHARPNESS,
++    passives: [AbilityId.SHARPNESS, AbilityId.STAMINA],
+@@   generationNineSpeciesData[SpeciesId.IRON_CROWN] = {
+-    passives: [AbilityId.SHARPNESS, AbilityId.MOTOR_DRIVE],
++    passives: [AbilityId.SHARPNESS, AbilityId.DOWNLOAD],
+@@   generationNineSpeciesData[SpeciesId.PALDEA_TAUROS] = {
+-    passives: {
+-      0: [AbilityId.STAMINA, AbilityId.MOXIE],
+-      1: [AbilityId.ADAPTABILITY, AbilityId.SPEED_BOOST],
+-      2: [AbilityId.ADAPTABILITY, AbilityId.SPEED_BOOST],
+-    },
++    passives: {
++      0: [AbilityId.STAMINA, AbilityId.MOXIE],
++      1: [AbilityId.ADAPTABILITY, AbilityId.SPEED_BOOST],
++      2: [AbilityId.ADAPTABILITY, AbilityId.SAP_SIPPER],
++    },
+*** End Patch

@@ -4,6 +4,16 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+export function getMacBuildEnvironment(source = process.env) {
+  const env = { ...source };
+  // Empty CSC_LINK is a relative certificate path on macOS, not "no certificate".
+  for (const key of ["CSC_LINK", "CSC_KEY_PASSWORD", "CSC_INSTALLER_LINK", "CSC_INSTALLER_KEY_PASSWORD"]) {
+    delete env[key];
+  }
+  env.CSC_IDENTITY_AUTO_DISCOVERY = "false";
+  return env;
+}
+
 export async function prepareMacBuild(rootPath, arch) {
   if (!["arm64", "x64"].includes(arch)) {
     throw new Error("Choose arm64 (Apple Silicon) or x64 (Intel).");
@@ -82,7 +92,7 @@ async function main() {
   ], {
     cwd: appDir,
     stdio: "inherit",
-    env: { ...process.env, CSC_IDENTITY_AUTO_DISCOVERY: "false", CSC_LINK: "", CSC_KEY_PASSWORD: "" },
+    env: getMacBuildEnvironment(),
   });
   const exitCode = await new Promise((resolve, reject) => {
     child.once("error", reject);

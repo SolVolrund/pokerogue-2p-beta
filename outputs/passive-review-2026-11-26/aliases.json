@@ -1,0 +1,14 @@
+{
+  "Basculin White-Striped Form": ["HISUI_BASCULIN", ""],
+  "Ash-Greninja": ["BATTLE_BOND_GRENINJA", "ash"],
+  "Pumpkaboo Average Size": ["PUMPKABOO", ""],
+  "Pumpkaboo Small Size": ["PUMPKABOO", "small"],
+  "Pumpkaboo Large Size": ["PUMPKABOO", "large"],
+  "Pumpkaboo Super Size": ["PUMPKABOO", "super"],
+  "Gourgeist Average Size": ["GOURGEIST", ""],
+  "Gourgeist Small Size": ["GOURGEIST", "small"],
+  "Gourgeist Large Size": ["GOURGEIST", "large"],
+  "Gourgeist Super Size": ["GOURGEIST", "super"],
+  "G-Max Urshifu Single Strike": ["URSHIFU", "gigantamax-single"],
+  "G-Max Urshifu Rapid Strike": ["URSHIFU", "gigantamax-rapid"]
+}

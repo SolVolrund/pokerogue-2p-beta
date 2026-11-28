@@ -1,0 +1,3552 @@
+[
+  {
+    "item": "Apicot Berry",
+    "cap": 3,
+    "effect": "Raises Sp. Def by 1 stage if HP is below 25%.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_APICOT",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Babiri Berry",
+    "cap": 3,
+    "effect": "Halves damage taken from a Steel-type attack.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_BABIRI",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Charti Berry",
+    "cap": 3,
+    "effect": "Halves damage taken from a Rock-type attack.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_CHARTI",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Chilan Berry",
+    "cap": 3,
+    "effect": "Halves damage taken from a Normal-type attack.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_CHILAN",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Chople Berry",
+    "cap": 3,
+    "effect": "Halves damage taken from a Fighting-type attack.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_CHOPLE",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Coba Berry",
+    "cap": 3,
+    "effect": "Halves damage taken from a Flying-type attack.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_COBA",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Colbur Berry",
+    "cap": 3,
+    "effect": "Halves damage taken from a Dark-type attack.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_COLBUR",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Custap Berry",
+    "cap": 3,
+    "effect": "Lets the holder move first in its priority bracket after its HP drops below 25%.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_CUSTAP",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Enigma Berry",
+    "cap": 2,
+    "effect": "Restores 25% HP if hit by a super effective move.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_ENIGMA",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Ganlon Berry",
+    "cap": 3,
+    "effect": "Raises Defense by 1 stage if HP is below 25%.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_GANLON",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Haban Berry",
+    "cap": 3,
+    "effect": "Halves damage taken from a Dragon-type attack.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_HABAN",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Jaboca Berry",
+    "cap": 3,
+    "effect": "Damages the attacker for 1/8 of its maximum HP after the holder takes physical move damage.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_JABOCA",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Kasib Berry",
+    "cap": 3,
+    "effect": "Halves damage taken from a Ghost-type attack.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_KASIB",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Kebia Berry",
+    "cap": 3,
+    "effect": "Halves damage taken from a Poison-type attack.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_KEBIA",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Kee Berry",
+    "cap": 3,
+    "effect": "Raises Defense by 1 stage when the holder is hit by a physical move.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_KEE",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Lansat Berry",
+    "cap": 3,
+    "effect": "Raises critical-hit stage by 2 when HP is below 25%.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_LANSAT",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Leppa Berry",
+    "cap": 2,
+    "effect": "Restores 10 PP to a move if its PP reaches 0.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_LEPPA",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Liechi Berry",
+    "cap": 3,
+    "effect": "Raises Attack by 1 stage if HP is below 25%.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_LIECHI",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Lum Berry",
+    "cap": 2,
+    "effect": "Cures any non-volatile status condition and confusion.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_LUM",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Maranga Berry",
+    "cap": 3,
+    "effect": "Raises Special Defense by 1 stage when the holder is hit by a special move.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_MARANGA",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Occa Berry",
+    "cap": 3,
+    "effect": "Halves damage taken from a Fire-type attack.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_OCCA",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Passho Berry",
+    "cap": 3,
+    "effect": "Halves damage taken from a Water-type attack.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_PASSHO",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Payapa Berry",
+    "cap": 3,
+    "effect": "Halves damage taken from a Psychic-type attack.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_PAYAPA",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Petaya Berry",
+    "cap": 3,
+    "effect": "Raises Sp. Atk by 1 stage if HP is below 25%.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_PETAYA",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Rindo Berry",
+    "cap": 3,
+    "effect": "Halves damage taken from a Grass-type attack.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_RINDO",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Roseli Berry",
+    "cap": 3,
+    "effect": "Halves damage taken from a Fairy-type attack.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_ROSELI",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Rowap Berry",
+    "cap": 3,
+    "effect": "Damages the attacker for 1/8 of its maximum HP after the holder takes special move damage.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_ROWAP",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Salac Berry",
+    "cap": 3,
+    "effect": "Raises Speed by 1 stage if HP is below 25%.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_SALAC",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Shuca Berry",
+    "cap": 3,
+    "effect": "Halves damage taken from a Ground-type attack.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_SHUCA",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Sitrus Berry",
+    "cap": 2,
+    "effect": "Restores 25% HP if HP is below 50%.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_SITRUS",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Starf Berry",
+    "cap": 3,
+    "effect": "Raises a random eligible battle stat by 2 stages when HP is below 25%.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_STARF",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Tanga Berry",
+    "cap": 3,
+    "effect": "Halves damage taken from a Bug-type attack.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_TANGA",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Wacan Berry",
+    "cap": 3,
+    "effect": "Halves damage taken from an Electric-type attack.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_WACAN",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Yache Berry",
+    "cap": 3,
+    "effect": "Halves damage taken from an Ice-type attack.",
+    "category": "Berries",
+    "notes": "Consumed on activation unless preserved. Extra copies are charges, not multiplied effect strength. Ability effects may change thresholds or healing.",
+    "id": "BERRY_YACHE",
+    "source": "modifier.ts:2564",
+    "class": "BerryModifier"
+  },
+  {
+    "item": "Baton",
+    "cap": 1,
+    "effect": "Enables switching while passing applicable stat stages and volatile effects to the replacement. Also bypasses trapping.",
+    "category": "Equipment",
+    "notes": "Uses the Baton switch option.",
+    "id": "BATON",
+    "source": "modifier.ts:4590",
+    "class": "SwitchEffectTransferModifier"
+  },
+  {
+    "item": "Berry Pot",
+    "cap": "5 with Symbiosis; otherwise 0",
+    "effect": "Generates a random eligible berry after 6 minus stack count wave checks.",
+    "category": "Equipment",
+    "notes": "Symbiosis required (otherwise cap 0). At 1 stack: every 5 checks; at 5 stacks: every check. Respects held-berry capacity.",
+    "id": "BERRY_POT",
+    "source": "modifier.ts:2668",
+    "class": "BerryPotModifier"
+  },
+  {
+    "item": "Booster Energy",
+    "cap": 1,
+    "effect": "Activates Protosynthesis or Quark Drive without requiring their weather or terrain: 1.3x to the highest stat, or 1.5x if Speed is highest.",
+    "category": "Equipment",
+    "notes": "Requires an applicable ability. Highest-stat selection excludes HP.",
+    "id": "BOOSTER_ENERGY",
+    "source": "modifier.ts:4145",
+    "class": "BoosterEnergyModifier"
+  },
+  {
+    "item": "Buddy Ball",
+    "cap": 1,
+    "effect": "Grants Telepathy protection from allies' damaging attacks.",
+    "category": "Equipment",
+    "notes": "Does not occupy the holder's normal ability slot.",
+    "id": "BUDDY_BALL",
+    "source": "modifier.ts:2389",
+    "class": "BuddyBallModifier"
+  },
+  {
+    "item": "Eviolite",
+    "cap": 1,
+    "effect": "Multiplies Defense and Sp. Def by 1.5 when the holder can still evolve.",
+    "category": "Equipment",
+    "notes": "No boost while Dynamaxed/Gigantamaxed. A fusion with only one unevolved component receives 1.25x.",
+    "id": "EVIOLITE",
+    "source": "modifier.ts:1628",
+    "class": "EvolutionStatBoosterModifier"
+  },
+  {
+    "item": "Flame Orb",
+    "cap": 1,
+    "effect": "Attempts to burn the holder at the end of the turn.",
+    "category": "Equipment",
+    "notes": "Respects status immunity and existing status.",
+    "id": "FLAME_ORB",
+    "source": "modifier.ts:2247",
+    "class": "TurnStatusEffectModifier"
+  },
+  {
+    "item": "Focus Band",
+    "cap": 5,
+    "effect": "10% chance per stack to survive otherwise lethal damage with 1 HP.",
+    "category": "Equipment",
+    "notes": "50% at 5 stacks.",
+    "id": "FOCUS_BAND",
+    "source": "modifier.ts:2070",
+    "class": "SurviveDamageModifier"
+  },
+  {
+    "item": "Golden Egg",
+    "cap": 99,
+    "effect": "Increases the holder's EXP gain by 100% per stack.",
+    "category": "Equipment",
+    "notes": "99 stacks: 100x EXP from this item. Lucky Egg is a separate modifier.",
+    "id": "GOLDEN_EGG",
+    "source": "modifier.ts:3582",
+    "class": "PokemonExpBoosterModifier"
+  },
+  {
+    "item": "Golden Punch",
+    "cap": 5,
+    "effect": "Awards money equal to 50% of damage dealt per stack.",
+    "category": "Equipment",
+    "notes": "5 stacks: money equal to 250% of damage; money-boosting modifiers also apply.",
+    "id": "GOLDEN_PUNCH",
+    "source": "modifier.ts:4361",
+    "class": "DamageMoneyRewardModifier"
+  },
+  {
+    "item": "Grip Claw",
+    "cap": 5,
+    "effect": "Adds a 10% chance per attack hit per stack to steal one eligible held item from the target.",
+    "category": "Equipment",
+    "notes": "50% at 5 stacks. Does not require physical contact.",
+    "id": "GRIP_CLAW",
+    "source": "modifier.ts:4741",
+    "class": "ContactHeldItemTransferChanceModifier"
+  },
+  {
+    "item": "Iron Ball",
+    "cap": 1,
+    "effect": "Grounds the holder, removing Flying/Levitate immunity to Ground attacks.",
+    "category": "Equipment",
+    "notes": "No Speed-halving effect is implemented by this item.",
+    "id": "IRON_BALL",
+    "source": "modifier.ts:2434",
+    "class": "IronBallModifier"
+  },
+  {
+    "item": "King’s Rock",
+    "cap": 3,
+    "effect": "Adds a 10% flinch chance per stack to eligible attack hits.",
+    "category": "Equipment",
+    "notes": "30% at 3 stacks.",
+    "id": "KINGS_ROCK",
+    "source": "modifier.ts:2157",
+    "class": "FlinchChanceModifier"
+  },
+  {
+    "item": "Lagging Tail",
+    "cap": 1,
+    "effect": "Reduces the holder's move priority by 1.",
+    "category": "Equipment",
+    "notes": "This fork changes priority, not just ordering within the same priority bracket.",
+    "id": "LAGGING_TAIL",
+    "source": "modifier.ts:2407",
+    "class": "LaggingTailModifier"
+  },
+  {
+    "item": "Leek",
+    "cap": 1,
+    "effect": "Raises critical-hit stage by 2 for Farfetch'd, Galarian Farfetch'd or Sirfetch'd.",
+    "category": "Equipment",
+    "notes": "Also recognizes an eligible fusion component.",
+    "id": "LEEK",
+    "source": "modifier.ts:1803",
+    "class": "SpeciesCritBoosterModifier"
+  },
+  {
+    "item": "Leftovers",
+    "cap": 4,
+    "effect": "Restores 1/16 of maximum HP per stack at the end of the turn.",
+    "category": "Equipment",
+    "notes": "4 stacks restore about 25% maximum HP per turn; integer rounding applies.",
+    "id": "LEFTOVERS",
+    "source": "modifier.ts:2205",
+    "class": "TurnHealModifier"
+  },
+  {
+    "item": "Light Clay",
+    "cap": 2,
+    "effect": "Extends Reflect, Light Screen and Aurora Veil created by the holder by 2 turns per stack.",
+    "category": "Equipment",
+    "notes": "+4 turns at 2 stacks.",
+    "id": "LIGHT_CLAY",
+    "source": "modifier.ts:2988",
+    "class": "ScreenEffectModifier"
+  },
+  {
+    "item": "Loaded Dice",
+    "cap": 1,
+    "effect": "Moves that normally hit 2-5 times hit at least 4 times.",
+    "category": "Equipment",
+    "notes": "A roll of 5 remains 5.",
+    "id": "LOADED_DICE",
+    "source": "modifier.ts:4117",
+    "class": "LoadedDiceModifier"
+  },
+  {
+    "item": "Lucky Egg",
+    "cap": 99,
+    "effect": "Increases the holder's EXP gain by 40% per stack.",
+    "category": "Equipment",
+    "notes": "99 stacks: 40.6x EXP from this item. Golden Egg is a separate modifier.",
+    "id": "LUCKY_EGG",
+    "source": "modifier.ts:3582",
+    "class": "PokemonExpBoosterModifier"
+  },
+  {
+    "item": "Mini Black Hole",
+    "cap": 1,
+    "effect": "Steals one eligible held item from a randomly selected opponent at the end of each turn.",
+    "category": "Equipment",
+    "notes": "Normally transferable; scripted instances can disable transfer.",
+    "id": "MINI_BLACK_HOLE",
+    "source": "modifier.ts:4695",
+    "class": "TurnHeldItemTransferModifier"
+  },
+  {
+    "item": "Multi Lens",
+    "cap": 2,
+    "effect": "Adds one strike per stack to eligible attacks, moving 25% of the first strike's damage into each added strike.",
+    "category": "Equipment",
+    "notes": "1 stack: 75% + 25%. 2 stacks: 50% + 25% + 25% on ordinary single-hit attacks. Extra hits can repeat on-hit effects.",
+    "id": "MULTI_LENS",
+    "source": "modifier.ts:4036",
+    "class": "PokemonMultiHitModifier"
+  },
+  {
+    "item": "Mystical Rock",
+    "cap": 2,
+    "effect": "Extends weather and terrain created by the holder's moves or abilities by 2 turns per stack.",
+    "category": "Equipment",
+    "notes": "+4 turns at 2 stacks.",
+    "id": "MYSTICAL_ROCK",
+    "source": "modifier.ts:2962",
+    "class": "FieldEffectModifier"
+  },
+  {
+    "item": "Quick Claw",
+    "cap": 3,
+    "effect": "10% chance per stack to act first within the current move-priority bracket.",
+    "category": "Equipment",
+    "notes": "30% at 3 stacks. Does not override higher-priority moves.",
+    "id": "QUICK_CLAW",
+    "source": "modifier.ts:2116",
+    "class": "BypassSpeedChanceModifier"
+  },
+  {
+    "item": "Reviver Seed",
+    "cap": 1,
+    "effect": "Immediately revives the holder at 50% maximum HP when it faints and clears status.",
+    "category": "Equipment",
+    "notes": "Consumed on activation.",
+    "id": "REVIVER_SEED",
+    "source": "modifier.ts:2789",
+    "class": "PokemonInstantReviveModifier"
+  },
+  {
+    "item": "Scope Lens",
+    "cap": 1,
+    "effect": "Raises critical-hit stage by 1.",
+    "category": "Equipment",
+    "notes": "",
+    "id": "SCOPE_LENS",
+    "source": "modifier.ts:1757",
+    "class": "CritBoosterModifier"
+  },
+  {
+    "item": "Shell Bell",
+    "cap": 4,
+    "effect": "Restores 1/8 of damage dealt per stack.",
+    "category": "Equipment",
+    "notes": "4 stacks restore 50% of damage dealt.",
+    "id": "SHELL_BELL",
+    "source": "modifier.ts:2456",
+    "class": "HitHealModifier"
+  },
+  {
+    "item": "Soothe Bell",
+    "cap": 3,
+    "effect": "Increases friendship gained by 50% per stack, rounded down.",
+    "category": "Equipment",
+    "notes": "3 stacks: 2.5x friendship gain.",
+    "id": "SOOTHE_BELL",
+    "source": "modifier.ts:3679",
+    "class": "PokemonFriendshipBoosterModifier"
+  },
+  {
+    "item": "Soul Dew",
+    "cap": 10,
+    "effect": "Adds 0.10 per stack to the nature-boosted stat multiplier and subtracts 0.10 per stack from the nature-hindered stat multiplier.",
+    "category": "Equipment",
+    "notes": "Also amplifies the drawback. Neutral natures receive no effect.",
+    "id": "SOUL_DEW",
+    "source": "modifier.ts:3955",
+    "class": "PokemonNatureWeightModifier"
+  },
+  {
+    "item": "Sticky Barb",
+    "cap": 1,
+    "effect": "Deals 1/8 maximum HP damage to its holder each turn. A contact attacker also takes 1/8 of its own maximum HP and receives the barb if transfer succeeds.",
+    "category": "Equipment",
+    "notes": "Non-direct-damage immunity can prevent damage.",
+    "id": "STICKY_BARBS",
+    "source": "modifier.ts:2308",
+    "class": "StickyBarbModifier"
+  },
+  {
+    "item": "Toxic Orb",
+    "cap": 1,
+    "effect": "Attempts to badly poison the holder at the end of the turn.",
+    "category": "Equipment",
+    "notes": "Respects status immunity and existing status.",
+    "id": "TOXIC_ORB",
+    "source": "modifier.ts:2247",
+    "class": "TurnStatusEffectModifier"
+  },
+  {
+    "item": "Unown Box",
+    "cap": 1,
+    "effect": "Adds Unown-tile choices to eligible reward screens and enables the Alph word-building menu.",
+    "category": "Equipment",
+    "notes": "Unown required. Tile options are limited by inventory capacity and the number of reward choices.",
+    "id": "UNOWN_BOX",
+    "source": "modifier.ts:3014",
+    "class": "UnownBoxModifier"
+  },
+  {
+    "item": "Wide Lens",
+    "cap": 3,
+    "effect": "Adds 5 percentage points of move accuracy per stack.",
+    "category": "Equipment",
+    "notes": "+15 accuracy points at 3 stacks; additive, not a 15% multiplier.",
+    "id": "WIDE_LENS",
+    "source": "modifier.ts:3984",
+    "class": "PokemonMoveAccuracyBoosterModifier"
+  },
+  {
+    "item": "Berserk Gene",
+    "cap": 1,
+    "effect": "When Fight is chosen, the holder selects its own moves and targets and gets a second move that acts last.",
+    "category": "Event equipment",
+    "notes": "Cannot be transferred.",
+    "id": "BERSERK_GENE",
+    "source": "modifier.ts:3935",
+    "class": "BerserkGeneModifier"
+  },
+  {
+    "item": "Foul Shuckle Juice",
+    "cap": 2,
+    "effect": "Subtracts 8 base HP (floor rounding) and 15 points from every other base stat, minimum 1.",
+    "category": "Event equipment",
+    "notes": "Cannot be transferred. Code permits 2 stacks, but apply() does not multiply the penalty by stack count.",
+    "id": "MYSTERY_ENCOUNTER_SHUCKLE_JUICE_BAD",
+    "source": "modifier.ts:1370",
+    "class": "PokemonBaseStatTotalModifier"
+  },
+  {
+    "item": "Gamma Ray Burst",
+    "cap": 1,
+    "effect": "At turn end, destroys one eligible held-item stack, then rolls to add a permanent vitamin stack. Each of six stats has a 1/8 chance; 2/8 gives no vitamin.",
+    "category": "Event equipment",
+    "notes": "Cannot be transferred. Excludes vitamins and Mini Black Hole from sacrifice. Player gets 1 roll; enemy Ultra Necrozma gets one roll per living player-side Pokemon. Vitamin caps still apply.",
+    "id": "GAMMA_RAY_BURST",
+    "source": "modifier.ts:1189",
+    "class": "GammaRayBurstModifier"
+  },
+  {
+    "item": "Macho Brace",
+    "cap": 50,
+    "effect": "Each stack adds 2 HP and 1 point to each other stat. At 50 stacks, additionally multiplies HP by 1.10 and other stats by 1.05.",
+    "category": "Event equipment",
+    "notes": "Stacks are earned by defeating Pokemon. Cannot be transferred.",
+    "id": "MYSTERY_ENCOUNTER_MACHO_BRACE",
+    "source": "modifier.ts:1500",
+    "class": "PokemonIncrementingStatModifier"
+  },
+  {
+    "item": "Old Gateau",
+    "cap": 1,
+    "effect": "Adds 20 base-stat points to the lower of HP/Speed, Attack/Sp. Atk, and Defense/Sp. Def.",
+    "category": "Event equipment",
+    "notes": "Ties select Speed, Sp. Atk and Sp. Def. Cannot be transferred.",
+    "id": "MYSTERY_ENCOUNTER_OLD_GATEAU",
+    "source": "modifier.ts:1431",
+    "class": "PokemonBaseStatFlatModifier"
+  },
+  {
+    "item": "Shiny Badge",
+    "cap": 1,
+    "effect": "Makes the holder shiny without a Dex unlock and enables friendship-based affection: survive, status cure, dodge, critical-hit bonus and revival.",
+    "category": "Event equipment",
+    "notes": "Tier = floor(friendship/51), capped at 5. Per tier: 5% endure, 4% status cure, 2% dodge, 1% immediate revive. Tier 5 adds +1 crit stage. Revives need 245+ friendship; bench revive is 5% per eligible check and restores 50% HP. Immediate revive also costs 5 friendship. Non-transferable.",
+    "id": "SHINY_BADGE",
+    "source": "modifier.ts:3709",
+    "class": "ShinyBadgeModifier"
+  },
+  {
+    "item": "Silph Scope",
+    "cap": 1,
+    "effect": "The holder's Normal- and Fighting-type attacks can hit Ghost types.",
+    "category": "Event equipment",
+    "notes": "Does not remove other type immunities.",
+    "id": "SILPH_SCOPE",
+    "source": "modifier.ts:3910",
+    "class": "SilphScopeModifier"
+  },
+  {
+    "item": "Sweet Shuckle Juice",
+    "cap": 2,
+    "effect": "Adds 5 base HP and 10 points to every other base stat.",
+    "category": "Event equipment",
+    "notes": "Cannot be transferred. Code permits 2 stacks, but apply() does not multiply the bonus by stack count.",
+    "id": "MYSTERY_ENCOUNTER_SHUCKLE_JUICE_GOOD",
+    "source": "modifier.ts:1370",
+    "class": "PokemonBaseStatTotalModifier"
+  },
+  {
+    "item": "Treasures",
+    "cap": 999,
+    "effect": "Tracks collected treasure toward Gimmighoul's evolution requirement (10 treasure).",
+    "category": "Evolution tracker",
+    "notes": "Non-transferable progress counter, not normal battle equipment. Display can include saved treasure progress.",
+    "id": "EVOLUTION_TRACKER_GIMMIGHOUL",
+    "source": "modifier.ts:1310",
+    "class": "EvoTrackerModifier"
+  },
+  {
+    "item": "Adamant Crystal",
+    "cap": 1,
+    "effect": "Enables form change to Dialga: Origin.",
+    "category": "Form items",
+    "notes": "Cannot be transferred to another Pokemon.",
+    "id": "FORM_ADAMANT_CRYSTAL",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Big Meteor",
+    "cap": 1,
+    "effect": "Lets Deoxys switch between Normal, Attack, Defense and Speed Formes between battles.",
+    "category": "Form items",
+    "notes": "Replaces the three older meteorite items. Cannot be transferred to another Pokemon.",
+    "id": "FORM_BIG_METEOR",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Blank Plate",
+    "cap": 1,
+    "effect": "No active form-change rule found.",
+    "category": "Form items",
+    "notes": "Defined placeholder; no ordinary generated use found. Cannot be transferred to another Pokemon.",
+    "id": "FORM_BLANK_PLATE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Blue Orb",
+    "cap": 1,
+    "effect": "Enables form change to Kyogre: Primal.",
+    "category": "Form items",
+    "notes": "Cannot be transferred to another Pokemon.",
+    "id": "FORM_BLUE_ORB",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Blue Scarf",
+    "cap": 1,
+    "effect": "Changes Cosplay Pikachu to belle costume.",
+    "category": "Form items",
+    "notes": "Legacy item; Prop Case is the current replacement. Cannot be transferred to another Pokemon.",
+    "id": "FORM_COSPLAY_BLUE_SCARF",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Bug Memory",
+    "cap": 1,
+    "effect": "Enables form change to Silvally: Bug.",
+    "category": "Form items",
+    "notes": "Silvally requires RKS System. Cannot be transferred to another Pokemon.",
+    "id": "FORM_BUG_MEMORY",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Burn Drive",
+    "cap": 1,
+    "effect": "Enables form change to Genesect: Burn.",
+    "category": "Form items",
+    "notes": "Cannot be transferred to another Pokemon.",
+    "id": "FORM_BURN_DRIVE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Chill Drive",
+    "cap": 1,
+    "effect": "Enables form change to Genesect: Chill.",
+    "category": "Form items",
+    "notes": "Cannot be transferred to another Pokemon.",
+    "id": "FORM_CHILL_DRIVE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Cornerstone Mask",
+    "cap": 1,
+    "effect": "Enables form change to Ogerpon: Cornerstone Mask.",
+    "category": "Form items",
+    "notes": "Cannot be transferred to another Pokemon.",
+    "id": "FORM_CORNERSTONE_MASK",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Dark Memory",
+    "cap": 1,
+    "effect": "Enables form change to Silvally: Dark.",
+    "category": "Form items",
+    "notes": "Silvally requires RKS System. Cannot be transferred to another Pokemon.",
+    "id": "FORM_DARK_MEMORY",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Dark Stone",
+    "cap": 1,
+    "effect": "Enables form change to Kyurem: Black.",
+    "category": "Form items",
+    "notes": "Requires the relevant caught-species record: Zekrom. Cannot be transferred to another Pokemon.",
+    "id": "FORM_DARK_STONE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Douse Drive",
+    "cap": 1,
+    "effect": "Enables form change to Genesect: Douse.",
+    "category": "Form items",
+    "notes": "Cannot be transferred to another Pokemon.",
+    "id": "FORM_DOUSE_DRIVE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Draco Plate",
+    "cap": 1,
+    "effect": "Enables form change to Arceus: Dragon.",
+    "category": "Form items",
+    "notes": "Arceus requires Multitype. Cannot be transferred to another Pokemon.",
+    "id": "FORM_DRACO_PLATE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Dragon Memory",
+    "cap": 1,
+    "effect": "Enables form change to Silvally: Dragon.",
+    "category": "Form items",
+    "notes": "Silvally requires RKS System. Cannot be transferred to another Pokemon.",
+    "id": "FORM_DRAGON_MEMORY",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Dread Plate",
+    "cap": 1,
+    "effect": "Enables form change to Arceus: Dark.",
+    "category": "Form items",
+    "notes": "Arceus requires Multitype. Cannot be transferred to another Pokemon.",
+    "id": "FORM_DREAD_PLATE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Earth Plate",
+    "cap": 1,
+    "effect": "Enables form change to Arceus: Ground.",
+    "category": "Form items",
+    "notes": "Arceus requires Multitype. Cannot be transferred to another Pokemon.",
+    "id": "FORM_EARTH_PLATE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Electric Memory",
+    "cap": 1,
+    "effect": "Enables form change to Silvally: Electric.",
+    "category": "Form items",
+    "notes": "Silvally requires RKS System. Cannot be transferred to another Pokemon.",
+    "id": "FORM_ELECTRIC_MEMORY",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Fairy Memory",
+    "cap": 1,
+    "effect": "Enables form change to Silvally: Fairy.",
+    "category": "Form items",
+    "notes": "Silvally requires RKS System. Cannot be transferred to another Pokemon.",
+    "id": "FORM_FAIRY_MEMORY",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Fashion Case",
+    "cap": 1,
+    "effect": "Lets Furfrou choose its trim between battles.",
+    "category": "Form items",
+    "notes": "Cannot be transferred to another Pokemon.",
+    "id": "FORM_FASHION_CASE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Fighting Memory",
+    "cap": 1,
+    "effect": "Enables form change to Silvally: Fighting.",
+    "category": "Form items",
+    "notes": "Silvally requires RKS System. Cannot be transferred to another Pokemon.",
+    "id": "FORM_FIGHTING_MEMORY",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Fire Memory",
+    "cap": 1,
+    "effect": "Enables form change to Silvally: Fire.",
+    "category": "Form items",
+    "notes": "Silvally requires RKS System. Cannot be transferred to another Pokemon.",
+    "id": "FORM_FIRE_MEMORY",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Fist Plate",
+    "cap": 1,
+    "effect": "Enables form change to Arceus: Fighting.",
+    "category": "Form items",
+    "notes": "Arceus requires Multitype. Cannot be transferred to another Pokemon.",
+    "id": "FORM_FIST_PLATE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Flame Plate",
+    "cap": 1,
+    "effect": "Enables form change to Arceus: Fire.",
+    "category": "Form items",
+    "notes": "Arceus requires Multitype. Cannot be transferred to another Pokemon.",
+    "id": "FORM_FLAME_PLATE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Flying Memory",
+    "cap": 1,
+    "effect": "Enables form change to Silvally: Flying.",
+    "category": "Form items",
+    "notes": "Silvally requires RKS System. Cannot be transferred to another Pokemon.",
+    "id": "FORM_FLYING_MEMORY",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Ghost Memory",
+    "cap": 1,
+    "effect": "Enables form change to Silvally: Ghost.",
+    "category": "Form items",
+    "notes": "Silvally requires RKS System. Cannot be transferred to another Pokemon.",
+    "id": "FORM_GHOST_MEMORY",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Gracidea",
+    "cap": 1,
+    "effect": "Enables form change to Shaymin: Sky.",
+    "category": "Form items",
+    "notes": "Cannot be transferred to another Pokemon.",
+    "id": "FORM_GRACIDEA",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Grass Memory",
+    "cap": 1,
+    "effect": "Enables form change to Silvally: Grass.",
+    "category": "Form items",
+    "notes": "Silvally requires RKS System. Cannot be transferred to another Pokemon.",
+    "id": "FORM_GRASS_MEMORY",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Green Scarf",
+    "cap": 1,
+    "effect": "Changes Cosplay Pikachu to phd costume.",
+    "category": "Form items",
+    "notes": "Legacy item; Prop Case is the current replacement. Cannot be transferred to another Pokemon.",
+    "id": "FORM_COSPLAY_GREEN_SCARF",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Griseous Core",
+    "cap": 1,
+    "effect": "Enables form change to Giratina: Origin.",
+    "category": "Form items",
+    "notes": "Cannot be transferred to another Pokemon.",
+    "id": "FORM_GRISEOUS_CORE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Ground Memory",
+    "cap": 1,
+    "effect": "Enables form change to Silvally: Ground.",
+    "category": "Form items",
+    "notes": "Silvally requires RKS System. Cannot be transferred to another Pokemon.",
+    "id": "FORM_GROUND_MEMORY",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Hard Meteorite",
+    "cap": 1,
+    "effect": "Enables form change to Deoxys: Defense.",
+    "category": "Form items",
+    "notes": "Legacy item; Big Meteor is the current replacement. Cannot be transferred to another Pokemon.",
+    "id": "FORM_HARD_METEORITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Hearthflame Mask",
+    "cap": 1,
+    "effect": "Enables form change to Ogerpon: Hearthflame Mask.",
+    "category": "Form items",
+    "notes": "Cannot be transferred to another Pokemon.",
+    "id": "FORM_HEARTHFLAME_MASK",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Ice Memory",
+    "cap": 1,
+    "effect": "Enables form change to Silvally: Ice.",
+    "category": "Form items",
+    "notes": "Silvally requires RKS System. Cannot be transferred to another Pokemon.",
+    "id": "FORM_ICE_MEMORY",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Icicle Plate",
+    "cap": 1,
+    "effect": "Enables form change to Arceus: Ice.",
+    "category": "Form items",
+    "notes": "Arceus requires Multitype. Cannot be transferred to another Pokemon.",
+    "id": "FORM_ICICLE_PLATE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Icy Reins of Unity",
+    "cap": 1,
+    "effect": "Enables form change to Calyrex: Ice.",
+    "category": "Form items",
+    "notes": "Requires the relevant caught-species record: Glastrier. Cannot be transferred to another Pokemon.",
+    "id": "FORM_ICY_REINS_OF_UNITY",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Insect Plate",
+    "cap": 1,
+    "effect": "Enables form change to Arceus: Bug.",
+    "category": "Form items",
+    "notes": "Arceus requires Multitype. Cannot be transferred to another Pokemon.",
+    "id": "FORM_INSECT_PLATE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Iron Plate",
+    "cap": 1,
+    "effect": "Enables form change to Arceus: Steel.",
+    "category": "Form items",
+    "notes": "Arceus requires Multitype. Cannot be transferred to another Pokemon.",
+    "id": "FORM_IRON_PLATE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Legend Plate",
+    "cap": 1,
+    "effect": "Changes Arceus into Legend form. Judgment chooses a type for the target matchup and changes the user's type accordingly.",
+    "category": "Form items",
+    "notes": "Generation requires Arceus to hold all 17 type plates. Requires Multitype for the ordinary form trigger. Cannot be transferred to another Pokemon.",
+    "id": "FORM_LEGEND_PLATE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Light Stone",
+    "cap": 1,
+    "effect": "Enables form change to Kyurem: White.",
+    "category": "Form items",
+    "notes": "Requires the relevant caught-species record: Reshiram. Cannot be transferred to another Pokemon.",
+    "id": "FORM_LIGHT_STONE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Lustrous Globe",
+    "cap": 1,
+    "effect": "Enables form change to Palkia: Origin.",
+    "category": "Form items",
+    "notes": "Cannot be transferred to another Pokemon.",
+    "id": "FORM_LUSTROUS_GLOBE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Max Mushrooms",
+    "cap": 1,
+    "effect": "Enables Gigantamax for a compatible holder (Eternamax for the scripted Eternatus form).",
+    "category": "Form items",
+    "notes": "Player acquisition requires Dynamax access and a compatible species. Cannot be transferred to another Pokemon.",
+    "id": "FORM_MAX_MUSHROOMS",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Meadow Plate",
+    "cap": 1,
+    "effect": "Enables form change to Arceus: Grass.",
+    "category": "Form items",
+    "notes": "Arceus requires Multitype. Cannot be transferred to another Pokemon.",
+    "id": "FORM_MEADOW_PLATE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Mind Plate",
+    "cap": 1,
+    "effect": "Enables form change to Arceus: Psychic.",
+    "category": "Form items",
+    "notes": "Arceus requires Multitype. Cannot be transferred to another Pokemon.",
+    "id": "FORM_MIND_PLATE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "N Lunarizer",
+    "cap": 1,
+    "effect": "Enables form change to Necrozma: Dawn Wings.",
+    "category": "Form items",
+    "notes": "Requires the relevant caught-species record: Lunala. Cannot be transferred to another Pokemon.",
+    "id": "FORM_N_LUNARIZER",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "N Solarizer",
+    "cap": 1,
+    "effect": "Enables form change to Necrozma: Dusk Mane.",
+    "category": "Form items",
+    "notes": "Requires the relevant caught-species record: Solgaleo. Cannot be transferred to another Pokemon.",
+    "id": "FORM_N_SOLARIZER",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Nectar Case",
+    "cap": 1,
+    "effect": "Lets Oricorio choose Baile, Pom-Pom, Pa'u or Sensu Style between battles.",
+    "category": "Form items",
+    "notes": "Cannot be transferred to another Pokemon.",
+    "id": "FORM_NECTAR_CASE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Normal Memory",
+    "cap": 1,
+    "effect": "No active form-change rule found.",
+    "category": "Form items",
+    "notes": "Defined placeholder; no ordinary generated use found. Cannot be transferred to another Pokemon.",
+    "id": "FORM_NORMAL_MEMORY",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Partner Cap",
+    "cap": 1,
+    "effect": "Changes Pikachu into Partner Cap Pikachu. Deactivating the cap restores its previous form.",
+    "category": "Form items",
+    "notes": "Ash-event reward. Partner Cap has its own ability/passive/form and innate affection mechanics. Cannot be transferred to another Pokemon.",
+    "id": "FORM_PARTNER_CAP",
+    "source": "modifier.ts:4283",
+    "class": "PartnerCapModifier"
+  },
+  {
+    "item": "Pink Scarf",
+    "cap": 1,
+    "effect": "Changes Cosplay Pikachu to pop-star costume.",
+    "category": "Form items",
+    "notes": "Legacy item; Prop Case is the current replacement. Cannot be transferred to another Pokemon.",
+    "id": "FORM_COSPLAY_PINK_SCARF",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Pixie Plate",
+    "cap": 1,
+    "effect": "Enables form change to Arceus: Fairy.",
+    "category": "Form items",
+    "notes": "Arceus requires Multitype. Cannot be transferred to another Pokemon.",
+    "id": "FORM_PIXIE_PLATE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Poison Memory",
+    "cap": 1,
+    "effect": "Enables form change to Silvally: Poison.",
+    "category": "Form items",
+    "notes": "Silvally requires RKS System. Cannot be transferred to another Pokemon.",
+    "id": "FORM_POISON_MEMORY",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Prison Bottle",
+    "cap": 1,
+    "effect": "Enables form change to Hoopa: Unbound.",
+    "category": "Form items",
+    "notes": "Cannot be transferred to another Pokemon.",
+    "id": "FORM_PRISON_BOTTLE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Prop Case",
+    "cap": 1,
+    "effect": "Lets Cosplay Pikachu switch between its base cosplay form and the five costumes between battles.",
+    "category": "Form items",
+    "notes": "Replaces the five individual scarf items. Cannot be transferred to another Pokemon.",
+    "id": "FORM_PROP_CASE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Psychic Memory",
+    "cap": 1,
+    "effect": "Enables form change to Silvally: Psychic.",
+    "category": "Form items",
+    "notes": "Silvally requires RKS System. Cannot be transferred to another Pokemon.",
+    "id": "FORM_PSYCHIC_MEMORY",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Red Orb",
+    "cap": 1,
+    "effect": "Enables form change to Groudon: Primal.",
+    "category": "Form items",
+    "notes": "Cannot be transferred to another Pokemon.",
+    "id": "FORM_RED_ORB",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Red Scarf",
+    "cap": 1,
+    "effect": "Changes Cosplay Pikachu to rock-star costume.",
+    "category": "Form items",
+    "notes": "Legacy item; Prop Case is the current replacement. Cannot be transferred to another Pokemon.",
+    "id": "FORM_COSPLAY_RED_SCARF",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Reveal Glass",
+    "cap": 1,
+    "effect": "Enables form change to Tornadus: Therian; Thundurus: Therian; Landorus: Therian; Enamorus: Therian.",
+    "category": "Form items",
+    "notes": "Cannot be transferred to another Pokemon.",
+    "id": "FORM_REVEAL_GLASS",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Rock Memory",
+    "cap": 1,
+    "effect": "Enables form change to Silvally: Rock.",
+    "category": "Form items",
+    "notes": "Silvally requires RKS System. Cannot be transferred to another Pokemon.",
+    "id": "FORM_ROCK_MEMORY",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Rotom Catalogue",
+    "cap": 1,
+    "effect": "Lets Rotom switch between its base form and its five appliance forms between battles.",
+    "category": "Form items",
+    "notes": "Replaces the individual appliance items. Cannot be transferred to another Pokemon.",
+    "id": "FORM_ROTOM_CATALOGUE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Rotom Fan",
+    "cap": 1,
+    "effect": "Changes Rotom to Fan Rotom.",
+    "category": "Form items",
+    "notes": "Legacy item; Rotom Catalogue is the current replacement. Cannot be transferred to another Pokemon.",
+    "id": "FORM_ROTOM_FAN",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Rotom Fridge",
+    "cap": 1,
+    "effect": "Changes Rotom to Frost Rotom.",
+    "category": "Form items",
+    "notes": "Legacy item; Rotom Catalogue is the current replacement. Cannot be transferred to another Pokemon.",
+    "id": "FORM_ROTOM_FRIDGE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Rotom Mower",
+    "cap": 1,
+    "effect": "Changes Rotom to Mow Rotom.",
+    "category": "Form items",
+    "notes": "Legacy item; Rotom Catalogue is the current replacement. Cannot be transferred to another Pokemon.",
+    "id": "FORM_ROTOM_MOWER",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Rotom Oven",
+    "cap": 1,
+    "effect": "Changes Rotom to Heat Rotom.",
+    "category": "Form items",
+    "notes": "Legacy item; Rotom Catalogue is the current replacement. Cannot be transferred to another Pokemon.",
+    "id": "FORM_ROTOM_OVEN",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Rotom Washer",
+    "cap": 1,
+    "effect": "Changes Rotom to Wash Rotom.",
+    "category": "Form items",
+    "notes": "Legacy item; Rotom Catalogue is the current replacement. Cannot be transferred to another Pokemon.",
+    "id": "FORM_ROTOM_WASHER",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Rusted Shield",
+    "cap": 1,
+    "effect": "Enables form change to Zamazenta: Crowned.",
+    "category": "Form items",
+    "notes": "Cannot be transferred to another Pokemon.",
+    "id": "FORM_RUSTED_SHIELD",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Rusted Sword",
+    "cap": 1,
+    "effect": "Enables form change to Zacian: Crowned.",
+    "category": "Form items",
+    "notes": "Cannot be transferred to another Pokemon.",
+    "id": "FORM_RUSTED_SWORD",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Shadow Reins of Unity",
+    "cap": 1,
+    "effect": "Enables form change to Calyrex: Shadow.",
+    "category": "Form items",
+    "notes": "Requires the relevant caught-species record: Spectrier. Cannot be transferred to another Pokemon.",
+    "id": "FORM_SHADOW_REINS_OF_UNITY",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Sharp Meteorite",
+    "cap": 1,
+    "effect": "Enables form change to Deoxys: Attack.",
+    "category": "Form items",
+    "notes": "Legacy item; Big Meteor is the current replacement. Cannot be transferred to another Pokemon.",
+    "id": "FORM_SHARP_METEORITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Shock Drive",
+    "cap": 1,
+    "effect": "Enables form change to Genesect: Shock.",
+    "category": "Form items",
+    "notes": "Cannot be transferred to another Pokemon.",
+    "id": "FORM_SHOCK_DRIVE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Sky Plate",
+    "cap": 1,
+    "effect": "Enables form change to Arceus: Flying.",
+    "category": "Form items",
+    "notes": "Arceus requires Multitype. Cannot be transferred to another Pokemon.",
+    "id": "FORM_SKY_PLATE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Smooth Meteorite",
+    "cap": 1,
+    "effect": "Enables form change to Deoxys: Speed.",
+    "category": "Form items",
+    "notes": "Legacy item; Big Meteor is the current replacement. Cannot be transferred to another Pokemon.",
+    "id": "FORM_SMOOTH_METEORITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Splash Plate",
+    "cap": 1,
+    "effect": "Enables form change to Arceus: Water.",
+    "category": "Form items",
+    "notes": "Arceus requires Multitype. Cannot be transferred to another Pokemon.",
+    "id": "FORM_SPLASH_PLATE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Spooky Plate",
+    "cap": 1,
+    "effect": "Enables form change to Arceus: Ghost.",
+    "category": "Form items",
+    "notes": "Arceus requires Multitype. Cannot be transferred to another Pokemon.",
+    "id": "FORM_SPOOKY_PLATE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Steel Memory",
+    "cap": 1,
+    "effect": "Enables form change to Silvally: Steel.",
+    "category": "Form items",
+    "notes": "Silvally requires RKS System. Cannot be transferred to another Pokemon.",
+    "id": "FORM_STEEL_MEMORY",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Stone Plate",
+    "cap": 1,
+    "effect": "Enables form change to Arceus: Rock.",
+    "category": "Form items",
+    "notes": "Arceus requires Multitype. Cannot be transferred to another Pokemon.",
+    "id": "FORM_STONE_PLATE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Strange Helm",
+    "cap": 1,
+    "effect": "Changes Mewtwo into Armored Mewtwo.",
+    "category": "Form items",
+    "notes": "Event reward. Cannot be transferred to another Pokemon.",
+    "id": "FORM_STRANGE_HELMET",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Toxic Plate",
+    "cap": 1,
+    "effect": "Enables form change to Arceus: Poison.",
+    "category": "Form items",
+    "notes": "Arceus requires Multitype. Cannot be transferred to another Pokemon.",
+    "id": "FORM_TOXIC_PLATE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Water Memory",
+    "cap": 1,
+    "effect": "Enables form change to Silvally: Water.",
+    "category": "Form items",
+    "notes": "Silvally requires RKS System. Cannot be transferred to another Pokemon.",
+    "id": "FORM_WATER_MEMORY",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Wellspring Mask",
+    "cap": 1,
+    "effect": "Enables form change to Ogerpon: Wellspring Mask.",
+    "category": "Form items",
+    "notes": "Cannot be transferred to another Pokemon.",
+    "id": "FORM_WELLSPRING_MASK",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Yellow Scarf",
+    "cap": 1,
+    "effect": "Changes Cosplay Pikachu to libre costume.",
+    "category": "Form items",
+    "notes": "Legacy item; Prop Case is the current replacement. Cannot be transferred to another Pokemon.",
+    "id": "FORM_COSPLAY_YELLOW_SCARF",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Zap Plate",
+    "cap": 1,
+    "effect": "Enables form change to Arceus: Electric.",
+    "category": "Form items",
+    "notes": "Arceus requires Multitype. Cannot be transferred to another Pokemon.",
+    "id": "FORM_ZAP_PLATE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Abomasite",
+    "cap": 1,
+    "effect": "Enables form change to Abomasnow: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_ABOMASITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Absolite",
+    "cap": 1,
+    "effect": "Enables form change to Absol: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_ABSOLITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Absolite Z",
+    "cap": 1,
+    "effect": "Enables form change to Absol: Mega Z.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_ABSOLITE_Z",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Aerodactylite",
+    "cap": 1,
+    "effect": "Enables form change to Aerodactyl: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_AERODACTYLITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Aggronite",
+    "cap": 1,
+    "effect": "Enables form change to Aggron: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_AGGRONITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Alakazite",
+    "cap": 1,
+    "effect": "Enables form change to Alakazam: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_ALAKAZITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Altarianite",
+    "cap": 1,
+    "effect": "Enables form change to Altaria: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_ALTARIANITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Ampharosite",
+    "cap": 1,
+    "effect": "Enables form change to Ampharos: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_AMPHAROSITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Audinite",
+    "cap": 1,
+    "effect": "Enables form change to Audino: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_AUDINITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Banettite",
+    "cap": 1,
+    "effect": "Enables form change to Banette: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_BANETTITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Barbaracite",
+    "cap": 1,
+    "effect": "Enables form change to Barbaracle: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_BARBARACITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Baxcalibrite",
+    "cap": 1,
+    "effect": "Enables form change to Baxcalibur: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_BAXCALIBRITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Beedrillite",
+    "cap": 1,
+    "effect": "Enables form change to Beedrill: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_BEEDRILLITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Blastoisinite",
+    "cap": 1,
+    "effect": "Enables form change to Blastoise: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_BLASTOISINITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Blazikenite",
+    "cap": 1,
+    "effect": "Enables form change to Blaziken: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_BLAZIKENITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Cameruptite",
+    "cap": 1,
+    "effect": "Enables form change to Camerupt: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_CAMERUPTITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Chandelurite",
+    "cap": 1,
+    "effect": "Enables form change to Chandelure: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_CHANDELURITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Charizardite X",
+    "cap": 1,
+    "effect": "Enables form change to Charizard: Mega X.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_CHARIZARDITE_X",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Charizardite Y",
+    "cap": 1,
+    "effect": "Enables form change to Charizard: Mega Y.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_CHARIZARDITE_Y",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Chesnaughtite",
+    "cap": 1,
+    "effect": "Enables form change to Chesnaught: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_CHESNAUGHTITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Chimechite",
+    "cap": 1,
+    "effect": "Enables form change to Chimecho: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_CHIMECHITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Clefablite",
+    "cap": 1,
+    "effect": "Enables form change to Clefable: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_CLEFABLITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Crabominite",
+    "cap": 1,
+    "effect": "Enables form change to Crabominable: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_CRABOMINITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Darkranite",
+    "cap": 1,
+    "effect": "Enables form change to Darkrai: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_DARKRANITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Delphoxite",
+    "cap": 1,
+    "effect": "Enables form change to Delphox: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_DELPHOXITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Diancite",
+    "cap": 1,
+    "effect": "Enables form change to Diancie: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_DIANCITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Dragalgite",
+    "cap": 1,
+    "effect": "Enables form change to Dragalge: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_DRAGALGITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Dragoninite",
+    "cap": 1,
+    "effect": "Enables form change to Dragonite: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_DRAGONINITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Drampanite",
+    "cap": 1,
+    "effect": "Enables form change to Drampa: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_DRAMPANITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Eelektrossite",
+    "cap": 1,
+    "effect": "Enables form change to Eelektross: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_EELEKTROSSITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Emboarite",
+    "cap": 1,
+    "effect": "Enables form change to Emboar: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_EMBOARITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Excadrite",
+    "cap": 1,
+    "effect": "Enables form change to Excadrill: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_EXCADRITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Falinksite",
+    "cap": 1,
+    "effect": "Enables form change to Falinks: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_FALINKSITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Feraligite",
+    "cap": 1,
+    "effect": "Enables form change to Feraligatr: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_FERALIGITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Floettite",
+    "cap": 1,
+    "effect": "Enables form change to Eternal Floette: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_FLOETTITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Froslassite",
+    "cap": 1,
+    "effect": "Enables form change to Froslass: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_FROSLASSITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Galladite",
+    "cap": 1,
+    "effect": "Enables form change to Gallade: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_GALLADITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Garchompite",
+    "cap": 1,
+    "effect": "Enables form change to Garchomp: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_GARCHOMPITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Garchompite Z",
+    "cap": 1,
+    "effect": "Enables form change to Garchomp: Mega Z.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_GARCHOMPITE_Z",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Gardevoirite",
+    "cap": 1,
+    "effect": "Enables form change to Gardevoir: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_GARDEVOIRITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Gengarite",
+    "cap": 1,
+    "effect": "Enables form change to Gengar: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_GENGARITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Glalitite",
+    "cap": 1,
+    "effect": "Enables form change to Glalie: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_GLALITITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Glimmoranite",
+    "cap": 1,
+    "effect": "Enables form change to Glimmora: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_GLIMMORANITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Golisopite",
+    "cap": 1,
+    "effect": "Enables form change to Golisopod: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_GOLISOPITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Golurkite",
+    "cap": 1,
+    "effect": "Enables form change to Golurk: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_GOLURKITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Greninjite",
+    "cap": 1,
+    "effect": "Enables form change to Greninja: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_GRENINJITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Gyaradosite",
+    "cap": 1,
+    "effect": "Enables form change to Gyarados: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_GYARADOSITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Hawluchanite",
+    "cap": 1,
+    "effect": "Enables form change to Hawlucha: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_HAWLUCHANITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Heatranite",
+    "cap": 1,
+    "effect": "Enables form change to Heatran: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_HEATRANITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Heracronite",
+    "cap": 1,
+    "effect": "Enables form change to Heracross: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_HERACRONITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Houndoominite",
+    "cap": 1,
+    "effect": "Enables form change to Houndoom: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_HOUNDOOMINITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Kangaskhanite",
+    "cap": 1,
+    "effect": "Enables form change to Kangaskhan: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_KANGASKHANITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Latiasite",
+    "cap": 1,
+    "effect": "Enables form change to Latias: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_LATIASITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Latiosite",
+    "cap": 1,
+    "effect": "Enables form change to Latios: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_LATIOSITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Lopunnite",
+    "cap": 1,
+    "effect": "Enables form change to Lopunny: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_LOPUNNITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Lucarionite",
+    "cap": 1,
+    "effect": "Enables form change to Lucario: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_LUCARIONITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Lucarionite Z",
+    "cap": 1,
+    "effect": "Enables form change to Lucario: Mega Z.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_LUCARIONITE_Z",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Magearnite",
+    "cap": 1,
+    "effect": "Enables form change to Magearna: Mega; Magearna: Mega Original.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_MAGEARNITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Malamarite",
+    "cap": 1,
+    "effect": "Enables form change to Malamar: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_MALAMARITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Manectite",
+    "cap": 1,
+    "effect": "Enables form change to Manectric: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_MANECTITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Mawilite",
+    "cap": 1,
+    "effect": "Enables form change to Mawile: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_MAWILITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Medichamite",
+    "cap": 1,
+    "effect": "Enables form change to Medicham: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_MEDICHAMITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Meganiumite",
+    "cap": 1,
+    "effect": "Enables form change to Meganium: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_MEGANIUMITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Meowsticite",
+    "cap": 1,
+    "effect": "Enables form change to Meowstic: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_MEOWSTICITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Metagrossite",
+    "cap": 1,
+    "effect": "Enables form change to Metagross: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_METAGROSSITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Mewtwonite X",
+    "cap": 1,
+    "effect": "Enables form change to Mewtwo: Mega X.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_MEWTWONITE_X",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Mewtwonite Y",
+    "cap": 1,
+    "effect": "Enables form change to Mewtwo: Mega Y.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_MEWTWONITE_Y",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Pidgeotite",
+    "cap": 1,
+    "effect": "Enables form change to Pidgeot: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_PIDGEOTITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Pinsirite",
+    "cap": 1,
+    "effect": "Enables form change to Pinsir: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_PINSIRITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Pyroarite",
+    "cap": 1,
+    "effect": "Enables form change to Pyroar: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_PYROARITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Raichunite X",
+    "cap": 1,
+    "effect": "Enables form change to Raichu: Mega X.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_RAICHUNITE_X",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Raichunite Y",
+    "cap": 1,
+    "effect": "Enables form change to Raichu: Mega Y.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_RAICHUNITE_Y",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Rayquazite",
+    "cap": 1,
+    "effect": "Enables form change to Rayquaza: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_RAYQUAZITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Sablenite",
+    "cap": 1,
+    "effect": "Enables form change to Sableye: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_SABLENITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Salamencite",
+    "cap": 1,
+    "effect": "Enables form change to Salamence: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_SALAMENCITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Sceptilite",
+    "cap": 1,
+    "effect": "Enables form change to Sceptile: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_SCEPTILITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Scizorite",
+    "cap": 1,
+    "effect": "Enables form change to Scizor: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_SCIZORITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Scolipite",
+    "cap": 1,
+    "effect": "Enables form change to Scolipede: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_SCOLIPITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Scovillainite",
+    "cap": 1,
+    "effect": "Enables form change to Scovillain: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_SCOVILLAINITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Scraftinite",
+    "cap": 1,
+    "effect": "Enables form change to Scrafty: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_SCRAFTINITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Sharpedonite",
+    "cap": 1,
+    "effect": "Enables form change to Sharpedo: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_SHARPEDONITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Skarmorite",
+    "cap": 1,
+    "effect": "Enables form change to Skarmory: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_SKARMORITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Slowbronite",
+    "cap": 1,
+    "effect": "Enables form change to Slowbro: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_SLOWBRONITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Staraptite",
+    "cap": 1,
+    "effect": "Enables form change to Staraptor: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_STARAPTITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Starminite",
+    "cap": 1,
+    "effect": "Enables form change to Starmie: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_STARMINITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Steelixite",
+    "cap": 1,
+    "effect": "Enables form change to Steelix: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_STEELIXITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Swampertite",
+    "cap": 1,
+    "effect": "Enables form change to Swampert: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_SWAMPERTITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Tatsugirinite",
+    "cap": 1,
+    "effect": "Enables form change to Tatsugiri: Mega Curly; Tatsugiri: Mega Droopy; Tatsugiri: Mega Stretchy.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_TATSUGIRINITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Tyranitarite",
+    "cap": 1,
+    "effect": "Enables form change to Tyranitar: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_TYRANITARITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Venusaurite",
+    "cap": 1,
+    "effect": "Enables form change to Venusaur: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_VENUSAURITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Victreebelite",
+    "cap": 1,
+    "effect": "Enables form change to Victreebel: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_VICTREEBELITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Zeraorite",
+    "cap": 1,
+    "effect": "Enables form change to Zeraora: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_ZERAORITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Zygardite",
+    "cap": 1,
+    "effect": "Enables form change to Zygarde: Mega.",
+    "category": "Mega Stones",
+    "notes": "Requires a compatible holder and Mega Evolution access. Cannot be transferred to another Pokemon.",
+    "id": "FORM_ZYGARDITE",
+    "source": "modifier.ts:4165",
+    "class": "PokemonFormChangeItemModifier"
+  },
+  {
+    "item": "Pen Pal: Aaron",
+    "cap": 1,
+    "effect": "Schedules gifts: berry 30%, vitamin/type booster 30%, equipment 30%, premium equipment 10%. Delivery takes 4/12/20/28 victories respectively.",
+    "category": "Pen Pal letters",
+    "notes": "One letter per Pokemon. Letter and its gifts are bound to the recipient. Gift copies share the ordinary item cap.",
+    "id": "PEN_PAL_AARON",
+    "source": "modifier.ts:2631",
+    "class": "PenPalLetterModifier"
+  },
+  {
+    "item": "Pen Pal: Danny",
+    "cap": 1,
+    "effect": "Schedules gifts: berry 30%, vitamin/type booster 30%, equipment 30%, premium equipment 10%. Delivery takes 4/12/20/28 victories respectively.",
+    "category": "Pen Pal letters",
+    "notes": "One letter per Pokemon. Letter and its gifts are bound to the recipient. Gift copies share the ordinary item cap.",
+    "id": "PEN_PAL_DANNY",
+    "source": "modifier.ts:2631",
+    "class": "PenPalLetterModifier"
+  },
+  {
+    "item": "Pen Pal: Elliot",
+    "cap": 1,
+    "effect": "Schedules gifts: berry 40%, vitamin/type booster 10%, equipment 40%, premium equipment 10%. Delivery takes 4/12/20/28 victories respectively.",
+    "category": "Pen Pal letters",
+    "notes": "One letter per Pokemon. Letter and its gifts are bound to the recipient. Gift copies share the ordinary item cap.",
+    "id": "PEN_PAL_ELLIOT",
+    "source": "modifier.ts:2631",
+    "class": "PenPalLetterModifier"
+  },
+  {
+    "item": "Pen Pal: Emma",
+    "cap": 1,
+    "effect": "Schedules gifts: berry 30%, vitamin/type booster 30%, equipment 30%, premium equipment 10%. Delivery takes 4/12/20/28 victories respectively.",
+    "category": "Pen Pal letters",
+    "notes": "One letter per Pokemon. Letter and its gifts are bound to the recipient. Gift copies share the ordinary item cap.",
+    "id": "PEN_PAL_EMMA",
+    "source": "modifier.ts:2631",
+    "class": "PenPalLetterModifier"
+  },
+  {
+    "item": "Pen Pal: Leo",
+    "cap": 1,
+    "effect": "Schedules gifts: berry 20%, vitamin/type booster 50%, equipment 20%, premium equipment 10%. Delivery takes 4/12/20/28 victories respectively.",
+    "category": "Pen Pal letters",
+    "notes": "One letter per Pokemon. Letter and its gifts are bound to the recipient. Gift copies share the ordinary item cap.",
+    "id": "PEN_PAL_LEO",
+    "source": "modifier.ts:2631",
+    "class": "PenPalLetterModifier"
+  },
+  {
+    "item": "Pen Pal: Mia",
+    "cap": 1,
+    "effect": "Schedules gifts: berry 10%, vitamin/type booster 40%, equipment 40%, premium equipment 10%. Delivery takes 4/12/20/28 victories respectively.",
+    "category": "Pen Pal letters",
+    "notes": "One letter per Pokemon. Letter and its gifts are bound to the recipient. Gift copies share the ordinary item cap.",
+    "id": "PEN_PAL_MIA",
+    "source": "modifier.ts:2631",
+    "class": "PenPalLetterModifier"
+  },
+  {
+    "item": "Pen Pal: Nora",
+    "cap": 1,
+    "effect": "Schedules gifts: berry 40%, vitamin/type booster 40%, equipment 10%, premium equipment 10%. Delivery takes 4/12/20/28 victories respectively.",
+    "category": "Pen Pal letters",
+    "notes": "One letter per Pokemon. Letter and its gifts are bound to the recipient. Gift copies share the ordinary item cap.",
+    "id": "PEN_PAL_NORA",
+    "source": "modifier.ts:2631",
+    "class": "PenPalLetterModifier"
+  },
+  {
+    "item": "Pen Pal: Oliver",
+    "cap": 1,
+    "effect": "Schedules gifts: berry 50%, vitamin/type booster 20%, equipment 20%, premium equipment 10%. Delivery takes 4/12/20/28 victories respectively.",
+    "category": "Pen Pal letters",
+    "notes": "One letter per Pokemon. Letter and its gifts are bound to the recipient. Gift copies share the ordinary item cap.",
+    "id": "PEN_PAL_OLIVER",
+    "source": "modifier.ts:2631",
+    "class": "PenPalLetterModifier"
+  },
+  {
+    "item": "Pen Pal: Sophie",
+    "cap": 1,
+    "effect": "Schedules gifts: berry 20%, vitamin/type booster 20%, equipment 50%, premium equipment 10%. Delivery takes 4/12/20/28 victories respectively.",
+    "category": "Pen Pal letters",
+    "notes": "One letter per Pokemon. Letter and its gifts are bound to the recipient. Gift copies share the ordinary item cap.",
+    "id": "PEN_PAL_SOPHIE",
+    "source": "modifier.ts:2631",
+    "class": "PenPalLetterModifier"
+  },
+  {
+    "item": "Air Balloon",
+    "cap": 1,
+    "effect": "Keeps the holder airborne until a damaging hit pops it.",
+    "category": "Recharge equipment",
+    "notes": "One per player for each item ID. Reusable after 5 waves; transferring it does not bypass the owner cooldown. Enemy-side copies are consumed instead.",
+    "id": "AIR_BALLOON",
+    "source": "modifier.ts:2837",
+    "class": "CooldownHeldItemModifier"
+  },
+  {
+    "item": "Blunder Policy",
+    "cap": 1,
+    "effect": "Raises Speed by 2 stages after an accuracy miss, except OHKO moves.",
+    "category": "Recharge equipment",
+    "notes": "One per player for each item ID. Reusable after 5 waves; transferring it does not bypass the owner cooldown. Enemy-side copies are consumed instead.",
+    "id": "BLUNDER_POLICY",
+    "source": "modifier.ts:2837",
+    "class": "CooldownHeldItemModifier"
+  },
+  {
+    "item": "Mirror Herb",
+    "cap": 1,
+    "effect": "Copies an opponent's stat increases.",
+    "category": "Recharge equipment",
+    "notes": "One per player for each item ID. Reusable after 5 waves; transferring it does not bypass the owner cooldown. Enemy-side copies are consumed instead.",
+    "id": "MIRROR_HERB",
+    "source": "modifier.ts:2914",
+    "class": "MirrorHerbModifier"
+  },
+  {
+    "item": "Power Herb",
+    "cap": 1,
+    "effect": "Skips a move's charging turn, except Sky Drop.",
+    "category": "Recharge equipment",
+    "notes": "One per player for each item ID. Reusable after 5 waves; transferring it does not bypass the owner cooldown. Enemy-side copies are consumed instead.",
+    "id": "POWER_HERB",
+    "source": "modifier.ts:2837",
+    "class": "CooldownHeldItemModifier"
+  },
+  {
+    "item": "Weakness Policy",
+    "cap": 1,
+    "effect": "Raises Attack and Sp. Atk by 2 stages after surviving a super-effective hit.",
+    "category": "Recharge equipment",
+    "notes": "One per player for each item ID. Reusable after 5 waves; transferring it does not bypass the owner cooldown. Enemy-side copies are consumed instead.",
+    "id": "WEAKNESS_POLICY",
+    "source": "modifier.ts:2837",
+    "class": "CooldownHeldItemModifier"
+  },
+  {
+    "item": "White Herb",
+    "cap": 1,
+    "effect": "Restores the holder's lowered stat stages.",
+    "category": "Recharge equipment",
+    "notes": "One per player for each item ID. Reusable after 5 waves; transferring it does not bypass the owner cooldown. Enemy-side copies are consumed instead.",
+    "id": "WHITE_HERB",
+    "source": "modifier.ts:2869",
+    "class": "ResetNegativeStatStageModifier"
+  },
+  {
+    "item": "Deep Sea Scale",
+    "cap": 1,
+    "effect": "Doubles Clamperl's Sp. Def.",
+    "category": "Species equipment",
+    "notes": "Also recognizes an eligible fusion component.",
+    "id": "DEEP_SEA_SCALE",
+    "source": "modifier.ts:1684",
+    "class": "SpeciesStatBoosterModifier"
+  },
+  {
+    "item": "Deep Sea Tooth",
+    "cap": 1,
+    "effect": "Doubles Clamperl's Sp. Atk.",
+    "category": "Species equipment",
+    "notes": "Also recognizes an eligible fusion component.",
+    "id": "DEEP_SEA_TOOTH",
+    "source": "modifier.ts:1684",
+    "class": "SpeciesStatBoosterModifier"
+  },
+  {
+    "item": "Light Ball",
+    "cap": 1,
+    "effect": "Doubles Pikachu's Attack and Sp. Atk.",
+    "category": "Species equipment",
+    "notes": "Also recognizes an eligible fusion component.",
+    "id": "LIGHT_BALL",
+    "source": "modifier.ts:1684",
+    "class": "SpeciesStatBoosterModifier"
+  },
+  {
+    "item": "Metal Powder",
+    "cap": 1,
+    "effect": "Doubles Ditto's Defense.",
+    "category": "Species equipment",
+    "notes": "Also recognizes an eligible fusion component.",
+    "id": "METAL_POWDER",
+    "source": "modifier.ts:1684",
+    "class": "SpeciesStatBoosterModifier"
+  },
+  {
+    "item": "Quick Powder",
+    "cap": 1,
+    "effect": "Doubles Ditto's Speed.",
+    "category": "Species equipment",
+    "notes": "Also recognizes an eligible fusion component.",
+    "id": "QUICK_POWDER",
+    "source": "modifier.ts:1684",
+    "class": "SpeciesStatBoosterModifier"
+  },
+  {
+    "item": "Thick Club",
+    "cap": 1,
+    "effect": "Doubles Attack for Cubone, Marowak and Alolan Marowak.",
+    "category": "Species equipment",
+    "notes": "Also recognizes an eligible fusion component.",
+    "id": "THICK_CLUB",
+    "source": "modifier.ts:1684",
+    "class": "SpeciesStatBoosterModifier"
+  },
+  {
+    "item": "Blue Thread",
+    "cap": 1,
+    "effect": "Matching-color holders gain 15% of each other's unbonded stats and redistribute their combined HP at turn end. If one faints, the linked partner also faints.",
+    "category": "Threads",
+    "notes": "One thread total per Pokemon. At most 2 of each color across the co-op group (separate in Vs). Soul Link challenge threads cannot be transferred.",
+    "id": "THREAD_BLUE",
+    "source": "modifier.ts:2527",
+    "class": "DestinyKnotModifier"
+  },
+  {
+    "item": "Gold Thread",
+    "cap": 1,
+    "effect": "Matching-color holders gain 15% of each other's unbonded stats and redistribute their combined HP at turn end. If one faints, the linked partner also faints.",
+    "category": "Threads",
+    "notes": "One thread total per Pokemon. At most 2 of each color across the co-op group (separate in Vs). Soul Link challenge threads cannot be transferred.",
+    "id": "THREAD_GOLD",
+    "source": "modifier.ts:2527",
+    "class": "DestinyKnotModifier"
+  },
+  {
+    "item": "Green Thread",
+    "cap": 1,
+    "effect": "Matching-color holders gain 15% of each other's unbonded stats and redistribute their combined HP at turn end. If one faints, the linked partner also faints.",
+    "category": "Threads",
+    "notes": "One thread total per Pokemon. At most 2 of each color across the co-op group (separate in Vs). Soul Link challenge threads cannot be transferred.",
+    "id": "THREAD_GREEN",
+    "source": "modifier.ts:2527",
+    "class": "DestinyKnotModifier"
+  },
+  {
+    "item": "Lime Thread",
+    "cap": 1,
+    "effect": "Matching-color holders gain 15% of each other's unbonded stats and redistribute their combined HP at turn end. If one faints, the linked partner also faints.",
+    "category": "Threads",
+    "notes": "One thread total per Pokemon. At most 2 of each color across the co-op group (separate in Vs). Soul Link challenge threads cannot be transferred.",
+    "id": "THREAD_LIME",
+    "source": "modifier.ts:2527",
+    "class": "DestinyKnotModifier"
+  },
+  {
+    "item": "Pink Thread",
+    "cap": 1,
+    "effect": "Matching-color holders gain 15% of each other's unbonded stats and redistribute their combined HP at turn end. If one faints, the linked partner also faints.",
+    "category": "Threads",
+    "notes": "One thread total per Pokemon. At most 2 of each color across the co-op group (separate in Vs). Soul Link challenge threads cannot be transferred.",
+    "id": "THREAD_PINK",
+    "source": "modifier.ts:2527",
+    "class": "DestinyKnotModifier"
+  },
+  {
+    "item": "Red Thread",
+    "cap": 1,
+    "effect": "Matching-color holders gain 15% of each other's unbonded stats and redistribute their combined HP at turn end. If one faints, the linked partner also faints.",
+    "category": "Threads",
+    "notes": "One thread total per Pokemon. At most 2 of each color across the co-op group (separate in Vs). Soul Link challenge threads cannot be transferred.",
+    "id": "THREAD_RED",
+    "source": "modifier.ts:2527",
+    "class": "DestinyKnotModifier"
+  },
+  {
+    "item": "Silver Thread",
+    "cap": 1,
+    "effect": "Matching-color holders gain 15% of each other's unbonded stats and redistribute their combined HP at turn end. If one faints, the linked partner also faints.",
+    "category": "Threads",
+    "notes": "One thread total per Pokemon. At most 2 of each color across the co-op group (separate in Vs). Soul Link challenge threads cannot be transferred.",
+    "id": "THREAD_SILVER",
+    "source": "modifier.ts:2527",
+    "class": "DestinyKnotModifier"
+  },
+  {
+    "item": "Sky Thread",
+    "cap": 1,
+    "effect": "Matching-color holders gain 15% of each other's unbonded stats and redistribute their combined HP at turn end. If one faints, the linked partner also faints.",
+    "category": "Threads",
+    "notes": "One thread total per Pokemon. At most 2 of each color across the co-op group (separate in Vs). Soul Link challenge threads cannot be transferred.",
+    "id": "THREAD_SKY",
+    "source": "modifier.ts:2527",
+    "class": "DestinyKnotModifier"
+  },
+  {
+    "item": "Violet Thread",
+    "cap": 1,
+    "effect": "Matching-color holders gain 15% of each other's unbonded stats and redistribute their combined HP at turn end. If one faints, the linked partner also faints.",
+    "category": "Threads",
+    "notes": "One thread total per Pokemon. At most 2 of each color across the co-op group (separate in Vs). Soul Link challenge threads cannot be transferred.",
+    "id": "THREAD_VIOLET",
+    "source": "modifier.ts:2527",
+    "class": "DestinyKnotModifier"
+  },
+  {
+    "item": "Black Belt",
+    "cap": 99,
+    "effect": "Boosts Fighting-type move power by 20% per stack.",
+    "category": "Type boosters",
+    "notes": "99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.",
+    "id": "BLACK_BELT",
+    "source": "modifier.ts:1856",
+    "class": "AttackTypeBoosterModifier"
+  },
+  {
+    "item": "Black Glasses",
+    "cap": 99,
+    "effect": "Boosts Dark-type move power by 20% per stack.",
+    "category": "Type boosters",
+    "notes": "99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.",
+    "id": "BLACK_GLASSES",
+    "source": "modifier.ts:1856",
+    "class": "AttackTypeBoosterModifier"
+  },
+  {
+    "item": "Charcoal",
+    "cap": 99,
+    "effect": "Boosts Fire-type move power by 20% per stack.",
+    "category": "Type boosters",
+    "notes": "99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.",
+    "id": "CHARCOAL",
+    "source": "modifier.ts:1856",
+    "class": "AttackTypeBoosterModifier"
+  },
+  {
+    "item": "Dragon Fang",
+    "cap": 99,
+    "effect": "Boosts Dragon-type move power by 20% per stack.",
+    "category": "Type boosters",
+    "notes": "99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.",
+    "id": "DRAGON_FANG",
+    "source": "modifier.ts:1856",
+    "class": "AttackTypeBoosterModifier"
+  },
+  {
+    "item": "Fairy Feather",
+    "cap": 99,
+    "effect": "Boosts Fairy-type move power by 20% per stack.",
+    "category": "Type boosters",
+    "notes": "99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.",
+    "id": "FAIRY_FEATHER",
+    "source": "modifier.ts:1856",
+    "class": "AttackTypeBoosterModifier"
+  },
+  {
+    "item": "Hard Stone",
+    "cap": 99,
+    "effect": "Boosts Rock-type move power by 20% per stack.",
+    "category": "Type boosters",
+    "notes": "99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.",
+    "id": "HARD_STONE",
+    "source": "modifier.ts:1856",
+    "class": "AttackTypeBoosterModifier"
+  },
+  {
+    "item": "Magnet",
+    "cap": 99,
+    "effect": "Boosts Electric-type move power by 20% per stack.",
+    "category": "Type boosters",
+    "notes": "99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.",
+    "id": "MAGNET",
+    "source": "modifier.ts:1856",
+    "class": "AttackTypeBoosterModifier"
+  },
+  {
+    "item": "Metal Coat",
+    "cap": 99,
+    "effect": "Boosts Steel-type move power by 20% per stack.",
+    "category": "Type boosters",
+    "notes": "99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.",
+    "id": "METAL_COAT",
+    "source": "modifier.ts:1856",
+    "class": "AttackTypeBoosterModifier"
+  },
+  {
+    "item": "Miracle Seed",
+    "cap": 99,
+    "effect": "Boosts Grass-type move power by 20% per stack.",
+    "category": "Type boosters",
+    "notes": "99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.",
+    "id": "MIRACLE_SEED",
+    "source": "modifier.ts:1856",
+    "class": "AttackTypeBoosterModifier"
+  },
+  {
+    "item": "Mystic Water",
+    "cap": 99,
+    "effect": "Boosts Water-type move power by 20% per stack.",
+    "category": "Type boosters",
+    "notes": "99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.",
+    "id": "MYSTIC_WATER",
+    "source": "modifier.ts:1856",
+    "class": "AttackTypeBoosterModifier"
+  },
+  {
+    "item": "Never-Melt Ice",
+    "cap": 99,
+    "effect": "Boosts Ice-type move power by 20% per stack.",
+    "category": "Type boosters",
+    "notes": "99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.",
+    "id": "NEVER_MELT_ICE",
+    "source": "modifier.ts:1856",
+    "class": "AttackTypeBoosterModifier"
+  },
+  {
+    "item": "Poison Barb",
+    "cap": 99,
+    "effect": "Boosts Poison-type move power by 20% per stack.",
+    "category": "Type boosters",
+    "notes": "99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.",
+    "id": "POISON_BARB",
+    "source": "modifier.ts:1856",
+    "class": "AttackTypeBoosterModifier"
+  },
+  {
+    "item": "Sharp Beak",
+    "cap": 99,
+    "effect": "Boosts Flying-type move power by 20% per stack.",
+    "category": "Type boosters",
+    "notes": "99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.",
+    "id": "SHARP_BEAK",
+    "source": "modifier.ts:1856",
+    "class": "AttackTypeBoosterModifier"
+  },
+  {
+    "item": "Silk Scarf",
+    "cap": 99,
+    "effect": "Boosts Normal-type move power by 20% per stack.",
+    "category": "Type boosters",
+    "notes": "99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.",
+    "id": "SILK_SCARF",
+    "source": "modifier.ts:1856",
+    "class": "AttackTypeBoosterModifier"
+  },
+  {
+    "item": "Silver Powder",
+    "cap": 99,
+    "effect": "Boosts Bug-type move power by 20% per stack.",
+    "category": "Type boosters",
+    "notes": "99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.",
+    "id": "SILVER_POWDER",
+    "source": "modifier.ts:1856",
+    "class": "AttackTypeBoosterModifier"
+  },
+  {
+    "item": "Soft Sand",
+    "cap": 99,
+    "effect": "Boosts Ground-type move power by 20% per stack.",
+    "category": "Type boosters",
+    "notes": "99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.",
+    "id": "SOFT_SAND",
+    "source": "modifier.ts:1856",
+    "class": "AttackTypeBoosterModifier"
+  },
+  {
+    "item": "Spell Tag",
+    "cap": 99,
+    "effect": "Boosts Ghost-type move power by 20% per stack.",
+    "category": "Type boosters",
+    "notes": "99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.",
+    "id": "SPELL_TAG",
+    "source": "modifier.ts:1856",
+    "class": "AttackTypeBoosterModifier"
+  },
+  {
+    "item": "Twisted Spoon",
+    "cap": 99,
+    "effect": "Boosts Psychic-type move power by 20% per stack.",
+    "category": "Type boosters",
+    "notes": "99 stacks: +1980%, or 20.8x move power. Other multipliers apply separately.",
+    "id": "TWISTED_SPOON",
+    "source": "modifier.ts:1856",
+    "class": "AttackTypeBoosterModifier"
+  },
+  {
+    "item": "Bug Gem",
+    "cap": 1,
+    "effect": "Boosts one eligible Bug-type attack by 30%, including every hit and target of that attack.",
+    "category": "Type gems",
+    "notes": "One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.",
+    "id": "BUG_GEM",
+    "source": "modifier.ts:1939",
+    "class": "TypeGemModifier"
+  },
+  {
+    "item": "Dark Gem",
+    "cap": 1,
+    "effect": "Boosts one eligible Dark-type attack by 30%, including every hit and target of that attack.",
+    "category": "Type gems",
+    "notes": "One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.",
+    "id": "DARK_GEM",
+    "source": "modifier.ts:1939",
+    "class": "TypeGemModifier"
+  },
+  {
+    "item": "Dragon Gem",
+    "cap": 1,
+    "effect": "Boosts one eligible Dragon-type attack by 30%, including every hit and target of that attack.",
+    "category": "Type gems",
+    "notes": "One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.",
+    "id": "DRAGON_GEM",
+    "source": "modifier.ts:1939",
+    "class": "TypeGemModifier"
+  },
+  {
+    "item": "Electric Gem",
+    "cap": 1,
+    "effect": "Boosts one eligible Electric-type attack by 30%, including every hit and target of that attack.",
+    "category": "Type gems",
+    "notes": "One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.",
+    "id": "ELECTRIC_GEM",
+    "source": "modifier.ts:1939",
+    "class": "TypeGemModifier"
+  },
+  {
+    "item": "Fairy Gem",
+    "cap": 1,
+    "effect": "Boosts one eligible Fairy-type attack by 30%, including every hit and target of that attack.",
+    "category": "Type gems",
+    "notes": "One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.",
+    "id": "FAIRY_GEM",
+    "source": "modifier.ts:1939",
+    "class": "TypeGemModifier"
+  },
+  {
+    "item": "Fighting Gem",
+    "cap": 1,
+    "effect": "Boosts one eligible Fighting-type attack by 30%, including every hit and target of that attack.",
+    "category": "Type gems",
+    "notes": "One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.",
+    "id": "FIGHTING_GEM",
+    "source": "modifier.ts:1939",
+    "class": "TypeGemModifier"
+  },
+  {
+    "item": "Fire Gem",
+    "cap": 1,
+    "effect": "Boosts one eligible Fire-type attack by 30%, including every hit and target of that attack.",
+    "category": "Type gems",
+    "notes": "One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.",
+    "id": "FIRE_GEM",
+    "source": "modifier.ts:1939",
+    "class": "TypeGemModifier"
+  },
+  {
+    "item": "Flying Gem",
+    "cap": 1,
+    "effect": "Boosts one eligible Flying-type attack by 30%, including every hit and target of that attack.",
+    "category": "Type gems",
+    "notes": "One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.",
+    "id": "FLYING_GEM",
+    "source": "modifier.ts:1939",
+    "class": "TypeGemModifier"
+  },
+  {
+    "item": "Ghost Gem",
+    "cap": 1,
+    "effect": "Boosts one eligible Ghost-type attack by 30%, including every hit and target of that attack.",
+    "category": "Type gems",
+    "notes": "One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.",
+    "id": "GHOST_GEM",
+    "source": "modifier.ts:1939",
+    "class": "TypeGemModifier"
+  },
+  {
+    "item": "Grass Gem",
+    "cap": 1,
+    "effect": "Boosts one eligible Grass-type attack by 30%, including every hit and target of that attack.",
+    "category": "Type gems",
+    "notes": "One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.",
+    "id": "GRASS_GEM",
+    "source": "modifier.ts:1939",
+    "class": "TypeGemModifier"
+  },
+  {
+    "item": "Ground Gem",
+    "cap": 1,
+    "effect": "Boosts one eligible Ground-type attack by 30%, including every hit and target of that attack.",
+    "category": "Type gems",
+    "notes": "One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.",
+    "id": "GROUND_GEM",
+    "source": "modifier.ts:1939",
+    "class": "TypeGemModifier"
+  },
+  {
+    "item": "Ice Gem",
+    "cap": 1,
+    "effect": "Boosts one eligible Ice-type attack by 30%, including every hit and target of that attack.",
+    "category": "Type gems",
+    "notes": "One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.",
+    "id": "ICE_GEM",
+    "source": "modifier.ts:1939",
+    "class": "TypeGemModifier"
+  },
+  {
+    "item": "Normal Gem",
+    "cap": 1,
+    "effect": "Boosts one eligible Normal-type attack by 30%, including every hit and target of that attack.",
+    "category": "Type gems",
+    "notes": "One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.",
+    "id": "NORMAL_GEM",
+    "source": "modifier.ts:1939",
+    "class": "TypeGemModifier"
+  },
+  {
+    "item": "Poison Gem",
+    "cap": 1,
+    "effect": "Boosts one eligible Poison-type attack by 30%, including every hit and target of that attack.",
+    "category": "Type gems",
+    "notes": "One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.",
+    "id": "POISON_GEM",
+    "source": "modifier.ts:1939",
+    "class": "TypeGemModifier"
+  },
+  {
+    "item": "Psychic Gem",
+    "cap": 1,
+    "effect": "Boosts one eligible Psychic-type attack by 30%, including every hit and target of that attack.",
+    "category": "Type gems",
+    "notes": "One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.",
+    "id": "PSYCHIC_GEM",
+    "source": "modifier.ts:1939",
+    "class": "TypeGemModifier"
+  },
+  {
+    "item": "Rock Gem",
+    "cap": 1,
+    "effect": "Boosts one eligible Rock-type attack by 30%, including every hit and target of that attack.",
+    "category": "Type gems",
+    "notes": "One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.",
+    "id": "ROCK_GEM",
+    "source": "modifier.ts:1939",
+    "class": "TypeGemModifier"
+  },
+  {
+    "item": "Steel Gem",
+    "cap": 1,
+    "effect": "Boosts one eligible Steel-type attack by 30%, including every hit and target of that attack.",
+    "category": "Type gems",
+    "notes": "One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.",
+    "id": "STEEL_GEM",
+    "source": "modifier.ts:1939",
+    "class": "TypeGemModifier"
+  },
+  {
+    "item": "Water Gem",
+    "cap": 1,
+    "effect": "Boosts one eligible Water-type attack by 30%, including every hit and target of that attack.",
+    "category": "Type gems",
+    "notes": "One per player per type. Recharges after 5 waves. Enemy-side copies are consumed.",
+    "id": "WATER_GEM",
+    "source": "modifier.ts:1939",
+    "class": "TypeGemModifier"
+  },
+  {
+    "item": "Calcium",
+    "cap": "Matching IV (normally 0-31)",
+    "effect": "Increases base Sp. Atk by 10% per stack.",
+    "category": "Vitamins",
+    "notes": "Cap equals the holder's Sp. Atk IV. Normally 0-31 (31 stacks = +310%). Cannot be transferred. Scripted final-boss bonuses can exceed the usual cap.",
+    "id": "CALCIUM",
+    "source": "modifier.ts:1092",
+    "class": "BaseStatModifier"
+  },
+  {
+    "item": "Carbos",
+    "cap": "Matching IV (normally 0-31)",
+    "effect": "Increases base Speed by 10% per stack.",
+    "category": "Vitamins",
+    "notes": "Cap equals the holder's Speed IV. Normally 0-31 (31 stacks = +310%). Cannot be transferred. Scripted final-boss bonuses can exceed the usual cap.",
+    "id": "CARBOS",
+    "source": "modifier.ts:1092",
+    "class": "BaseStatModifier"
+  },
+  {
+    "item": "HP Up",
+    "cap": "Matching IV (normally 0-31)",
+    "effect": "Increases base HP by 10% per stack.",
+    "category": "Vitamins",
+    "notes": "Cap equals the holder's HP IV. Normally 0-31 (31 stacks = +310%). Cannot be transferred. Scripted final-boss bonuses can exceed the usual cap.",
+    "id": "HP_UP",
+    "source": "modifier.ts:1092",
+    "class": "BaseStatModifier"
+  },
+  {
+    "item": "Iron",
+    "cap": "Matching IV (normally 0-31)",
+    "effect": "Increases base Defense by 10% per stack.",
+    "category": "Vitamins",
+    "notes": "Cap equals the holder's Defense IV. Normally 0-31 (31 stacks = +310%). Cannot be transferred. Scripted final-boss bonuses can exceed the usual cap.",
+    "id": "IRON",
+    "source": "modifier.ts:1092",
+    "class": "BaseStatModifier"
+  },
+  {
+    "item": "Protein",
+    "cap": "Matching IV (normally 0-31)",
+    "effect": "Increases base Attack by 10% per stack.",
+    "category": "Vitamins",
+    "notes": "Cap equals the holder's Attack IV. Normally 0-31 (31 stacks = +310%). Cannot be transferred. Scripted final-boss bonuses can exceed the usual cap.",
+    "id": "PROTEIN",
+    "source": "modifier.ts:1092",
+    "class": "BaseStatModifier"
+  },
+  {
+    "item": "Zinc",
+    "cap": "Matching IV (normally 0-31)",
+    "effect": "Increases base Sp. Def by 10% per stack.",
+    "category": "Vitamins",
+    "notes": "Cap equals the holder's Sp. Def IV. Normally 0-31 (31 stacks = +310%). Cannot be transferred. Scripted final-boss bonuses can exceed the usual cap.",
+    "id": "ZINC",
+    "source": "modifier.ts:1092",
+    "class": "BaseStatModifier"
+  },
+  {
+    "item": "Aloraichium Z",
+    "cap": 1,
+    "effect": "Allows Alolan Raichu to upgrade Thunderbolt into Stoked Sparksurfer.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "ALORAICHIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Buginium Z",
+    "cap": 1,
+    "effect": "Allows the holder to upgrade a compatible Bug-type move into a Z-Move.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "BUGINIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Darkinium Z",
+    "cap": 1,
+    "effect": "Allows the holder to upgrade a compatible Dark-type move into a Z-Move.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "DARKINIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Decidium Z",
+    "cap": 1,
+    "effect": "Allows Decidueye to upgrade Spirit Shackle into Sinister Arrow Raid.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "DECIDIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Dragonium Z",
+    "cap": 1,
+    "effect": "Allows the holder to upgrade a compatible Dragon-type move into a Z-Move.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "DRAGONIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Eevium Z",
+    "cap": 1,
+    "effect": "Allows Eevee to upgrade Last Resort into Extreme Evoboost.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "EEVIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Electrium Z",
+    "cap": 1,
+    "effect": "Allows the holder to upgrade a compatible Electric-type move into a Z-Move.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "ELECTRIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Fairium Z",
+    "cap": 1,
+    "effect": "Allows the holder to upgrade a compatible Fairy-type move into a Z-Move.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "FAIRIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Fightinium Z",
+    "cap": 1,
+    "effect": "Allows the holder to upgrade a compatible Fighting-type move into a Z-Move.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "FIGHTINIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Firium Z",
+    "cap": 1,
+    "effect": "Allows the holder to upgrade a compatible Fire-type move into a Z-Move.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "FIRIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Flyinium Z",
+    "cap": 1,
+    "effect": "Allows the holder to upgrade a compatible Flying-type move into a Z-Move.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "FLYINIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Ghostium Z",
+    "cap": 1,
+    "effect": "Allows the holder to upgrade a compatible Ghost-type move into a Z-Move.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "GHOSTIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Grassium Z",
+    "cap": 1,
+    "effect": "Allows the holder to upgrade a compatible Grass-type move into a Z-Move.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "GRASSIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Groundium Z",
+    "cap": 1,
+    "effect": "Allows the holder to upgrade a compatible Ground-type move into a Z-Move.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "GROUNDIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Icium Z",
+    "cap": 1,
+    "effect": "Allows the holder to upgrade a compatible Ice-type move into a Z-Move.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "ICIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Incinium Z",
+    "cap": 1,
+    "effect": "Allows Incineroar to upgrade Darkest Lariat into Malicious Moonsault.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "INCINIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Kommonium Z",
+    "cap": 1,
+    "effect": "Allows Kommo-o to upgrade Clanging Scales into Clangorous Soulblaze.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "KOMMONIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Lunalium Z",
+    "cap": 1,
+    "effect": "Allows Lunala or Necrozma to upgrade Moongeist Beam into Menacing Moonraze Maelstrom.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "LUNALIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Lycanium Z",
+    "cap": 1,
+    "effect": "Allows Lycanroc to upgrade Stone Edge into Splintered Stormshards.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "LYCANIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Marshadium Z",
+    "cap": 1,
+    "effect": "Allows Marshadow to upgrade Spectral Thief into Soul-Stealing 7-Star Strike.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "MARSHADIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Mewnium Z",
+    "cap": 1,
+    "effect": "Allows Mew to upgrade Psychic into Genesis Supernova.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "MEWNIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Mimikium Z",
+    "cap": 1,
+    "effect": "Allows Mimikyu to upgrade Play Rough into Let's Snuggle Forever.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "MIMIKIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Normalium Z",
+    "cap": 1,
+    "effect": "Allows the holder to upgrade a compatible Normal-type move into a Z-Move.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "NORMALIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Pikanium Z",
+    "cap": 1,
+    "effect": "Allows Pikachu to upgrade Volt Tackle into Catastropika.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "PIKANIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Pikashunium Z",
+    "cap": 1,
+    "effect": "Allows Pikachu in a cap to upgrade Thunderbolt into 10,000,000 Volt Thunderbolt.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "PIKASHUNIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Poisonium Z",
+    "cap": 1,
+    "effect": "Allows the holder to upgrade a compatible Poison-type move into a Z-Move.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "POISONIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Primarium Z",
+    "cap": 1,
+    "effect": "Allows Primarina to upgrade Sparkling Aria into Oceanic Operetta.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "PRIMARIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Psychium Z",
+    "cap": 1,
+    "effect": "Allows the holder to upgrade a compatible Psychic-type move into a Z-Move.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "PSYCHIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Rockium Z",
+    "cap": 1,
+    "effect": "Allows the holder to upgrade a compatible Rock-type move into a Z-Move.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "ROCKIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Snorlium Z",
+    "cap": 1,
+    "effect": "Allows Snorlax to upgrade Giga Impact into Pulverizing Pancake.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "SNORLIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Solganium Z",
+    "cap": 1,
+    "effect": "Allows Solgaleo or Necrozma to upgrade Sunsteel Strike into Searing Sunraze Smash.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "SOLGANIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Steelium Z",
+    "cap": 1,
+    "effect": "Allows the holder to upgrade a compatible Steel-type move into a Z-Move.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "STEELIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Tapunium Z",
+    "cap": 1,
+    "effect": "Allows a guardian deity to upgrade Nature's Madness into Guardian of Alola.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "TAPUNIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Ultranecrozium Z",
+    "cap": 1,
+    "effect": "Allows Necrozma to upgrade Photon Geyser into Light That Burns the Sky. Also enables Ultra Necrozma from Dawn Wings/Dusk Mane through the form-item system.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred. Separate form-item and Z-Crystal representations exist; cap 1 in each.",
+    "id": "ULTRANECROZIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  },
+  {
+    "item": "Waterium Z",
+    "cap": 1,
+    "effect": "Allows the holder to upgrade a compatible Water-type move into a Z-Move.",
+    "category": "Z-Crystals",
+    "notes": "Requires Z-Ring and a compatible move/holder. One active crystal per holder; different crystals can be owned. Player Z-Moves share a 15-wave recharge, regardless of crystal. Cannot be transferred.",
+    "id": "WATERIUM_Z",
+    "source": "modifier.ts:2031",
+    "class": "ZCrystalModifier"
+  }
+]
