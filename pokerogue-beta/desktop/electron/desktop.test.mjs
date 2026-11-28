@@ -113,6 +113,19 @@ test("Mac CI is discoverable at the repository root and supplies app environment
   assert.equal(job.steps.find(step => step.uses?.startsWith("actions/checkout")).with.submodules, "recursive");
 });
 
+test("Mac CI passes the quoted executable before lipo's architecture list and uses Mach-O names", async () => {
+  const yaml = builderRequire("js-yaml");
+  const workflow = yaml.load(await readFile(path.join(rootPath, "../.github/workflows/build-desktop-macos.yml"), "utf8"));
+  const job = workflow.jobs.build;
+  assert.deepEqual(job.strategy.matrix.include.map(({ arch, macho_arch }) => [arch, macho_arch]), [
+    ["arm64", "arm64"],
+    ["x64", "x86_64"],
+  ]);
+  const verification = job.steps.find(step => step.name === "Verify application signature and architecture");
+  const lipoCommand = verification.run.split("\n").find(line => line.trim().startsWith("lipo "));
+  assert.equal(lipoCommand.trim(), 'lipo "$app/Contents/MacOS/PokeRogue 2P" -verify_arch "${{ matrix.macho_arch }}"');
+});
+
 test("Mac test entitlements support Electron JIT and ad-hoc library loading", async () => {
   const plist = builderRequire("plist");
   const entitlements = plist.parse(await readFile(path.join(rootPath, "desktop/electron/entitlements.mac.plist"), "utf8"));

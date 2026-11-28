@@ -14,8 +14,10 @@ jobs:
       matrix:
         include:
           - arch: arm64
+            macho_arch: arm64
             runner: macos-15
           - arch: x64
+            macho_arch: x86_64
             runner: macos-15-intel
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
@@ -68,7 +70,7 @@ jobs:
           app=$(find desktop-release -type d -name 'PokeRogue 2P.app' -print -quit)
           test -n "$app"
           codesign --verify --deep --strict --verbose=2 "$app"
-          lipo -verify_arch "${{ matrix.arch }}" "$app/Contents/MacOS/PokeRogue 2P"
+          lipo "$app/Contents/MacOS/PokeRogue 2P" -verify_arch "${{ matrix.macho_arch }}"
           plutil -lint "$app/Contents/Info.plist"
 
       - name: Smoke test native app startup
