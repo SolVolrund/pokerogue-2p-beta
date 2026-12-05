@@ -1,16 +1,23 @@
 import { Battle } from "#app/battle";
+import { audioManager } from "#app/global-audio-manager";
+import { timedEventManager } from "#app/global-event-manager";
 import { activeOverrides } from "#app/overrides";
+import { TimedEventManager } from "#app/timed-event-manager";
 import { SeasonalEncounterState } from "#data/seasonal-encounters";
+import type { SubstituteTag } from "#data/battler-tags";
 import { BattleType } from "#enums/battle-type";
 import { BiomeId } from "#enums/biome-id";
 import { MysteryEncounterTier } from "#enums/mystery-encounter-tier";
 import { MysteryEncounterType } from "#enums/mystery-encounter-type";
+import { PokemonAnimType } from "#enums/pokemon-anim-type";
 import { SpeciesId } from "#enums/species-id";
+import { TrainerType } from "#enums/trainer-type";
 import * as phases from "#mystery-encounters/encounter-phase-utils";
 import { MysteryEncounter } from "#mystery-encounters/mystery-encounter";
 import { mysteryEncountersByBiome } from "#mystery-encounters/mystery-encounters";
 import { SpookyInvitationEncounter } from "#mystery-encounters/spooky-invitation-encounter";
 import { MysteryEncounterPhase } from "#phases/mystery-encounter-phases";
+import { PokemonAnimPhase } from "#phases/pokemon-anim-phase";
 import * as eventSettings from "#system/settings-events";
 import { GameManager } from "#test/framework/game-manager";
 import { getPokemonSpecies } from "#utils/pokemon-utils";
@@ -136,6 +143,24 @@ describe("A Spooky Invitation", () => {
     expect(game.scene.currentBattle.trainer).toBeFalsy();
     expect(game.scene.getPlayerModifiers(0)).toHaveLength(0);
   });
+  it("switches run cosmetics on acceptance and keeps them after a session reload", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-03-15T12:00:00Z"));
+    try {
+      const manager = new TimedEventManager();
+      expect(manager.getSubstituteSpriteKey()).toBe("pkmn__sub");
+      expect(manager.getEventTrainerSpriteReplacement(TrainerType.RIVAL)).toBeNull();
+      await encounter.options[0].onOptionPhase();
+      expect(manager.getSubstituteSpriteKey()).toBe("pkmn__sub__halloween");
+      expect(manager.getEventTrainerSpriteReplacement(TrainerType.RIVAL)).toBe("halloween_rival");
+      await roundTrip();
+      expect(manager.getSubstituteSpriteKey(true)).toBe("pkmn__back__sub__halloween");
+      expect(manager.getEventTrainerSpriteReplacement(TrainerType.RIVAL_6)).toBe("halloween_rival");
+      expect(manager.getEventImageReplacement("logo")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it("lets one human accept without any CPU votes", async () => {
     game.scene.configureTwoPlayerMode(true, 6, true, 3, [1, 2]);
     const phase = begin();
@@ -143,5 +168,43 @@ describe("A Spooky Invitation", () => {
     expect(phase.continueEncounter).toHaveBeenCalledOnce();
     await encounter.selectedOption!.onOptionPhase();
     expect(game.scene.seasonalEncounters.active).toBe(true);
+  });
+  it.each(
+    [false, true].flatMap(back =>
+      [false, true].flatMap(spooky =>
+        [null, 0, 1, 2].map(variant => ({ back, spooky, variant })),
+      ),
+    ),
+  )("uses the matching doll and removal flash: $back / $spooky / $variant", async ({ back, spooky, variant }) => {
+    await encounter.options[0].onOptionPhase();
+    game.scene.seasonalEncounters.active = spooky;
+    const manager = new TimedEventManager();
+    vi.spyOn(manager, "isHalloweenBattleCosmeticsActive").mockImplementation(() => game.scene.seasonalEncounters.active);
+    vi.spyOn(timedEventManager, "getSubstituteSpriteKey")
+      .mockImplementation((...args) => manager.getSubstituteSpriteKey(...args));
+    vi.spyOn(audioManager, "playSound").mockReturnValue(null);
+    vi.spyOn(game.scene.tweens, "add").mockReturnValue({} as Phaser.Tweens.Tween);
+    const pokemon = game.scene.getPlayerParty(0)[0];
+    pokemon.shiny = variant !== null;
+    pokemon.variant = (variant ?? 0) as 0 | 1 | 2;
+    vi.spyOn(pokemon, "isPlayer").mockReturnValue(back);
+    vi.spyOn(pokemon, "getTag").mockReturnValue({} as SubstituteTag);
+    const key = `pkmn${back ? "__back" : ""}__sub${spooky ? "__halloween" : ""}${variant !== null ? `__t${variant + 1}` : ""}`;
+    const sprite = {
+      x: 0, y: 0, texture: { key },
+      setOrigin: vi.fn(), setVisible: vi.fn(), setScale: vi.fn(), setTintFill: vi.fn(), setAlpha: vi.fn(),
+    } as unknown as Phaser.GameObjects.Sprite;
+    const addSprite = vi.spyOn(game.scene, "addFieldSprite").mockReturnValue(sprite);
+    vi.spyOn(game.scene.field, "add").mockReturnThis();
+    const phase = new PokemonAnimPhase(PokemonAnimType.SUBSTITUTE_ADD, pokemon);
+    phase["doSubstituteAddAnim"]();
+    expect(addSprite).toHaveBeenCalledTimes(2);
+    expect(addSprite).toHaveBeenNthCalledWith(1, expect.any(Number), expect.any(Number), key);
+    expect(addSprite).toHaveBeenNthCalledWith(2, expect.any(Number), expect.any(Number), key);
+    addSprite.mockClear();
+    game.scene.seasonalEncounters.active = false;
+    const removal = new PokemonAnimPhase(PokemonAnimType.SUBSTITUTE_REMOVE, pokemon, [sprite]);
+    removal["doSubstituteRemoveAnim"]();
+    expect(addSprite).toHaveBeenCalledWith(0, 0, key);
   });
 });

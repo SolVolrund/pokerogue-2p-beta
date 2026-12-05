@@ -74,8 +74,12 @@ export class SelectTargetPhase extends PokemonPhase {
           globalScene.phaseManager.unshiftNew("CommandPhase", this.fieldIndex);
         } else {
           turnCommand.targets = targets;
-          if (turnCommand.command === Command.BALL && turnCommand.cursor === PokeballType.CLONE_BALL) {
-            turnCommand.cloneTargetId = fieldSide[targets[0]].id;
+          if (turnCommand.command === Command.BALL) {
+            if (turnCommand.cursor === PokeballType.CLONE_BALL) {
+              turnCommand.cloneTargetId = fieldSide[targets[0]].id;
+            } else {
+              turnCommand.captureTargetId = fieldSide[targets[0]].id;
+            }
           }
         }
         if (turnCommand.command === Command.BALL && this.fieldIndex && !globalScene.twoPlayerMode) {

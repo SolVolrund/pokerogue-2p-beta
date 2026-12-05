@@ -27,11 +27,13 @@ export class WeatherEffectPhase extends CommonAnimPhase {
     this.weather = globalScene?.arena?.weather;
 
     if (!this.weather) {
+      this.applyWeatherAbilities();
       return this.end();
     }
 
     const animation = getWeatherAnimation(this.weather.weatherType);
     if (animation === null) {
+      this.applyWeatherAbilities();
       return this.end();
     }
     this.setAnimation(animation);
@@ -78,13 +80,18 @@ export class WeatherEffectPhase extends CommonAnimPhase {
     }
 
     globalScene.ui.showText(getWeatherLapseMessage(this.weather.weatherType) ?? "", null, () => {
-      this.executeForAll((pokemon: Pokemon) => {
-        if (!pokemon.switchOutStatus) {
-          applyAbAttrs("PostWeatherLapseAbAttr", { pokemon, weather: this.weather });
-        }
-      });
+      this.applyWeatherAbilities();
 
       super.start();
+    });
+  }
+
+  private applyWeatherAbilities(): void {
+    // Mega Sol can activate Solar Power even when there is no field weather to animate.
+    this.executeForAll((pokemon: Pokemon) => {
+      if (!pokemon.switchOutStatus) {
+        applyAbAttrs("PostWeatherLapseAbAttr", { pokemon, weather: this.weather });
+      }
     });
   }
 }

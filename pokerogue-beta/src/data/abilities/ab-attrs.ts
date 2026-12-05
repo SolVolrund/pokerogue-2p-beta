@@ -4069,11 +4069,17 @@ export class PostWeatherLapseHealAbAttr extends PostWeatherLapseAbAttr {
 
 export class PostWeatherLapseDamageAbAttr extends PostWeatherLapseAbAttr {
   private readonly damageFactor: number;
+  private readonly weatherCondition: AbAttrCondition | undefined;
 
-  constructor(damageFactor: number, ...weatherTypes: WeatherType[]) {
+  constructor(damageFactor: number, weatherTypes: WeatherType[], weatherCondition?: AbAttrCondition) {
     super(...weatherTypes);
 
     this.damageFactor = damageFactor;
+    this.weatherCondition = weatherCondition;
+  }
+
+  override getCondition(): AbAttrCondition {
+    return this.weatherCondition ?? super.getCondition();
   }
 
   override canApply({ pokemon }: PostWeatherLapseAbAttrParams): boolean {
@@ -6323,6 +6329,12 @@ function getPokemonWithWeatherBasedForms() {
         p.hasApplicableFormChange(SpeciesFormChangeWeatherTrigger)
         || p.hasApplicableFormChange(SpeciesFormChangeRevertWeatherFormTrigger),
     );
+}
+
+/** Sun-dependent abilities can use the holder's active Mega Sol in either ability slot. */
+export function getSunCondition(pokemon: Pokemon): boolean {
+  return pokemon.hasAbility(AbilityId.MEGA_SOL)
+    || getWeatherCondition(WeatherType.SUNNY, WeatherType.HARSH_SUN)(pokemon);
 }
 
 export function getWeatherCondition(...weatherTypes: WeatherType[]): AbAttrCondition {

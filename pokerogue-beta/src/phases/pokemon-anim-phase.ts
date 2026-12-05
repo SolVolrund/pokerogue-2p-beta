@@ -1,4 +1,5 @@
 import { audioManager } from "#app/global-audio-manager";
+import { timedEventManager } from "#app/global-event-manager";
 import { globalScene } from "#app/global-scene";
 import { SubstituteTag } from "#data/battler-tags";
 import { BattlerTagType } from "#enums/battler-tag-type";
@@ -66,7 +67,11 @@ export class PokemonAnimPhase extends BattlePhase {
       const sprite = globalScene.addFieldSprite(
         this.pokemon.x + this.pokemon.getSprite().x,
         this.pokemon.y + this.pokemon.getSprite().y,
-        `pkmn${this.pokemon.isPlayer() ? "__back" : ""}__sub`,
+        timedEventManager.getSubstituteSpriteKey(
+          this.pokemon.isPlayer(),
+          this.pokemon.isShiny(),
+          this.pokemon.getVariant(),
+        ),
       );
       sprite.setOrigin(0.5, 1);
       globalScene.field.add(sprite);
@@ -198,7 +203,7 @@ export class PokemonAnimPhase extends BattlePhase {
       const sprite = globalScene.addFieldSprite(
         subSprite.x,
         subSprite.y,
-        `pkmn${this.pokemon.isPlayer() ? "__back" : ""}__sub`,
+        subSprite.texture.key,
       );
       sprite.setOrigin(0.5, 1);
       globalScene.field.add(sprite);

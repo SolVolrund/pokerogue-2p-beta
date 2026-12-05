@@ -46,6 +46,7 @@ import {
   FriskAbAttr,
   FullHpResistTypeAbAttr,
   GorillaTacticsAbAttr,
+  getSunCondition,
   getWeatherCondition,
   HealFromBerryUseAbAttr,
   IceFaceFormChangeAbAttr,
@@ -384,7 +385,7 @@ export function initAbilities() {
       .build(),
     new AbBuilder(AbilityId.CHLOROPHYLL, 3) //
       .attr(StatMultiplierAbAttr, Stat.SPD, 2)
-      .condition(getWeatherCondition(WeatherType.SUNNY, WeatherType.HARSH_SUN))
+      .condition(getSunCondition)
       .build(),
     new AbBuilder(AbilityId.ILLUMINATE, 3) //
       .attr(ProtectStatAbAttr, Stat.ACC)
@@ -658,7 +659,7 @@ export function initAbilities() {
       .ignorable()
       .build(),
     new AbBuilder(AbilityId.DRY_SKIN, 4) //
-      .attr(PostWeatherLapseDamageAbAttr, 2, WeatherType.SUNNY, WeatherType.HARSH_SUN)
+      .attr(PostWeatherLapseDamageAbAttr, 2, [WeatherType.SUNNY, WeatherType.HARSH_SUN])
       .attr(PostWeatherLapseHealAbAttr, 2, WeatherType.RAIN, WeatherType.HEAVY_RAIN)
       .attr(ReceivedTypeDamageMultiplierAbAttr, PokemonType.FIRE, 1.25)
       .attr(TypeImmunityHealAbAttr, PokemonType.WATER)
@@ -688,9 +689,9 @@ export function initAbilities() {
       .condition(getWeatherCondition(WeatherType.RAIN, WeatherType.HEAVY_RAIN))
       .build(),
     new AbBuilder(AbilityId.SOLAR_POWER, 4) //
-      .attr(PostWeatherLapseDamageAbAttr, 2, WeatherType.SUNNY, WeatherType.HARSH_SUN)
+      .attr(PostWeatherLapseDamageAbAttr, 2, [WeatherType.SUNNY, WeatherType.HARSH_SUN], getSunCondition)
       .attr(StatMultiplierAbAttr, Stat.SPATK, 1.5)
-      .condition(getWeatherCondition(WeatherType.SUNNY, WeatherType.HARSH_SUN))
+      .condition(getSunCondition)
       .build(),
     new AbBuilder(AbilityId.QUICK_FEET, 4) //
       // TODO: This should ignore the speed drop, not manually undo it
@@ -982,7 +983,7 @@ export function initAbilities() {
       .attr(
         PostTurnRestoreBerryAbAttr,
         // Rate is doubled when under sun, cf https://dex.pokemonshowdown.com/abilities/harvest
-        pokemon => (getWeatherCondition(WeatherType.SUNNY, WeatherType.HARSH_SUN)(pokemon) ? 1 : 0.5),
+        pokemon => (getSunCondition(pokemon) ? 1 : 0.5),
       )
       .edgeCase() // Cannot recover berries used up by fling or natural gift (unimplemented)
       .build(),

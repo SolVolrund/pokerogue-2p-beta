@@ -57,6 +57,7 @@ export interface TurnCommand {
   targetsAfterAllyReposition?: boolean;
   /** Clone the selected individual, not a replacement switched into its field slot. */
   cloneTargetId?: number;
+  captureTargetId?: number;
   medicine?: MedicineCommand;
   command: Command;
   cursor?: number | undefined;

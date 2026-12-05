@@ -12,7 +12,7 @@ export const BIO_INSTABILITY_FORMS = [
     species: SpeciesId.EEVEE,
     type: PokemonType.NORMAL,
     passive: AbilityId.MOODY,
-    stats: [55, 55, 50, 45, 65, 55],
+    stats: [65, 75, 70, 65, 85, 75],
     height: 0.3,
     weight: 6.5,
     moves: [MoveId.VEEVEE_VOLLEY, MoveId.LAST_RESORT, MoveId.PROTECT, MoveId.VEEVEE_ANTE],

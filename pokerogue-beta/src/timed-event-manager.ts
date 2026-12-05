@@ -10,6 +10,7 @@ import type { MysteryEncounterType } from "#enums/mystery-encounter-type";
 import type { SpeciesId } from "#enums/species-id";
 import type { TrainerType } from "#enums/trainer-type";
 import type { ModifierTypeKeys } from "#modifiers/modifier-type";
+import type { Variant } from "#sprites/variant";
 import type { BiomeLinks } from "#types/biomes";
 import type { EventEncounter, EventMysteryEncounterTier, EventWeatherPools, TimedEvent } from "#types/events";
 import { randSeedShuffle } from "#utils/common";
@@ -89,6 +90,17 @@ export class TimedEventManager {
 
   isHalloweenCosmeticsActive(): boolean {
     return !this.disabled && isHauntingSeason();
+  }
+
+  isHalloweenBattleCosmeticsActive(): boolean {
+    // Keep the run's theme even after the Tower resolves its hauntings.
+    return !this.disabled && (isHauntingSeason() || globalScene?.seasonalEncounters?.active === true);
+  }
+
+  getSubstituteSpriteKey(back = false, shiny = false, variant: Variant = 0): string {
+    const key = `pkmn${back ? "__back" : ""}__sub`;
+    const themedKey = this.isHalloweenBattleCosmeticsActive() ? `${key}__halloween` : key;
+    return shiny ? `${themedKey}__t${variant + 1}` : themedKey;
   }
 
   getEventImageReplacement(key: string): string | null {
@@ -324,7 +336,7 @@ export class TimedEventManager {
         return tr[1];
       }
     }
-    return this.isHalloweenCosmeticsActive()
+    return this.isHalloweenBattleCosmeticsActive()
       ? (halloweenSprites.trainerReplacements.find(([source]) => source === trainerType)?.[1] ?? null)
       : null;
   }

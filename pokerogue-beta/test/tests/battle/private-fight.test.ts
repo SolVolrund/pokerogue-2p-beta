@@ -908,7 +908,9 @@ it.each([[0, "mixed"], [1, "mixed"], [1, "switches"], [0, "fallback"], [1, "fall
       vi.spyOn(command, "end").mockImplementation(() => {});
       command.start();
       const queued = scene.currentBattle.turnCommands[i];
-      if ("kind" in picks[i]) expect(queued).toMatchObject({ command: Command.BALL, targets: [slots[i]] });
+      if ("kind" in picks[i]) expect(queued).toMatchObject({
+        command: Command.BALL, targets: [slots[i]], captureTargetId: scene.getField()[slots[i]].id,
+      });
       else expect(queued?.move).toMatchObject({ move: MoveId.TACKLE, targets: [slots[i]] });
       expect(scene.getPlayerPokeballCounts(i)[PokeballType.POKEBALL]).toBe(2);
       expect(command.end).toHaveBeenCalledTimes(1);

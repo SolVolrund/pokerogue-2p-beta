@@ -1,7 +1,9 @@
+import { applyAbAttrs } from "#abilities/apply-ab-attrs";
 import { allMoves } from "#data/data-lists";
 import { getWeatherMultiplierForMove } from "#data/weather";
 import { AbilityId } from "#enums/ability-id";
 import { BattlerTagType } from "#enums/battler-tag-type";
+import { BerryType } from "#enums/berry-type";
 import { MoveId } from "#enums/move-id";
 import { MoveResult } from "#enums/move-result";
 import { PokemonType } from "#enums/pokemon-type";
@@ -10,6 +12,8 @@ import { Stat } from "#enums/stat";
 import { WeatherType } from "#enums/weather-type";
 import { GameManager } from "#test/framework/game-manager";
 import { Pokemon } from "#field/pokemon";
+import { BerryModifier } from "#modifiers/modifier";
+import * as Utils from "#utils/common";
 import type { GetEffectiveStatParams } from "#types/pokemon-common";
 import Phaser from "phaser";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -38,6 +42,85 @@ describe("Abilities - Mega Sol", () => {
       .enemyMoveset(MoveId.SPLASH)
       .ability(AbilityId.MEGA_SOL)
       .weather(WeatherType.RAIN);
+  });
+
+  describe.each([false, true])("sun ability combinations (Mega Sol passive: %s)", megaSolPassive => {
+    function pairWith(ability: AbilityId) {
+      game.override
+        .ability(megaSolPassive ? ability : AbilityId.MEGA_SOL)
+        .passiveAbility(megaSolPassive ? AbilityId.MEGA_SOL : ability)
+        .hasPassiveAbility(true);
+    }
+
+    it.each([WeatherType.NONE, WeatherType.RAIN])("doubles only the holder's Chlorophyll Speed in weather %i", async weather => {
+      pairWith(AbilityId.CHLOROPHYLL);
+      game.override.weather(weather).enemyAbility(AbilityId.CHLOROPHYLL);
+      await game.classicMode.startBattle(SpeciesId.MEGANIUM);
+      const holder = game.field.getPlayerPokemon();
+      const enemy = game.field.getEnemyPokemon();
+      expect(holder.getEffectiveStat(Stat.SPD)).toBe(holder.getStat(Stat.SPD, false) * 2);
+      expect(enemy.getEffectiveStat(Stat.SPD)).toBe(enemy.getStat(Stat.SPD, false));
+      expect(game.scene.arena.weatherType).toBe(weather);
+
+      holder.summonData.abilitySuppressed = true;
+      expect(holder.getEffectiveStat(Stat.SPD)).toBe(holder.getStat(Stat.SPD, false));
+    });
+
+    it.each([WeatherType.NONE, WeatherType.RAIN, WeatherType.SUNNY])("activates Solar Power and charges HP exactly once in weather %i", async weather => {
+      pairWith(AbilityId.SOLAR_POWER);
+      game.override.weather(weather);
+      await game.classicMode.startBattle(SpeciesId.MEGANIUM);
+      const holder = game.field.getPlayerPokemon();
+      expect(holder.getEffectiveStat(Stat.SPATK)).toBe(Math.floor(holder.getStat(Stat.SPATK, false) * 1.5));
+      const hp = holder.hp;
+      game.move.use(MoveId.SPLASH);
+      await game.toEndOfTurn();
+      expect(holder.hp).toBe(hp - Utils.toDmgValue(holder.getMaxHp() / 8));
+      expect(game.scene.arena.weatherType).toBe(weather);
+    });
+
+    it("guarantees Harvest recovery in rain, without granting sun to another Pokemon", async () => {
+      pairWith(AbilityId.HARVEST);
+      game.override.enemyAbility(AbilityId.HARVEST);
+      await game.classicMode.startBattle(SpeciesId.MEGANIUM);
+      const holder = game.field.getPlayerPokemon();
+      const enemy = game.field.getEnemyPokemon();
+      holder.battleData.berriesEaten = [BerryType.LUM];
+      enemy.battleData.berriesEaten = [BerryType.LUM];
+      vi.spyOn(Utils, "randSeedFloat").mockReturnValue(0.99);
+      applyAbAttrs("PostTurnAbAttr", { pokemon: holder });
+      applyAbAttrs("PostTurnAbAttr", { pokemon: enemy });
+      expect(game.scene.getModifiers(BerryModifier, true).some(item => item.pokemonId === holder.id)).toBe(true);
+      expect(holder.battleData.berriesEaten).toEqual([]);
+      expect(enemy.battleData.berriesEaten).toEqual([BerryType.LUM]);
+      expect(game.scene.arena.weatherType).toBe(WeatherType.RAIN);
+    });
+
+    it("keeps Mega Sol's personal sun through Cloud Nine, but not ability suppression", async () => {
+      pairWith(AbilityId.SOLAR_POWER);
+      game.override.enemyAbility(AbilityId.CLOUD_NINE);
+      await game.classicMode.startBattle(SpeciesId.MEGANIUM);
+      const holder = game.field.getPlayerPokemon();
+      expect(holder.getEffectiveStat(Stat.SPATK)).toBe(Math.floor(holder.getStat(Stat.SPATK, false) * 1.5));
+      holder.summonData.abilitySuppressed = true;
+      expect(holder.getEffectiveStat(Stat.SPATK)).toBe(holder.getStat(Stat.SPATK, false));
+      const hp = holder.hp;
+      game.move.use(MoveId.SPLASH);
+      await game.toEndOfTurn();
+      expect(holder.hp).toBe(hp);
+    });
+
+    it("does not activate the combination under Neutralizing Gas", async () => {
+      pairWith(AbilityId.SOLAR_POWER);
+      game.override.enemyAbility(AbilityId.NEUTRALIZING_GAS).weather(WeatherType.NONE);
+      await game.classicMode.startBattle(SpeciesId.MEGANIUM);
+      const holder = game.field.getPlayerPokemon();
+      expect(holder.getEffectiveStat(Stat.SPATK)).toBe(holder.getStat(Stat.SPATK, false));
+      const hp = holder.hp;
+      game.move.use(MoveId.SPLASH);
+      await game.toEndOfTurn();
+      expect(holder.hp).toBe(hp);
+    });
   });
 
   it("should allow Solar Beam to skip charging in rain", async () => {

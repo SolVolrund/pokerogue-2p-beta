@@ -241,11 +241,16 @@ export class LoadingScene extends SceneBase {
       // Load character sprites
       .loadAtlas("c_rival_m", "character", "rival_m")
       .loadAtlas("c_rival_f", "character", "rival_f")
+      .loadAtlas("c_halloween_rival_m", "events", "halloween_rival_m")
+      .loadAtlas("c_halloween_rival_f", "events", "halloween_rival_f")
 
       // Load pokemon-related images
       .loadImage("pokemon_accessories", "pokemon/accessories", "accessories.png", { legacy: false })
       .loadImage("pkmn__back__sub", "pokemon/back", "sub.png")
       .loadImage("pkmn__sub", "pokemon", "sub.png")
+      // An invitation can activate these after startup, including outside October.
+      .loadImage("pkmn__sub__halloween", "events", "subcharx.png")
+      .loadImage("pkmn__back__sub__halloween", "events", "subcharxback.png")
       .loadAtlas("battle_stats", "effects")
       .loadAtlas("shiny", "effects")
       .loadAtlas("shiny_2", "effects")
@@ -256,6 +261,13 @@ export class LoadingScene extends SceneBase {
       .loadAtlas("tera_sparkle", "effects")
       .loadAtlas("kurt_ball_icons", "items/kurt")
       .loadAtlas("items", "");
+
+    for (const tier of [1, 2, 3]) {
+      this.loadImage(`pkmn__sub__t${tier}`, "pokemon", `sub_t${tier}.png`)
+        .loadImage(`pkmn__back__sub__t${tier}`, "pokemon/back", `sub_t${tier}_back.png`)
+        .loadImage(`pkmn__sub__halloween__t${tier}`, "events", `subcharx_t${tier}.png`)
+        .loadImage(`pkmn__back__sub__halloween__t${tier}`, "events", `subcharx_t${tier}_back.png`);
+    }
 
     // Keep the supplied Safari Ball frames intact as additional pages of the ball atlas.
     this.load.multiatlas("pb", "images/pb.json");

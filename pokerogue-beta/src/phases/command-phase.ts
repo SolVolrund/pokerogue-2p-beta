@@ -355,6 +355,7 @@ export class CommandPhase extends FieldPhase {
         cursor: captureDecision.ballType,
         playerIndex,
         targets: [captureDecision.target.getBattlerIndex()],
+        captureTargetId: captureDecision.target.id,
       });
       this.end();
       return true;
@@ -1567,7 +1568,9 @@ export class CommandPhase extends FieldPhase {
         command: Command.BALL,
         cursor,
         playerIndex: globalScene.getPlayerIndexForFieldSlot(this.fieldIndex),
-        ...(cursor === PokeballType.CLONE_BALL ? { cloneTargetId: globalScene.getField()[validTargets[0]].id } : {}),
+        ...(cursor === PokeballType.CLONE_BALL
+          ? { cloneTargetId: globalScene.getField()[validTargets[0]].id }
+          : { captureTargetId: globalScene.getField()[validTargets[0]].id }),
       });
       this.getTurnCommand()!.targets = validTargets;
       if (validTargets.length > 1) {

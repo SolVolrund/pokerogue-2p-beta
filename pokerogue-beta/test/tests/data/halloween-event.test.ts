@@ -1,14 +1,26 @@
 import { timedEventManager } from "#app/global-event-manager";
+import type { BattleScene } from "#app/battle-scene";
+import { globalScene, initGlobalScene } from "#app/global-scene";
 import { SceneBase } from "#app/scene-base";
 import { TimedEventManager } from "#app/timed-event-manager";
 import { timedEvents } from "#balance/timed-events";
 import { halloweenSprites } from "#data/halloween-cosmetics";
+import { SeasonalEncounterState } from "#data/seasonal-encounters";
+import { TrainerConfig } from "#data/trainers/trainer-config";
 import { BiomeId } from "#enums/biome-id";
 import { TrainerType } from "#enums/trainer-type";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 describe("Halloween event and annual cosmetics", () => {
-  afterEach(() => vi.useRealTimers());
+  let previousScene: BattleScene;
+  beforeEach(() => {
+    previousScene = globalScene;
+    initGlobalScene({ seasonalEncounters: new SeasonalEncounterState() } as BattleScene);
+  });
+  afterEach(() => {
+    initGlobalScene(previousScene);
+    vi.useRealTimers();
+  });
 
   function at(date: string) {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -45,6 +57,72 @@ describe("Halloween event and annual cosmetics", () => {
     expect(manager.getEventEncounters()).toHaveLength(32);
     expect(manager.getEventBiomeLinks(BiomeId.TALL_GRASS)).toEqual([BiomeId.GRAVEYARD]);
     expect(manager.getEventBiomeLinks(BiomeId.PLAINS)).toEqual([]);
+  });
+
+  it("enables only rival and battle Substitute cosmetics for an invited run outside October", () => {
+    const manager = at("2027-03-15T12:00:00Z");
+    expect(manager.getSubstituteSpriteKey()).toBe("pkmn__sub");
+    expect(manager.getSubstituteSpriteKey(true)).toBe("pkmn__back__sub");
+    globalScene.seasonalEncounters.active = true;
+    expect(manager.isHalloweenBattleCosmeticsActive()).toBe(true);
+    expect(manager.isHalloweenCosmeticsActive()).toBe(false);
+    expect(manager.getSubstituteSpriteKey()).toBe("pkmn__sub__halloween");
+    expect(manager.getSubstituteSpriteKey(true)).toBe("pkmn__back__sub__halloween");
+    for (const [trainer, sprite] of halloweenSprites.trainerReplacements) {
+      expect(manager.getEventTrainerSpriteReplacement(trainer)).toBe(sprite);
+    }
+    expect(manager.getEventTrainerSpriteReplacement(TrainerType.YOUNGSTER)).toBeNull();
+    for (const image of ["logo", "training_session_gear", "pkmn__sub"]) {
+      expect(manager.getEventImageReplacement(image)).toBeNull();
+    }
+    expect(manager.getEventBgmReplacement("title")).toBe("title");
+    expect(manager.getShinyEncounterMultiplier()).toBe(1);
+    expect(manager.getExtraCatchCandy()).toBe(0);
+  });
+
+  it.each([0, 1, 2] as const)("matches Substitute shiny variant %s in both themes and directions", variant => {
+    const manager = at("2027-03-15T12:00:00Z");
+    for (const spooky of [false, true]) {
+      globalScene.seasonalEncounters.active = spooky;
+      for (const back of [false, true]) {
+        const base = `pkmn${back ? "__back" : ""}__sub${spooky ? "__halloween" : ""}`;
+        expect(manager.getSubstituteSpriteKey(back, true, variant)).toBe(`${base}__t${variant + 1}`);
+        expect(manager.getSubstituteSpriteKey(back, false, variant)).toBe(base);
+      }
+    }
+  });
+
+  it("retains run cosmetics after resolving hauntings and restores normal choices for a different run", () => {
+    const manager = at("2027-03-15T12:00:00Z");
+    globalScene.seasonalEncounters.active = true;
+    globalScene.seasonalEncounters.resolveHauntings();
+    globalScene.seasonalEncounters = new SeasonalEncounterState(JSON.parse(JSON.stringify(globalScene.seasonalEncounters)));
+    expect(manager.getSubstituteSpriteKey()).toBe("pkmn__sub__halloween");
+    expect(manager.getEventTrainerSpriteReplacement(TrainerType.RIVAL)).toBe("halloween_rival");
+    globalScene.seasonalEncounters = new SeasonalEncounterState();
+    expect(manager.getSubstituteSpriteKey()).toBe("pkmn__sub");
+    expect(manager.getEventTrainerSpriteReplacement(TrainerType.RIVAL)).toBeNull();
+  });
+
+  it("still supports October battle cosmetics without an invitation and respects disabling", () => {
+    const manager = at("2027-10-15T12:00:00Z");
+    expect(manager.getSubstituteSpriteKey()).toBe("pkmn__sub__halloween");
+    globalScene.seasonalEncounters.active = true;
+    manager.disable();
+    expect(manager.getSubstituteSpriteKey()).toBe("pkmn__sub");
+    expect(manager.getEventTrainerSpriteReplacement(TrainerType.RIVAL)).toBeNull();
+  });
+
+  it("selects both rival genders for every rival stage in an invited run", () => {
+    const manager = at("2027-03-15T12:00:00Z");
+    globalScene.seasonalEncounters.active = true;
+    vi.spyOn(timedEventManager, "getEventTrainerSpriteReplacement")
+      .mockImplementation(type => manager.getEventTrainerSpriteReplacement(type));
+    for (const [trainerType] of halloweenSprites.trainerReplacements) {
+      const config = new TrainerConfig(trainerType);
+      expect(config.getSpriteKey(false)).toBe("halloween_rival_m");
+      expect(config.getSpriteKey(true)).toBe("halloween_rival_f");
+    }
   });
 
   it("keeps equipment rewards on their own upstream schedule, not an annual giveaway", () => {

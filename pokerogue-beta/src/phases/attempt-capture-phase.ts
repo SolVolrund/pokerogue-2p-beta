@@ -42,12 +42,19 @@ export class AttemptCapturePhase extends PokemonPhase {
   private playerIndex: PlayerIndex;
   private pokeball: Phaser.GameObjects.Sprite;
   private originalY: number;
+  private readonly targetId: number | undefined;
 
   constructor(targetIndex: number, pokeballType: PokeballType, playerIndex: PlayerIndex = 0, private readonly thrower?: Pokemon) {
     super(globalScene.getEnemyBattlerIndex(targetIndex));
 
     this.pokeballType = pokeballType;
     this.playerIndex = playerIndex;
+    // Keep queued throws attached to the selected Pokemon even if field slots change.
+    this.targetId = globalScene.getEnemyField()[targetIndex]?.id;
+  }
+
+  override getPokemon(): EnemyPokemon {
+    return globalScene.getEnemyField().find(pokemon => pokemon.id === this.targetId)!;
   }
 
   start() {
@@ -58,6 +65,9 @@ export class AttemptCapturePhase extends PokemonPhase {
     if (!globalScene.canPlayerUsePokeballs(this.playerIndex, this.pokeballType) || !pokemon?.hp || !pokemon.isActive(true)) {
       return this.end();
     }
+
+    this.battlerIndex = pokemon.getBattlerIndex();
+    this.fieldIndex = pokemon.getFieldIndex();
 
     if (getGreatHauntCaptureBlock(pokemon, this.pokeballType)) {
       return this.end();

@@ -164,7 +164,7 @@ export class TurnStartPhase extends FieldPhase {
           globalScene.phaseManager.unshiftNew("EnemyMedicinePhase", pokemon.id, turnCommand.medicine);
         }
         break;
-      case Command.BALL:
+      case Command.BALL: {
         if (turnCommand.cursor === PokeballType.CLONE_BALL) {
           const targetId = turnCommand.cloneTargetId ?? globalScene.getField()[turnCommand.targets![0]]?.id;
           if (targetId !== undefined) {
@@ -172,14 +172,20 @@ export class TurnStartPhase extends FieldPhase {
           }
           break;
         }
+        const targetId = turnCommand.captureTargetId ?? globalScene.getField()[turnCommand.targets?.[0] ?? -1]?.id;
+        const targetIndex = globalScene.getEnemyField().findIndex(target => target.id === targetId && target.isActive(true));
+        if (targetIndex < 0) {
+          break;
+        }
         globalScene.phaseManager.unshiftNew(
           "AttemptCapturePhase",
-          globalScene.getFieldIndexForBattlerIndex(turnCommand.targets![0]),
+          targetIndex,
           turnCommand.cursor!,
           turnCommand.playerIndex,
           pokemon,
         ); //TODO: is the bang correct here?
         break;
+      }
       case Command.POKEMON:
         globalScene.phaseManager.unshiftNew(
           "SwitchSummonPhase",
@@ -417,7 +423,8 @@ export class TurnStartPhase extends FieldPhase {
     finalPositions: FieldPositionSnapshot,
   ): void {
     for (const [battlerIndex, turnCommand] of Object.entries(globalScene.currentBattle.turnCommands)) {
-      if (!turnCommand || turnCommand.command === Command.REPOSITION) {
+      // Throws follow the selected Pokemon, not the occupant of its battlefield position.
+      if (!turnCommand || turnCommand.command === Command.REPOSITION || turnCommand.command === Command.BALL) {
         continue;
       }
 
