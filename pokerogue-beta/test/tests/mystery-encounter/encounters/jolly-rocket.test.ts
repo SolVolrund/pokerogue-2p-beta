@@ -149,21 +149,20 @@ describe("Jolly Rocket boss", () => {
     expect(isJollyRocketAvailable()).toBe(false);
   });
 
-  it("forces the development playtest on wave 14 with gifts, even if an ordinary trainer rolls", () => {
-    expect(game.scene.gameMode.isFixedBattle(14)).toBe(false);
+  it.each([14, 16])("does not force a playtest encounter or gifts on wave %i", waveIndex => {
+    expect(game.scene.gameMode.isFixedBattle(waveIndex)).toBe(false);
     game.scene.getPlayerParty(0).push(game.scene.addPlayerPokemon(getPokemonSpecies(S.BULBASAUR), 15));
     Object.defineProperty(game.scene.arena, "biomeId", { value: BiomeId.PLAINS, configurable: true });
     game.scene.seasonalEncounters.winter.active = false;
     game.scene.seasonalEncounters.winter.gifts = 0;
     vi.spyOn(game.scene.gameMode, "isWaveTrainer").mockReturnValue(true);
-    const resolved = { waveIndex: 14 } as any;
+    const resolved = { waveIndex } as any;
     game.scene["handleNonFixedBattle"](resolved);
-    expect(resolved.battleType).toBe(BattleType.MYSTERY_ENCOUNTER);
-    expect(resolved.mysteryEncounterType).toBe(MysteryEncounterType.JOLLY_ROCKET);
-    expect(game.scene.seasonalEncounters.winter.active).toBe(true);
-    expect(game.scene.seasonalEncounters.winter.gifts).toBe(4);
-    expect(game.scene["isDebugForcedMysteryEncounterWave"](BattleType.WILD, 13)).toBe(false);
-    expect(game.scene["isDebugForcedMysteryEncounterWave"](BattleType.WILD, 20)).toBe(false);
+    expect(resolved.battleType).toBe(BattleType.TRAINER);
+    expect(resolved.mysteryEncounterType).toBeUndefined();
+    expect(game.scene.seasonalEncounters.winter.active).toBe(false);
+    expect(game.scene.seasonalEncounters.winter.gifts).toBe(0);
+    expect(game.scene["isDebugForcedMysteryEncounterWave"](BattleType.WILD, waveIndex)).toBe(false);
   });
 
   it("uses Gift Grabbers in both the encounter and Events settings", () => {

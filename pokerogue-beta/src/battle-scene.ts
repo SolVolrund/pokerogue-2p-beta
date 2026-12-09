@@ -302,10 +302,9 @@ const TWO_PLAYER_SESSION_STARTER_PREF_KEYS = [
 ] as const;
 const TWO_PLAYER_PROFILE_HANDSHAKE_BUILD = "profile-handshake-2026-06-17c";
 const TWO_PLAYER_SYNC_SETTING_TYPES = new Set<SettingType>([SettingType.GENERAL, SettingType.DISPLAY, SettingType.ITEMS]);
-// Temporary winter playtest; packaged builds keep normal encounter scheduling.
-const DEBUG_FORCED_MYSTERY_ENCOUNTERS: Partial<Record<number, MysteryEncounterType>> = import.meta.env.DEV
-  ? { 14: MysteryEncounterType.JOLLY_ROCKET, 16: MysteryEncounterType.DELIBIRDY } : {};
-const DEBUG_FORCED_MYSTERY_ENCOUNTER_BYPASS_REQUIREMENTS = true;
+// Leave empty for normal encounter scheduling.
+const DEBUG_FORCED_MYSTERY_ENCOUNTERS: Partial<Record<number, MysteryEncounterType>> = {};
+const DEBUG_FORCED_MYSTERY_ENCOUNTER_BYPASS_REQUIREMENTS = false;
 const DEBUG_FORCED_MYSTERY_ENCOUNTER_PLAYER_MONEY: number | null = null;
 const EON_FLUTE_HELPER_SOURCE_ID = "eon_flute" as const;
 type LegendaryHelperSourceId = typeof EON_FLUTE_HELPER_SOURCE_ID | AlphLegendaryHelperId;
