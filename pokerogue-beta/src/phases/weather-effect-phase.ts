@@ -1,5 +1,7 @@
 import { applyAbAttrs } from "#abilities/apply-ab-attrs";
 import { globalScene } from "#app/global-scene";
+import { CommonBattleAnim } from "#data/battle-anims";
+import { CommonAnim } from "#enums/move-anims-common";
 import type { Weather } from "#data/weather";
 import { getWeatherAnimation, getWeatherDamageMessage, getWeatherLapseMessage } from "#data/weather";
 import { BattlerTagType } from "#enums/battler-tag-type";
@@ -82,7 +84,11 @@ export class WeatherEffectPhase extends CommonAnimPhase {
     globalScene.ui.showText(getWeatherLapseMessage(this.weather.weatherType) ?? "", null, () => {
       this.applyWeatherAbilities();
 
-      super.start();
+      if (this.weather?.weatherType === WeatherType.DIAMOND_DUST) {
+        new CommonBattleAnim(CommonAnim.HAIL, this.getPokemon()).play(false, () => super.start());
+      } else {
+        super.start();
+      }
     });
   }
 

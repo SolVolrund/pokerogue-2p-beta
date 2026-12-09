@@ -7,6 +7,7 @@ import { timedEventManager } from "#app/global-event-manager";
 import { queueMultiplayerOpeningSwitches } from "#phases/check-switch-phase";
 import { globalScene } from "#app/global-scene";
 import { isHauntingSeason, SeasonalEncounterState } from "#data/seasonal-encounters";
+import { isJollySeason, JollyEncounterState } from "#data/jolly-encounters";
 import { activeOverrides } from "#app/overrides";
 import { Phase } from "#app/phase";
 import type { TwoPlayerTitleStart } from "#app/two-player-input-transport";
@@ -154,6 +155,7 @@ export class TitlePhase extends Phase {
   private finalBossPool: SpeciesId[] | undefined;
   private scheduledEncounter?: MysteryEncounterType | null;
   private hauntingSeasonActive: boolean | undefined;
+  private jollySeasonActive: boolean | undefined;
   private profileStartupAnnounceInterval: ReturnType<typeof globalThis.setInterval> | undefined;
   // TODO: Make `end` take a `GameModes` as a parameter rather than storing it on the class itself
   public gameMode: GameModes;
@@ -2100,12 +2102,14 @@ export class TitlePhase extends Phase {
     this.finalBossPool = getNewRunFinalBossPool(globalScene.getPlayerGameData(0), globalScene.twoPlayerVsMode);
     this.scheduledEncounter = getScheduledEncounterSetting(globalScene.getPlayerGameData(0).computerPartnerUnlocks);
     this.hauntingSeasonActive = isHauntingSeason();
+    this.jollySeasonActive = isJollySeason();
     const titleStart: TwoPlayerTitleStart = {
       action: "new-run",
       finalBossPool: [...this.finalBossPool],
       mysteryEncounterFrequency: this.mysteryEncounterFrequency,
       ...(this.scheduledEncounter != null ? { scheduledEncounter: this.scheduledEncounter } : {}),
       hauntingSeasonActive: this.hauntingSeasonActive,
+      jollySeasonActive: this.jollySeasonActive,
       gameMode,
       ...(gameMode === GameModes.CHALLENGE ? { challenges: this.selectedChallenges } : {}),
       partySize,
@@ -2370,6 +2374,7 @@ export class TitlePhase extends Phase {
       this.scheduledEncounter = titleStart.scheduledEncounter ?? null;
       // Missing metadata from an older host must not fall back to a guest's calendar.
       this.hauntingSeasonActive = titleStart.hauntingSeasonActive === true;
+      this.jollySeasonActive = titleStart.jollySeasonActive === true;
 
       const playerCount = titleStart.playerCount ?? 2;
       const computerPartnerPlayerIndexes = this.getTitleStartComputerPartnerPlayerIndexes(titleStart, playerCount);
@@ -2691,6 +2696,7 @@ export class TitlePhase extends Phase {
     if (!this.loaded && !globalScene.gameMode.isDaily) {
       globalScene.seasonalEncounters = new SeasonalEncounterState({
         active: this.hauntingSeasonActive ?? isHauntingSeason(),
+        winter: new JollyEncounterState({ active: this.jollySeasonActive ?? isJollySeason() }),
       });
       globalScene.mysteryEncounterSaveData.frequency =
         this.mysteryEncounterFrequency ?? getMysteryEncounterFrequencySetting();

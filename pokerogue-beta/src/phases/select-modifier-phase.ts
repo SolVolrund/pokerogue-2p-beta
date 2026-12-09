@@ -1,4 +1,6 @@
 import type { PlayerIndex } from "#app/battle-scene";
+import { getPlayerJingleBell } from "#utils/jingle-bell";
+import { modifierTypes } from "#data/data-lists";
 import { isCooldownHeldItem } from "#data/cooldown-held-items";
 import { getTradePartners, swapPlayerPokemon } from "#utils/pokemon-trade";
 import { audioManager } from "#app/global-audio-manager";
@@ -1568,7 +1570,8 @@ export class SelectModifierPhase extends BattlePhase {
 
   private getRewardSeedOffset(): number {
     const waveIndex = globalScene.currentBattle?.waveIndex ?? 0;
-    return globalScene.twoPlayerMode ? waveIndex + this.playerIndex * 10000 : waveIndex;
+    return (globalScene.twoPlayerMode ? waveIndex + this.playerIndex * 10000 : waveIndex)
+      + (this.customModifierSettings?.rewardSeedOffset ?? 0);
   }
 
   isPlayer(): boolean {
@@ -1624,6 +1627,10 @@ export class SelectModifierPhase extends BattlePhase {
     );
 
     this.tryAppendPokeblockRewardOption(options);
+    if (this.customModifierSettings?.offerJingleBell && !this.isCopy && !getPlayerJingleBell(this.playerIndex)) {
+      const type = modifierTypes.JINGLE_BELL().withIdFromFunc(modifierTypes.JINGLE_BELL);
+      options.push(new ModifierTypeOption(type, 0));
+    }
     return options;
   }
 

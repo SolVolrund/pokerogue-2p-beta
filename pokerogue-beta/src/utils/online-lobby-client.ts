@@ -126,10 +126,7 @@ export function showOnlineConnectionStatus(message: string): void {
   if (!bar) {
     bar = document.createElement("div");
     bar.id = "online-connection-status";
-    bar.style.cssText =
-      "position:fixed;bottom:0;left:0;right:0;z-index:10000;background:#302b3b;color:#fff;padding:6px 10px;font:14px sans-serif;display:flex;align-items:center;gap:12px";
     const text = document.createElement("span");
-    text.style.flex = "1";
     text.setAttribute("role", "status");
     bar.append(text);
     const leave = document.createElement("button");

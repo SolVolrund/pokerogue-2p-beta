@@ -60,6 +60,7 @@ export interface TwoPlayerTitleStart {
   mysteryEncounterFrequency?: number;
   scheduledEncounter?: MysteryEncounterType;
   hauntingSeasonActive?: boolean;
+  jollySeasonActive?: boolean;
   gameMode?: number;
   challenges?: { id: number; value: number; severity: number }[];
   partySize?: 3 | 6;
@@ -300,6 +301,7 @@ function isValidTitleStart(titleStart: unknown): titleStart is TwoPlayerTitleSta
       && data.finalBossPool.length > 0 && data.finalBossPool.length <= FINAL_BOSS_SPECIES.length
       && data.finalBossPool.every(species => FINAL_BOSS_SPECIES.includes(species))))
     && (data.hauntingSeasonActive === undefined || typeof data.hauntingSeasonActive === "boolean")
+    && (data.jollySeasonActive === undefined || typeof data.jollySeasonActive === "boolean")
     && (data.scheduledEncounter === undefined || isReservableEncounter(data.scheduledEncounter))
     && (data.mysteryEncounterFrequency === undefined
       || (Number.isInteger(data.mysteryEncounterFrequency)

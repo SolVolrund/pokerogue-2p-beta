@@ -89,6 +89,7 @@ import {
   HiddenAbilityRateBoosterModifier,
   HitHealModifier,
   IronBallModifier,
+  JingleBellModifier,
   IvScannerModifier,
   LaggingTailModifier,
   LevelIncrementBoosterModifier,
@@ -2961,6 +2962,14 @@ const modifierTypeInitObj = Object.freeze({
   GOLDEN_EGG: () => new PokemonExpBoosterModifierType("modifierType:ModifierType.GOLDEN_EGG", "golden_egg", 100),
 
   SOOTHE_BELL: () => new PokemonFriendshipBoosterModifierType("modifierType:ModifierType.SOOTHE_BELL", "soothe_bell"),
+  JINGLE_BELL: () => {
+    const type = new PokemonHeldItemModifierType(
+      "modifierType:ModifierType.JINGLE_BELL", "jingle_bell",
+      (type, args) => new JingleBellModifier(type, (args[0] as Pokemon).id),
+    );
+    type.setTier(ModifierTier.ROGUE);
+    return type;
+  },
 
   SCOPE_LENS: () =>
     new PokemonHeldItemModifierType(
@@ -3510,6 +3519,10 @@ export function regenerateModifierPoolThresholds(
 }
 
 export interface CustomModifierSettings {
+  /** Offer the seasonal held item in addition to the normal choices, if not already owned. */
+  offerJingleBell?: boolean;
+  /** Stable separation for multiple reward rounds on the same event wave. */
+  rewardSeedOffset?: number;
   /** Disable extra Alph, token and Pokeblock choices for an exclusive event reward. */
   allowBonusRewards?: boolean;
   /** If specified, will override the next X items to be the specified tier. These can upgrade with luck. */

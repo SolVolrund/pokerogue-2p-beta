@@ -76,6 +76,7 @@ const EVENT_TITLE_KEYS: Record<MysteryEncounterType, string> = {
   [MysteryEncounterType.MINING]: "mysteryEncounters/mining:title",
   [MysteryEncounterType.LIFE_IS_WONDERFUL]: "mysteryEncounters/lifeIsWonderful:title",
   [MysteryEncounterType.PALLET_EXHIBITION]: "mysteryEncounters/palletExhibition:title",
+  [MysteryEncounterType.JOLLY_ROCKET]: "mysteryEncounters/jollyRocket:title",
   [MysteryEncounterType.GAME_CORNER]: "mysteryEncounters/gameCorner:title",
 };
 

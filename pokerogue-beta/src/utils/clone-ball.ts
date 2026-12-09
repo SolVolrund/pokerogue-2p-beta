@@ -9,6 +9,7 @@ import { PokemonBattleData, PokemonSummonData } from "#data/pokemon-data";
 import { PokeballType } from "#enums/pokeball";
 import { TrainerSlot } from "#enums/trainer-slot";
 import { TrainerType } from "#enums/trainer-type";
+import { SpeciesId } from "#enums/species-id";
 import type { PlayerPokemon, Pokemon } from "#field/pokemon";
 import { PokemonHeldItemModifier } from "#modifiers/modifier";
 import { achvs } from "#system/achv";
@@ -44,7 +45,8 @@ export function getCloneBallTargets(playerIndex: PlayerIndex): Pokemon[] {
   if (!globalScene.canPlayerUsePokeballs(playerIndex, PokeballType.CLONE_BALL) || getCloneBallBattleBlockMessage()) {
     return [];
   }
-  return globalScene.getField().filter(pokemon => pokemon?.isActive(true) && !pokemon.isFainted());
+  return globalScene.getField().filter(pokemon => pokemon?.isActive(true) && !pokemon.isFainted()
+    && ![SpeciesId.MISSFIT_TOY, SpeciesId.MECHA_TYRANITAR].includes(pokemon.species.speciesId));
 }
 
 /** A copy owns all its mutable data and is never another trainer's Ace or borrowed Pokemon. */

@@ -86,6 +86,7 @@ export class LoadingScene extends SceneBase {
       .loadImage("shiny_star_small_1", "ui", "shiny_small_1.png")
       .loadImage("shiny_star_small_2", "ui", "shiny_small_2.png")
       .loadImage("shiny_badge", "items")
+      .loadImage("jingle_bell", "items")
       .loadImage("pokeblock_kit_smaller", "items")
       .loadImage("ominous_skull", "items")
       .loadImage("portent_skull", "items")

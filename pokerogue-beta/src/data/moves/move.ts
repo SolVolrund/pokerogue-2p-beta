@@ -67,7 +67,7 @@ import { SpeciesId } from "#enums/species-id";
 import { BATTLE_STATS, type BattleStat, type EffectiveStat, getStatKey, Stat } from "#enums/stat";
 import { StatusEffect } from "#enums/status-effect";
 import { SwitchType } from "#enums/switch-type";
-import { WeatherType } from "#enums/weather-type";
+import { WeatherType, weatherMatches } from "#enums/weather-type";
 import { MoveUsedEvent } from "#events/battle-scene";
 import type { EnemyPokemon, Pokemon } from "#field/pokemon";
 import {
@@ -1096,7 +1096,7 @@ export abstract class Move implements Localizable {
     const isOhko = this.hasAttr("OneHitKOAccuracyAttr");
 
     if (!isOhko) {
-      globalScene.applyModifiers(PokemonMoveAccuracyBoosterModifier, user.isPlayer(), user, moveAccuracy);
+      globalScene.applyModifiersForPokemon(PokemonMoveAccuracyBoosterModifier, user, user, moveAccuracy);
     }
 
     const weather = globalScene.arena.weather;
@@ -3302,10 +3302,7 @@ export class StealHeldItemChanceAttr extends MoveEffectAttr {
   }
 
   getTargetHeldItems(target: Pokemon): PokemonHeldItemModifier[] {
-    return globalScene.findModifiers(
-      m => m instanceof PokemonHeldItemModifier && m.pokemonId === target.id,
-      target.isPlayer(),
-    ) as PokemonHeldItemModifier[];
+    return target.getHeldItems();
   }
 
   getUserBenefitScore(_user: Pokemon, target: Pokemon, _move: Move): number {
@@ -3810,23 +3807,24 @@ export class EatBerryAttr extends MoveEffectAttr {
     }
 
     // Don't update harvest for berries preserved via Berry pouch (no item dupes lol)
-    this.eatBerry(target, undefined, !preserve.value);
+    this.eatBerry(pokemon, undefined, !preserve.value);
 
     return true;
   }
 
   getTargetHeldBerries(target: Pokemon): BerryModifier[] {
-    return globalScene.findModifiers(
-      m => m instanceof BerryModifier && (m as BerryModifier).pokemonId === target.id,
-      target.isPlayer(),
-    ) as BerryModifier[];
+    return target.getHeldItems().filter((item): item is BerryModifier => item instanceof BerryModifier);
   }
 
   reduceBerryModifier(target: Pokemon) {
     if (this.chosenBerry) {
       target.loseHeldItem(this.chosenBerry);
     }
-    globalScene.updateModifiers(target.isPlayer());
+    globalScene.updateModifiers(
+      target.isPlayer(),
+      undefined,
+      target.isPlayer() ? globalScene.getPlayerIndexForPokemon(target) : undefined,
+    );
   }
 
   /**
@@ -4140,7 +4138,7 @@ export class WeatherInstantChargeAttr extends InstantChargeAttr {
   constructor(weatherTypes: WeatherType[]) {
     super((user: Pokemon) => {
       const effectiveWeather = getEffectiveWeatherForMove(user);
-      return this.weatherTypes.includes(effectiveWeather);
+      return weatherMatches(effectiveWeather, this.weatherTypes);
     });
 
     this.weatherTypes = weatherTypes;
@@ -5493,6 +5491,7 @@ export class AntiSunlightPowerDecreaseAttr extends VariablePowerAttr {
         case WeatherType.SANDSTORM:
         case WeatherType.HAIL:
         case WeatherType.SNOW:
+        case WeatherType.DIAMOND_DUST:
         case WeatherType.FOG:
         case WeatherType.MIASMA:
         case WeatherType.HEAVY_RAIN:
@@ -6046,7 +6045,7 @@ export class ToxicAccuracyAttr extends VariableAccuracyAttr {
 export class BlizzardAccuracyAttr extends VariableAccuracyAttr {
   apply(user: Pokemon, _target: Pokemon, _move: Move, args: any[]): boolean {
     const weatherType = getEffectiveWeatherForMove(user);
-    if (weatherType === WeatherType.HAIL || weatherType === WeatherType.SNOW) {
+    if (weatherMatches(weatherType, [WeatherType.HAIL, WeatherType.SNOW])) {
       const accuracy = args[0] as NumberHolder;
       accuracy.value = -1;
       return true;
@@ -6517,6 +6516,7 @@ export class WeatherBallTypeAttr extends VariableMoveTypeAttr {
         break;
       case WeatherType.HAIL:
       case WeatherType.SNOW:
+      case WeatherType.DIAMOND_DUST:
         moveType.value = PokemonType.ICE;
         break;
       default:
@@ -6542,6 +6542,7 @@ export class WeatherBallTypeAttr extends VariableMoveTypeAttr {
         return PokemonType.ROCK;
       case WeatherType.HAIL:
       case WeatherType.SNOW:
+      case WeatherType.DIAMOND_DUST:
         return PokemonType.ICE;
       default:
         return move.type;
@@ -9734,6 +9735,7 @@ const sunnyHealRatioFunc = (user: Pokemon): number => {
     case WeatherType.SANDSTORM:
     case WeatherType.HAIL:
     case WeatherType.SNOW:
+    case WeatherType.DIAMOND_DUST:
     case WeatherType.HEAVY_RAIN:
     case WeatherType.FOG:
     case WeatherType.MIASMA:
@@ -12484,7 +12486,7 @@ export function initMoves() {
     new StatusMove(MoveId.AURORA_VEIL, PokemonType.ICE, -1, 20, -1, 0, 7)
       .condition(user => {
         const weatherType = getEffectiveWeatherForMove(user);
-        return weatherType === WeatherType.HAIL || weatherType === WeatherType.SNOW;
+        return weatherMatches(weatherType, [WeatherType.HAIL, WeatherType.SNOW]);
       }, 3)
       .attr(AddArenaTagAttr, ArenaTagType.AURORA_VEIL, 5, true)
       .target(MoveTarget.USER_SIDE),
@@ -12657,7 +12659,7 @@ export function initMoves() {
       .attr(EatBerryAttr, true)
       .attr(StatStageChangeAttr, [Stat.DEF], 2, true)
       .restriction(
-        user => globalScene.findModifiers(m => m instanceof BerryModifier, user.isPlayer()).length === 0,
+        user => !user.getHeldItems().some(item => item instanceof BerryModifier),
         "battle:moveDisabledNoBerry",
         true,
         3,

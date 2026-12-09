@@ -33,6 +33,7 @@ export type MysteryEncounterVsVariant =
   | "special-scripted";
 
 export const TRAINER_BATTLE_MYSTERY_ENCOUNTERS: readonly MysteryEncounterType[] = [
+  MysteryEncounterType.JOLLY_ROCKET,
   MysteryEncounterType.PALLET_EXHIBITION,
   MysteryEncounterType.MYSTERIOUS_CHALLENGERS,
   MysteryEncounterType.A_TRAINERS_TEST,
@@ -118,6 +119,7 @@ for (const [group, encounterTypes] of Object.entries(MYSTERY_ENCOUNTER_BATTLE_GR
 }
 
 export const VS_DISABLED_MYSTERY_ENCOUNTERS: readonly MysteryEncounterType[] = [
+  MysteryEncounterType.JOLLY_ROCKET,
   MysteryEncounterType.PALLET_EXHIBITION,
   MysteryEncounterType.GTS_MALFUNCTION,
   MysteryEncounterType.SAFARI_ZONE,
@@ -217,6 +219,7 @@ export function isMysteryEncounterAllowedInVsMode(encounterType: MysteryEncounte
 }
 
 export const TWO_PLAYER_FULL_COOP_MYSTERY_ENCOUNTER_ALLOWLIST: readonly MysteryEncounterType[] = [
+  MysteryEncounterType.JOLLY_ROCKET,
   MysteryEncounterType.TYING_THE_KNOT,
   MysteryEncounterType.FIELD_TRIP,
   MysteryEncounterType.PALLET_EXHIBITION,
@@ -267,6 +270,7 @@ export const TWO_PLAYER_FULL_COOP_MYSTERY_ENCOUNTER_ALLOWLIST: readonly MysteryE
 ];
 
 export const THREE_PLAYER_FULL_COOP_MYSTERY_ENCOUNTER_ALLOWLIST: readonly MysteryEncounterType[] = [
+  MysteryEncounterType.JOLLY_ROCKET,
   MysteryEncounterType.TYING_THE_KNOT,
   MysteryEncounterType.FIELD_TRIP,
   MysteryEncounterType.PALLET_EXHIBITION,
@@ -325,6 +329,7 @@ export const TWO_PLAYER_VS_MYSTERY_ENCOUNTER_ALLOWLIST: readonly MysteryEncounte
 
 const LIMITED_PARTY_TRAINER_CAP_EXEMPTIONS: readonly MysteryEncounterType[] = [
   MysteryEncounterType.THE_EXPERT_POKEMON_BREEDER,
+  MysteryEncounterType.JOLLY_ROCKET,
 ];
 
 export function getMysteryEncounterCompatibilityMode(

@@ -225,6 +225,9 @@ export class Trainer extends Phaser.GameObjects.Container {
   private partnerConfig2: TrainerConfig | undefined;
   public originalIndexes: { [key: number]: number } = {};
   public haunted = false;
+  public jolly = false;
+  public jollyRocket = false;
+  private readonly jollySprites: Phaser.GameObjects.Sprite[] = [];
   /** Remaining single-use items, keyed by trainer owner (not by active battler). */
   public medicineBags: Partial<Record<TrainerSlot, string[]>> = {};
   private readonly trainerSprites: Phaser.GameObjects.Sprite[] = [];
@@ -723,6 +726,7 @@ export class Trainer extends Phaser.GameObjects.Container {
           : TrainerSlot.TRAINER;
     const config = this.getConfigForTrainerSlot(trainerSlot);
     const variant = this.getVariantForTrainerSlot(trainerSlot);
+    if (this.jollyRocket) return variant === TrainerVariant.FEMALE ? "rocket_grunt_f_jolly" : "rocket_grunt_m_jolly";
     return config.getSpriteKey(variant === TrainerVariant.FEMALE, this.isDouble());
   }
 
@@ -734,6 +738,7 @@ export class Trainer extends Phaser.GameObjects.Container {
    */
   getName(trainerSlot: TrainerSlot = TrainerSlot.NONE, includeTitle = false): string {
     const name = this.getUnhauntedName(trainerSlot, includeTitle);
+    if (this.jolly) return i18next.t("battle:jollyTrainerName", { name });
     return this.haunted ? i18next.t("battle:hauntedTrainerName", { name }) : name;
   }
 
@@ -866,6 +871,7 @@ export class Trainer extends Phaser.GameObjects.Container {
   }
 
   getEncounterMessages(): string[] {
+    if (this.jollyRocket) return [i18next.t("dialogue:jollyRocketGrunt.encounter.1")];
     return this.variant
       ? (this.variant === TrainerVariant.DOUBLE
           ? this.config.doubleEncounterMessages
@@ -874,6 +880,10 @@ export class Trainer extends Phaser.GameObjects.Container {
   }
 
   getVictoryMessages(): string[] {
+    if ([TrainerType.JOLLY_JESSIE, TrainerType.JOLLY_JAMES, TrainerType.JOLLY_MEOWTH].includes(this.config.trainerType)) {
+      return [i18next.t("mysteryEncounters/jollyRocket:victory")];
+    }
+    if (this.jollyRocket) return [i18next.t("dialogue:jollyRocketGrunt.victory.1")];
     return this.variant
       ? (this.variant === TrainerVariant.DOUBLE ? this.config.doubleVictoryMessages : this.config.femaleVictoryMessages)
           || this.config.victoryMessages
@@ -1564,6 +1574,7 @@ export class Trainer extends Phaser.GameObjects.Container {
 
   getPartyMemberModifierChanceMultiplier(index: number): number {
     const enemyPokemon = globalScene.currentBattle.enemyParty[index];
+    if (enemyPokemon?.species.speciesId === SpeciesId.MISSFIT_TOY) return 0.5625;
     const config = this.limitedPartyMemberSlots?.[index]?.config
       ?? this.getConfigForTrainerSlot(enemyPokemon?.trainerSlot ?? TrainerSlot.TRAINER);
     const partyIndex = this.originalIndexes[index] ?? index;
@@ -1632,6 +1643,9 @@ export class Trainer extends Phaser.GameObjects.Container {
       if (this.haunted) {
         loadHauntingSpirit();
       }
+      if (this.jolly && !globalScene.textures.exists("jolly_gifts")) {
+        globalScene.load.image("jolly_gifts", "images/trainer/jolly_gifts.png");
+      }
       globalScene.load.once(Phaser.Loader.Events.COMPLETE, () => {
         const originalWarn = console.warn;
         console.warn = () => {};
@@ -1667,6 +1681,7 @@ export class Trainer extends Phaser.GameObjects.Container {
 
   /** Keep decorations behind the trainer bodies, including individually shown dialogue partners. */
   syncHauntedSprites(): void {
+    this.syncJollySprites();
     if (!this.haunted) {
       this.hauntedSprites.splice(0).forEach(sprite => sprite.destroy());
       return;
@@ -1692,6 +1707,26 @@ export class Trainer extends Phaser.GameObjects.Container {
       spirit.setFlip(trainerSprite.flipX, trainerSprite.flipY);
       spirit.setAlpha(trainerSprite.alpha);
       spirit.setVisible(trainerSprite.visible);
+    });
+  }
+
+  private syncJollySprites(): void {
+    if (!this.jolly || this.haunted) {
+      this.jollySprites.splice(0).forEach(sprite => sprite.destroy());
+      return;
+    }
+    if (!globalScene.textures.exists("jolly_gifts")) return;
+    this.trainerSprites.forEach((body, index) => {
+      let gifts = this.jollySprites[index];
+      if (!gifts) {
+        gifts = globalScene.addFieldSprite(0, 0, "jolly_gifts");
+        gifts.setOrigin(0.5, 1).setName("jolly_gifts");
+        gifts.setPipeline(globalScene.spritePipeline, { tone: [0, 0, 0, 0], hasShadow: false });
+        this.addAt(gifts, index);
+        this.jollySprites.push(gifts);
+      }
+      gifts.setPosition(body.x, body.y).setScale(body.scaleX, body.scaleY);
+      gifts.setFlip(body.flipX, body.flipY).setAlpha(body.alpha).setVisible(body.visible);
     });
   }
 

@@ -99,6 +99,8 @@ export class Battle {
   public playerParticipantIds: Set<number> = new Set<number>();
   public battleScore = 0;
   public postBattleLoot: PokemonHeldItemModifier[] = [];
+  public giftGiverCheckedOwners = new Set<PlayerIndex>();
+  public giftGiverRewardOwners = new Set<PlayerIndex>();
   public escapeAttempts = 0;
   /**
    * A tracker of the last {@linkcode MoveId} successfully used this battle.
@@ -129,6 +131,8 @@ export class Battle {
   /** If the current battle is a Mystery Encounter, this will always be defined */
   public mysteryEncounter?: MysteryEncounter | undefined;
   public playerFieldOwners: PlayerIndex[] | undefined;
+  /** Distinguishes a completed scripted battle from an event that only offered choices. */
+  public mysteryEncounterBattleStarted = false;
   /** A temporary doubles field controlled by one mystery-encounter participant. */
   public mysteryEncounterSoloPlayerIndex: PlayerIndex | undefined;
   public mysteryEncounterBattlerCount?: number | undefined;

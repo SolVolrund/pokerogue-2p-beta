@@ -2937,6 +2937,7 @@ export class GameData {
   }
 
   setPokemonSeen(pokemon: Pokemon, incrementCount = true, trainer = false): void {
+    if ([SpeciesId.MISSFIT_TOY, SpeciesId.MECHA_TYRANITAR].includes(pokemon.species.speciesId)) return;
     if (pokemon.isBioInstabilityEevee() || isRevealedPenPalMew(pokemon)) {
       return;
     }

@@ -356,4 +356,7 @@ export enum TrainerType {
   TOWER_NOT,
   TOWER_BLAKE,
   ASH_KETCHUM,
+  JOLLY_JESSIE,
+  JOLLY_JAMES,
+  JOLLY_MEOWTH,
 }

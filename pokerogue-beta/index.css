@@ -34,6 +34,51 @@ body {
   }
 }
 
+#online-connection-status {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10000;
+  background: #302b3b;
+  color: #fff;
+  padding: 6px 10px;
+  font: 14px sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#online-connection-status > [role="status"] {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#online-connection-status > button {
+  flex-shrink: 0;
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+  #online-connection-status {
+    top: 0;
+    bottom: auto;
+    padding: calc(3px + env(safe-area-inset-top))
+      calc(8px + env(safe-area-inset-right)) 3px
+      calc(8px + env(safe-area-inset-left));
+    font-size: 11px;
+    line-height: 1.25;
+    gap: 8px;
+  }
+
+  #online-connection-status > button {
+    min-height: 32px;
+    padding: 4px 8px;
+    font: inherit;
+    white-space: nowrap;
+  }
+}
+
 #app {
   display: flex;
   justify-content: center;
@@ -191,10 +236,10 @@ input:-internal-autofill-selected {
   display: none;
 }
 
-/* Show #apadStats in battle, shop and the bag's column selector */
+/* Show #apadStats in battle, shop, Summary and the bag's column selector */
 #touchControls:not([data-ui-mode="COMMAND"]):not([data-ui-mode="FIGHT"]):not(
     [data-ui-mode="BALL"]
-  ):not([data-ui-mode="TARGET_SELECT"]):not([data-ui-mode="MODIFIER_SELECT"]):not([data-ui-mode="BAG"])
+  ):not([data-ui-mode="TARGET_SELECT"]):not([data-ui-mode="MODIFIER_SELECT"]):not([data-ui-mode="BAG"]):not([data-ui-mode="SUMMARY"])
   #apadStats {
   display: none;
 }

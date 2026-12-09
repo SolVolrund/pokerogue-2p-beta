@@ -35,7 +35,7 @@ import { SpeciesId } from "#enums/species-id";
 import { isFinalBossCompatible, normalizeFinalBossPool } from "#utils/final-boss-settings";
 import { TimeOfDay } from "#enums/time-of-day";
 import { TrainerType } from "#enums/trainer-type";
-import { WeatherType } from "#enums/weather-type";
+import { WeatherType, weatherMatches } from "#enums/weather-type";
 import {
   type ArenaEventMap,
   ArenaTagAddedEvent,
@@ -472,7 +472,7 @@ export class Arena {
 
     if (user != null) {
       weatherDuration.value = 5;
-      globalScene.applyModifier(FieldEffectModifier, user.isPlayer(), user, weatherDuration);
+      globalScene.applyModifierForPokemon(FieldEffectModifier, user, user, weatherDuration);
     }
 
     if (weather === WeatherType.NONE) {
@@ -488,6 +488,9 @@ export class Arena {
       );
 
       globalScene.phaseManager.unshiftNew("CommonAnimPhase", undefined, undefined, getWeatherAnimation(weather));
+      if (weather === WeatherType.DIAMOND_DUST) {
+        globalScene.phaseManager.unshiftNew("CommonAnimPhase", undefined, undefined, CommonAnim.HAIL);
+      }
       if (!quiet) {
         globalScene.phaseManager.queueMessage(getWeatherStartMessage(weather)!); // TODO: is this bang correct?
       }
@@ -498,7 +501,7 @@ export class Arena {
       pokemon.findAndRemoveTags(
         tag =>
           "weatherTypes" in tag
-          && !(tag.weatherTypes as WeatherType[]).find(w => w === weather)
+          && !weatherMatches(weather, tag.weatherTypes as WeatherType[])
           && !hasBoosterEnergySustainedHighestStatTag(pokemon, tag.tagType),
       );
       applyAbAttrs("PostWeatherChangeAbAttr", { pokemon, weather });
@@ -598,7 +601,7 @@ export class Arena {
 
     if (user != null) {
       terrainDuration.value = 5;
-      globalScene.applyModifier(FieldEffectModifier, user.isPlayer(), user, terrainDuration);
+      globalScene.applyModifierForPokemon(FieldEffectModifier, user, user, terrainDuration);
     }
 
     if (terrain === TerrainType.NONE) {

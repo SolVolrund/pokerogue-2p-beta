@@ -470,6 +470,7 @@ export class MysteryEncounterBattlePhase extends Phase {
   start() {
     super.start();
 
+    globalScene.currentBattle.mysteryEncounterBattleStarted = true;
     this.doMysteryEncounterBattle();
   }
 
@@ -821,6 +822,19 @@ export class PostMysteryEncounterPhase extends Phase {
   continueEncounter() {
     const endPhase = () => {
       const finishedSoloTrial = globalScene.currentBattle.mysteryEncounterSoloPlayerIndex !== undefined;
+      if (globalScene.currentBattle.mysteryEncounterBattleStarted) {
+        // Resolve identities before clearing compacted lanes; queued slot-based recalls can target another owner later.
+        const outgoingPokemon = new Set([
+          ...globalScene.getActivePlayerIndexes().flatMap(owner => globalScene.getPlayerParty(owner)),
+          ...globalScene.getEonFluteGuests(),
+        ]);
+        for (const pokemon of outgoingPokemon) {
+          if (globalScene.field.getIndex(pokemon) !== -1) {
+            pokemon.leaveField(true, true, false);
+          }
+        }
+        globalScene.updateFieldScale();
+      }
       globalScene.clearMysteryEncounterBattlePlayerFieldOwners();
 
       if (finishedSoloTrial && globalScene.queueVsModeVictoryIfDecided()) {

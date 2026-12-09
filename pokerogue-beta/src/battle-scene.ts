@@ -1,4 +1,5 @@
 import { applyAbAttrs } from "#abilities/apply-ab-attrs";
+import { getJingleBellEncounterWeight } from "#utils/jingle-bell";
 import { Animation } from "#app/animations";
 import { Battle } from "#app/battle";
 import { createHordeBattleState, getHordeChanceDenominator, HORDE_ENEMY_SPRITE_OFFSETS, HORDE_MIN_WAVE } from "#data/horde-battle";
@@ -180,6 +181,7 @@ import { initGameSpeed } from "#system/game-speed";
 import type { PokemonData } from "#system/pokemon-data";
 import { MusicPreference, Setting, SettingType, setSetting } from "#system/settings";
 import { getMysteryEncounterEventSettings, isMysteryEncounterEnabledBySettings } from "#system/settings-events";
+import { isJollyRocketAvailable } from "#mystery-encounters/jolly-rocket-encounter";
 import { getFinalBossSettings } from "#system/settings-bosses";
 import { FINAL_BOSS_SPECIES } from "#utils/final-boss-settings";
 import type { Voucher } from "#system/voucher";
@@ -300,9 +302,10 @@ const TWO_PLAYER_SESSION_STARTER_PREF_KEYS = [
 ] as const;
 const TWO_PLAYER_PROFILE_HANDSHAKE_BUILD = "profile-handshake-2026-06-17c";
 const TWO_PLAYER_SYNC_SETTING_TYPES = new Set<SettingType>([SettingType.GENERAL, SettingType.DISPLAY, SettingType.ITEMS]);
-const DEBUG_FORCED_MYSTERY_ENCOUNTER_WAVE: number | null = null;
-const DEBUG_FORCED_MYSTERY_ENCOUNTER_TYPE: MysteryEncounterType | null = null;
-const DEBUG_FORCED_MYSTERY_ENCOUNTER_BYPASS_REQUIREMENTS = false;
+// Temporary winter playtest; packaged builds keep normal encounter scheduling.
+const DEBUG_FORCED_MYSTERY_ENCOUNTERS: Partial<Record<number, MysteryEncounterType>> = import.meta.env.DEV
+  ? { 14: MysteryEncounterType.JOLLY_ROCKET, 16: MysteryEncounterType.DELIBIRDY } : {};
+const DEBUG_FORCED_MYSTERY_ENCOUNTER_BYPASS_REQUIREMENTS = true;
 const DEBUG_FORCED_MYSTERY_ENCOUNTER_PLAYER_MONEY: number | null = null;
 const EON_FLUTE_HELPER_SOURCE_ID = "eon_flute" as const;
 type LegendaryHelperSourceId = typeof EON_FLUTE_HELPER_SOURCE_ID | AlphLegendaryHelperId;
@@ -850,6 +853,10 @@ export class BattleScene extends SceneBase {
   }
 
   loadPokemonAtlas(key: string, atlasPath: string, experimental?: boolean) {
+    if (atlasPath.startsWith("missfit-toy/") || atlasPath.startsWith("rocket-mecha/")) {
+      this.load.atlas(key, `images/events/${atlasPath}.png`, `images/events/${atlasPath}.json`);
+      return;
+    }
     if (experimental === undefined) {
       experimental = this.experimentalSprites;
     }
@@ -872,6 +879,7 @@ export class BattleScene extends SceneBase {
    * Called by Phaser on new game start.
    */
   public async preload(): Promise<void> {
+    this.load.image("gift_given", "images/items/gift_given.png");
     this.load.image("alph_wall", "images/ui/alph/alph_wall.png");
     [...ALPH_TILE_CHARACTERS, ...ALPH_INFINITE_TILE_CHARACTERS].forEach(character => {
       this.load.image(getAlphTileTextureKey(character), `images/ui/alph/tile_${character}.png`);
@@ -2139,6 +2147,8 @@ export class BattleScene extends SceneBase {
       finalBossPool: [...this.finalBossPool],
       playerDecisionTieBreakPriorities: { ...this.playerDecisionTieBreakPriorities },
       hauntedTrainer: this.currentBattle?.trainer?.haunted ?? false,
+      jollyTrainer: this.currentBattle?.trainer?.jolly ?? false,
+      jollyRocket: this.currentBattle?.trainer?.jollyRocket ?? false,
       trainerMedicineBags: this.currentBattle?.trainer?.medicineBags,
       greatHaunt: this.currentBattle?.greatHauntState,
       horde: this.currentBattle?.horde,
@@ -2285,6 +2295,7 @@ export class BattleScene extends SceneBase {
       gender: pokemon.gender,
       shiny: pokemon.shiny,
       haunted: pokemon.isHaunted(),
+      jolly: pokemon.jolly,
       variant: pokemon.variant,
       isActive: pokemon.isActive(),
       switchOutStatus: pokemon.switchOutStatus,
@@ -4354,6 +4365,10 @@ export class BattleScene extends SceneBase {
         : (activeOverrides.BATTLE_TYPE_OVERRIDE
           ?? (this.gameMode.isWaveTrainer(waveIndex) ? BattleType.TRAINER : BattleType.WILD));
 
+    if (this.isDebugForcedMysteryEncounterWave(BattleType.WILD, waveIndex)) {
+      resolved.battleType = BattleType.WILD;
+    }
+
     // Check for mystery encounter
     // Can only occur in place of a standard (non-boss) wild battle, waves 10-180
     // NB: battle type checks are offloaded to `isWaveMysteryEncounter`
@@ -4385,7 +4400,8 @@ export class BattleScene extends SceneBase {
     }
 
     const haunted = forcedHaunting || (!shouldSpawnMollyHaleCrystalEncounter && this.rollHauntingEncounter(waveIndex));
-    if (haunted) {
+    const jolly = !haunted && !shouldSpawnMollyHaleCrystalEncounter && this.rollJollyEncounter(waveIndex);
+    if (haunted || jolly) {
       resolved.battleType = BattleType.TRAINER;
     }
 
@@ -4395,13 +4411,17 @@ export class BattleScene extends SceneBase {
 
     const trainer = shouldSpawnMollyHaleCrystalEncounter
       ? this.generateMollyHaleCrystalEncounterTrainer()
-      : this.generateNewBattleTrainer(waveIndex);
+      : jolly && !this.seasonalEncounters.winter.resolved
+        ? this.generateNewBattleTrainer(waveIndex, TrainerType.ROCKET_GRUNT)
+        : this.generateNewBattleTrainer(waveIndex);
     trainer.haunted = haunted;
+    trainer.jolly = jolly;
+    trainer.jollyRocket = jolly && !this.seasonalEncounters.winter.resolved;
     this.field.add(trainer);
     resolved.trainer = trainer;
   }
 
-  private rollHauntingEncounter(waveIndex: number): boolean {
+  private isSeasonalEncounterEligible(waveIndex: number): boolean {
     if (
       !this.gameMode.hasTrainers
       || this.gameMode.isDaily
@@ -4418,6 +4438,20 @@ export class BattleScene extends SceneBase {
     ) {
       return false;
     }
+    return true;
+  }
+
+  private rollJollyEncounter(waveIndex: number): boolean {
+    if (!this.isSeasonalEncounterEligible(waveIndex)) return false;
+    let jolly = false;
+    this.executeWithSeedOffset(() => {
+      jolly = this.seasonalEncounters.winter.roll(waveIndex, () => randSeedInt(100));
+    }, waveIndex * 3000 + 211);
+    return jolly;
+  }
+
+  private rollHauntingEncounter(waveIndex: number): boolean {
+    if (!this.isSeasonalEncounterEligible(waveIndex)) return false;
     let haunted = false;
     this.executeWithSeedOffset(
       () => {
@@ -4609,6 +4643,7 @@ export class BattleScene extends SceneBase {
     /** Whether to reset and recall pokemon */
     const resetArenaState =
       isNewBiome
+      || lastBattle.mysteryEncounterBattleStarted
       || [BattleType.TRAINER, BattleType.MYSTERY_ENCOUNTER].includes(this.currentBattle.battleType)
       || this.currentBattle.isClassicFinalBoss;
 
@@ -4657,7 +4692,7 @@ export class BattleScene extends SceneBase {
         }
       });
 
-      for (const pokemon of this.getPlayerParty()) {
+      for (const pokemon of this.getActivePlayerIndexes().flatMap(owner => this.getPlayerParty(owner))) {
         pokemon.resetBattleAndWaveData();
         pokemon.resetTera();
         applyAbAttrs("PostBattleInitAbAttr", { pokemon });
@@ -4676,7 +4711,7 @@ export class BattleScene extends SceneBase {
       }
     }
 
-    for (const pokemon of this.getPlayerParty()) {
+    for (const pokemon of this.getActivePlayerIndexes().flatMap(owner => this.getPlayerParty(owner))) {
       this.triggerPokemonFormChange(pokemon, SpeciesFormChangeTimeOfDayTrigger);
     }
 
@@ -7489,6 +7524,11 @@ export class BattleScene extends SceneBase {
     battleType: BattleType,
     waveIndex: number,
   ): MysteryEncounterType | undefined {
+    if (this.isDebugForcedMysteryEncounterWave(battleType, waveIndex)) {
+      const encounterType = DEBUG_FORCED_MYSTERY_ENCOUNTERS[waveIndex]!;
+      this.seedDebugForcedMysteryEncounterState(encounterType);
+      return encounterType;
+    }
     const overrideEncounterType = activeOverrides.MYSTERY_ENCOUNTER_OVERRIDE;
     if (
       overrideEncounterType != null
@@ -7519,6 +7559,11 @@ export class BattleScene extends SceneBase {
     }
     if (this.isScheduledDejaVuMysteryEncounterWave(battleType, waveIndex)) {
       return MysteryEncounterType.DEJA_VU;
+    }
+    if (isJollyRocketAvailable() && this.isMysteryEncounterValidForWave(battleType, waveIndex)
+      && this.isMysteryEncounterEnabled(MysteryEncounterType.JOLLY_ROCKET)
+      && this.isMysteryEncounterAllowedInMultiplayer(MysteryEncounterType.JOLLY_ROCKET)) {
+      return MysteryEncounterType.JOLLY_ROCKET;
     }
     const type = this.mysteryEncounterSaveData.scheduledEncounter;
     if (type == null || waveIndex < FIRST_RESERVED_ENCOUNTER_WAVE
@@ -7609,27 +7654,32 @@ export class BattleScene extends SceneBase {
   }
 
   private isDebugForcedMysteryEncounterWave(battleType: BattleType, waveIndex: number): boolean {
+    const encounterType = DEBUG_FORCED_MYSTERY_ENCOUNTERS[waveIndex];
     return (
-      DEBUG_FORCED_MYSTERY_ENCOUNTER_WAVE != null
-      && DEBUG_FORCED_MYSTERY_ENCOUNTER_TYPE != null
-      && waveIndex === DEBUG_FORCED_MYSTERY_ENCOUNTER_WAVE
+      encounterType != null
       && this.gameMode.hasMysteryEncounters
       && battleType === BattleType.WILD
       && !this.gameMode.isBoss(waveIndex)
       && !this.gameMode.isFixedBattle(waveIndex)
       && !this.gameMode.isWaveFinal(waveIndex)
       && this.isMysteryEncounterEnabled(
-        DEBUG_FORCED_MYSTERY_ENCOUNTER_TYPE,
+        encounterType,
         DEBUG_FORCED_MYSTERY_ENCOUNTER_BYPASS_REQUIREMENTS,
       )
       && !this.mysteryEncounterSaveData.encounteredEvents.some(
-        event => event.type === DEBUG_FORCED_MYSTERY_ENCOUNTER_TYPE,
+        event => event.type === encounterType,
       )
       && this.getActivePlayerIndexes().every(playerIndex => this.getPokemonAllowedInBattle(playerIndex).length > 0)
     );
   }
 
-  private seedDebugForcedMysteryEncounterPlayerMoney(): void {
+  private seedDebugForcedMysteryEncounterState(encounterType: MysteryEncounterType): void {
+    if (encounterType === MysteryEncounterType.JOLLY_ROCKET) {
+      const winter = this.seasonalEncounters.winter;
+      winter.active = true;
+      winter.resolved = false;
+      winter.gifts = 4;
+    }
     if (DEBUG_FORCED_MYSTERY_ENCOUNTER_PLAYER_MONEY == null) {
       return;
     }
@@ -7752,16 +7802,14 @@ export class BattleScene extends SceneBase {
       }
     }
 
-    const forcedDebugEncounter =
-      DEBUG_FORCED_MYSTERY_ENCOUNTER_TYPE == null
-        ? undefined
-        : allMysteryEncounters[DEBUG_FORCED_MYSTERY_ENCOUNTER_TYPE];
+    const forcedDebugType = DEBUG_FORCED_MYSTERY_ENCOUNTERS[waveIndex];
+    const forcedDebugEncounter = forcedDebugType == null ? undefined : allMysteryEncounters[forcedDebugType];
     if (
       forcedDebugEncounter
       && this.isDebugForcedMysteryEncounterWave(BattleType.WILD, waveIndex)
       && (DEBUG_FORCED_MYSTERY_ENCOUNTER_BYPASS_REQUIREMENTS || forcedDebugEncounter.meetsRequirements(waveIndex))
     ) {
-      this.seedDebugForcedMysteryEncounterPlayerMoney();
+      this.seedDebugForcedMysteryEncounterState(forcedDebugEncounter.encounterType);
       return forcedDebugEncounter.encounterType;
     }
 
@@ -7842,7 +7890,7 @@ export class BattleScene extends SceneBase {
           const cap = encounterCandidate.maxAllowedEncounters;
           return cap <= 0 || this.mysteryEncounterSaveData.encounteredEvents.filter(e => e.type === encounterType).length < cap;
         })
-        .map(m => allMysteryEncounters[m]);
+        .flatMap(m => Array.from({ length: getJingleBellEncounterWeight(m) }, () => allMysteryEncounters[m]));
       // Decrement tier
       if (tier === MysteryEncounterTier.ROGUE) {
         tier = MysteryEncounterTier.ULTRA;

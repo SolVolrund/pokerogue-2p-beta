@@ -9,6 +9,7 @@ import { canUsePrivateRewards } from "#phases/private-reward-phase";
 import { restoreBattleRemovedHeldItems } from "#utils/battle-held-items";
 import { advancePenPalDelivery } from "#utils/pen-pal";
 import { queuePenPalReveals } from "#utils/pen-pal-identity";
+import { queueGiftGiverRewards } from "#utils/gift-giver";
 
 export class BattleEndPhase extends BattlePhase {
   public readonly phaseName = "BattleEndPhase";
@@ -37,6 +38,9 @@ export class BattleEndPhase extends BattlePhase {
     }
 
     globalScene.gameData.gameStats.battles++;
+    if (globalScene.currentBattle.trainer?.jolly && globalScene.arena.weatherType === WeatherType.DIAMOND_DUST) {
+      globalScene.arena.trySetWeather(WeatherType.NONE);
+    }
     if (
       globalScene.gameMode.isEndless
       && globalScene.currentBattle.waveIndex + 1 > globalScene.gameData.gameStats.highestEndlessWave
@@ -158,6 +162,7 @@ export class BattleEndPhase extends BattlePhase {
       }
     }
     if (!phaseManager.hasPhaseOfType("GameOverPhase")) {
+      queueGiftGiverRewards();
       queuePenPalReveals();
     }
     this.end();

@@ -46,7 +46,7 @@ describe("Pen-pal delivery data", () => {
   });
 
   it("measures each category delay in victories", () => {
-    expect(PEN_PAL_DELIVERY_VICTORIES).toEqual({ berry: 4, vitamin: 12, equipment: 20, premium: 28 });
+    expect(PEN_PAL_DELIVERY_VICTORIES).toEqual({ berry: 4, vitamin: 12, equipment: 16, premium: 20 });
   });
 });
 
@@ -358,7 +358,7 @@ describe("Pen-pal delivery engine", () => {
   });
 
   it("uses the current display name and student in the localized delivery message", async () => {
-    const letter = await letterWith({ category: "premium", typeId: "LEFTOVERS", victories: 27 });
+    const letter = await letterWith({ category: "premium", typeId: "LEFTOVERS", victories: 19 });
     vi.spyOn(pokemon, "getNameToRender").mockReturnValue("New Nickname");
     const message = vi.spyOn(game.scene.phaseManager, "queueMessage");
     advancePenPalDelivery(letter);
@@ -366,10 +366,10 @@ describe("Pen-pal delivery engine", () => {
   });
 
   it("retains the ready choice when insertion fails", async () => {
-    const letter = await letterWith({ category: "premium", typeId: "LEFTOVERS", victories: 27 });
+    const letter = await letterWith({ category: "premium", typeId: "LEFTOVERS", victories: 19 });
     vi.spyOn(game.scene, "addModifier").mockReturnValue(false);
     advancePenPalDelivery(letter);
-    expect(letter.delivery).toEqual({ category: "premium", typeId: "LEFTOVERS", victories: 28 });
+    expect(letter.delivery).toEqual({ category: "premium", typeId: "LEFTOVERS", victories: 20 });
     expect(delivered()).toHaveLength(0);
   });
 

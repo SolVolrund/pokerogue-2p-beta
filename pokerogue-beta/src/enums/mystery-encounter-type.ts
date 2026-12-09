@@ -46,4 +46,5 @@ export enum MysteryEncounterType {
   SPOOKY_INVITATION,
   PALLET_EXHIBITION,
   TYING_THE_KNOT,
+  JOLLY_ROCKET,
 }

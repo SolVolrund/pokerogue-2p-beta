@@ -274,6 +274,8 @@ export abstract class PokemonSpeciesForm {
   // TODO: this is primarily used for preventing certain pokemon from generating on trainers, rename?
   public isCatchable(): boolean {
     const blockedSpecies = [
+      SpeciesId.MISSFIT_TOY,
+      SpeciesId.MECHA_TYRANITAR,
       SpeciesId.MEW,
       SpeciesId.CELEBI,
       SpeciesId.JIRACHI,
@@ -432,6 +434,12 @@ export abstract class PokemonSpeciesForm {
 
   /** Compute the sprite ID of the pokemon form. */
   getSpriteId(female: boolean, formIndex?: number, shiny?: boolean, variant = 0, back = false): string {
+    if (this.speciesId === SpeciesId.MECHA_TYRANITAR) {
+      return `rocket-mecha__mecha${shiny ? "-shiny" : ""}`;
+    }
+    if (this.speciesId === SpeciesId.MISSFIT_TOY) {
+      return `missfit-toy__${(formIndex ?? this.formIndex) === 1 ? "broken-toy" : "factory-new"}${back ? "-back" : ""}${shiny ? "-shiny" : ""}`;
+    }
     const baseSpriteKey = this.getBaseSpriteKey(female, formIndex);
 
     let config = variantData;
@@ -477,6 +485,8 @@ export abstract class PokemonSpeciesForm {
   }
 
   getIconAtlasKey(formIndex?: number, shiny?: boolean, variant?: number): string {
+    if (this.speciesId === SpeciesId.MECHA_TYRANITAR) return getPokemonSpecies(SpeciesId.TYRANITAR).getIconAtlasKey();
+    if (this.speciesId === SpeciesId.MISSFIT_TOY) return getPokemonSpecies(SpeciesId.KLANG).getIconAtlasKey();
     const bioForm = getBioInstabilityForm(this.speciesId, this.getFormSpriteKey(formIndex) ?? "");
     if (bioForm) {
       return getPokemonSpecies(bioForm.species).getIconAtlasKey(0, shiny, 0);
@@ -493,6 +503,8 @@ export abstract class PokemonSpeciesForm {
   }
 
   getIconId(female: boolean, formIndex?: number, shiny?: boolean, variant?: number): string {
+    if (this.speciesId === SpeciesId.MECHA_TYRANITAR) return getPokemonSpecies(SpeciesId.TYRANITAR).getIconId(false);
+    if (this.speciesId === SpeciesId.MISSFIT_TOY) return getPokemonSpecies(SpeciesId.KLANG).getIconId(false);
     const bioForm = getBioInstabilityForm(this.speciesId, this.getFormSpriteKey(formIndex) ?? "");
     if (bioForm) {
       return getPokemonSpecies(bioForm.species).getIconId(female, 0, shiny, 0);
@@ -585,11 +597,13 @@ export abstract class PokemonSpeciesForm {
   }
 
   getCryKey(formIndex?: number): string {
+    if (this.speciesId === SpeciesId.MECHA_TYRANITAR) return getPokemonSpecies(SpeciesId.KLINKLANG).getCryKey();
+    if (this.speciesId === SpeciesId.MISSFIT_TOY) return getPokemonSpecies(SpeciesId.KLANG).getCryKey();
     const bioForm = getBioInstabilityForm(this.speciesId, this.getFormSpriteKey(formIndex) ?? "");
     if (bioForm) {
       return getPokemonSpecies(bioForm.species).getCryKey(0);
     }
-    let speciesId = this.speciesId;
+    let speciesId: SpeciesId = this.speciesId;
 
     const override = timedEventManager.getEventPokemonSpriteReplacement(this.speciesId, formIndex);
     if (override) {

@@ -15,7 +15,7 @@ export class NextEncounterPhase extends EncounterPhase {
     // Reset all player transient wave data/intel before starting a new wild encounter.
     // We exclusively reset wave data here as wild waves are considered one continuous "battle"
     // for lack of an arena transition.
-    for (const pokemon of globalScene.getPlayerParty()) {
+    for (const pokemon of globalScene.getActivePlayerIndexes().flatMap(owner => globalScene.getPlayerParty(owner))) {
       if (pokemon) {
         pokemon.resetWaveData();
       }

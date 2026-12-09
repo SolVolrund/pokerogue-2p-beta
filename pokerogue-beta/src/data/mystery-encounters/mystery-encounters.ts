@@ -27,6 +27,7 @@ import { ItIsDangerousToGoAloneEncounter } from "#mystery-encounters/it-is-dange
 import { LegendaryConflictEncounter } from "#mystery-encounters/legendary-conflict-encounter";
 import { LifeIsWonderfulEncounter } from "#mystery-encounters/life-is-wonderful-encounter";
 import { PalletExhibitionEncounter } from "#mystery-encounters/pallet-exhibition-encounter";
+import { JollyRocketEncounter } from "#mystery-encounters/jolly-rocket-encounter";
 import { LostAtSeaEncounter } from "#mystery-encounters/lost-at-sea-encounter";
 import { MiningEncounter } from "#mystery-encounters/mining-encounter";
 import { MysteriousChallengersEncounter } from "#mystery-encounters/mysterious-challengers-encounter";
@@ -252,7 +253,7 @@ export const mysteryEncountersByBiome = new Map<BiomeId, MysteryEncounterType[]>
   [BiomeId.FAIRY_CAVE, [MysteryEncounterType.MINING]],
   [BiomeId.TEMPLE, []],
   [BiomeId.SLUM, []],
-  [BiomeId.SNOWY_FOREST, []],
+  [BiomeId.SNOWY_FOREST, [MysteryEncounterType.JOLLY_ROCKET]],
   [BiomeId.ISLAND, []],
   [BiomeId.FARAWAY_ISLAND, [MysteryEncounterType.FARAWAY_ISLAND_TREASURE]],
   [BiomeId.LABORATORY, []],
@@ -309,6 +310,7 @@ export function initMysteryEncounters() {
   allMysteryEncounters[MysteryEncounterType.MINING] = MiningEncounter;
   allMysteryEncounters[MysteryEncounterType.LIFE_IS_WONDERFUL] = LifeIsWonderfulEncounter;
   allMysteryEncounters[MysteryEncounterType.PALLET_EXHIBITION] = PalletExhibitionEncounter;
+  allMysteryEncounters[MysteryEncounterType.JOLLY_ROCKET] = JollyRocketEncounter;
   allMysteryEncounters[MysteryEncounterType.TYING_THE_KNOT] = TyingTheKnotEncounter;
 
   // Add extreme encounters to biome map

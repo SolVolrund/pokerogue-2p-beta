@@ -1,3 +1,5 @@
+import { JollyEncounterState } from "#data/jolly-encounters";
+
 /** Annual season uses UTC, matching the existing timed-event calendar. */
 export function isHauntingSeason(date = new Date()): boolean {
   return date.getUTCMonth() === 9;
@@ -18,6 +20,7 @@ export interface PokemonTowerVisit {
 
 /** Run-owned, host-selected state. Never consult the calendar when restoring a run. */
 export class SeasonalEncounterState {
+  winter = new JollyEncounterState();
   active = false;
   hauntingsResolved = false;
   misses = 0;
@@ -30,6 +33,7 @@ export class SeasonalEncounterState {
   rewardedPlayers: number[] = [];
 
   constructor(data?: Partial<SeasonalEncounterState>) {
+    this.winter = new JollyEncounterState(data?.winter);
     this.active = data?.active === true;
     this.hauntingsResolved = data?.hauntingsResolved === true;
     for (const key of ["misses", "battlesUntilEligible", "lastProcessedWave", "lastHauntingWave"] as const) {

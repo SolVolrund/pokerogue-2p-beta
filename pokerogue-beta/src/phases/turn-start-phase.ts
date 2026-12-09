@@ -110,7 +110,7 @@ export class TurnStartPhase extends FieldPhase {
       }
 
       applyAbAttrs("BypassSpeedChanceAbAttr", { pokemon });
-      globalScene.applyModifiers(BypassSpeedChanceModifier, pokemon.isPlayer(), pokemon);
+      globalScene.applyModifiersForPokemon(BypassSpeedChanceModifier, pokemon, pokemon);
     }
 
     moveOrder.forEach((o, index) => {

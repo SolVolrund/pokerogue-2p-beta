@@ -122,7 +122,6 @@ export const modifierSortFunc = (a: Modifier, b: Modifier): number => {
 
 export class ModifierBar extends Phaser.GameObjects.Container {
   private player: boolean;
-  private modifierCache: PersistentModifier[];
 
   constructor(enemy?: boolean) {
     super(globalScene, 1 + (enemy ? 302 : 0), 2);
@@ -151,23 +150,47 @@ export class ModifierBar extends Phaser.GameObjects.Container {
       ? nonPokemonSpecificModifiers
       : nonPokemonSpecificModifiers.concat(pokemonSpecificModifiers);
 
+    const gifts = this.player ? globalScene.seasonalEncounters?.winter?.gifts ?? 0 : 0;
+    const showGifts = gifts > 0 && globalScene.textures.exists("gift_given");
+    const iconCount = sortedVisibleIconModifiers.length + Number(showGifts);
+    if (showGifts) {
+      const icon = globalScene.add.container(0, 0);
+      const parcel = globalScene.add.sprite(0, 12, "gift_given").setOrigin(0, 0.5);
+      parcel.setScale(2 / 3);
+      icon.add(parcel);
+      icon.add(globalScene.add.bitmapText(10, 15, "item-count", String(gifts), 11));
+      this.add(icon);
+      this.setModifierIconPosition(icon, iconCount);
+      icon.setInteractive(new Phaser.Geom.Rectangle(0, 0, 32, 24), Phaser.Geom.Rectangle.Contains);
+      icon.on("pointerover", () => {
+        globalScene.ui.showTooltip(
+          i18next.t("battle:jollyGiftName"), i18next.t("battle:jollyGiftDescription", { count: gifts }),
+        );
+        if (iconCount > iconOverflowIndex) this.updateModifierOverflowVisibility(true);
+      });
+      icon.on("pointerout", () => {
+        globalScene.ui.hideTooltip();
+        if (iconCount > iconOverflowIndex) this.updateModifierOverflowVisibility(false);
+      });
+    }
+
     sortedVisibleIconModifiers.forEach((modifier: PersistentModifier, i: number) => {
       const icon = modifier.getIcon();
-      if (i >= iconOverflowIndex) {
+      if (i + Number(showGifts) >= iconOverflowIndex) {
         icon.setVisible(false);
       }
       this.add(icon);
-      this.setModifierIconPosition(icon, sortedVisibleIconModifiers.length);
+      this.setModifierIconPosition(icon, iconCount);
       icon.setInteractive(new Phaser.Geom.Rectangle(0, 0, 32, 24), Phaser.Geom.Rectangle.Contains);
       icon.on("pointerover", () => {
         globalScene.ui.showTooltip(modifier.type.name, modifier.type.getDescription());
-        if (this.modifierCache && this.modifierCache.length > iconOverflowIndex) {
+        if (iconCount > iconOverflowIndex) {
           this.updateModifierOverflowVisibility(true);
         }
       });
       icon.on("pointerout", () => {
         globalScene.ui.hideTooltip();
-        if (this.modifierCache && this.modifierCache.length > iconOverflowIndex) {
+        if (iconCount > iconOverflowIndex) {
           this.updateModifierOverflowVisibility(false);
         }
       });
@@ -177,7 +200,6 @@ export class ModifierBar extends Phaser.GameObjects.Container {
       this.sendToBack(icon);
     }
 
-    this.modifierCache = modifiers;
   }
 
   updateModifierOverflowVisibility(ignoreLimit: boolean) {
@@ -1033,6 +1055,24 @@ export function combinePenPalGiftEffects<T extends PersistentModifier>(modifiers
     combined.splice(index, 0, effect);
   }
   return combined;
+}
+
+export class JingleBellModifier extends PokemonHeldItemModifier {
+  clone(): JingleBellModifier {
+    return new JingleBellModifier(this.type, this.pokemonId, this.stackCount);
+  }
+
+  matchType(modifier: Modifier): boolean {
+    return modifier instanceof JingleBellModifier;
+  }
+
+  override apply(_pokemon: Pokemon): boolean {
+    return true;
+  }
+
+  getMaxHeldItemCount(_pokemon: Pokemon): number {
+    return 1;
+  }
 }
 
 export abstract class LapsingPokemonHeldItemModifier extends PokemonHeldItemModifier {

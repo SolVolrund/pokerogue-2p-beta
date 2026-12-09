@@ -10,7 +10,7 @@ import { PokemonType } from "#enums/pokemon-type";
 import { SpeciesFormKey } from "#enums/species-form-key";
 import { StatusEffect } from "#enums/status-effect";
 import type { TimeOfDay } from "#enums/time-of-day";
-import { WeatherType } from "#enums/weather-type";
+import { WeatherType, weatherMatches } from "#enums/weather-type";
 import type { Pokemon } from "#field/pokemon";
 import type { PokemonFormChangeItemModifier } from "#modifiers/modifier";
 import type { Constructor } from "#types/common";
@@ -291,7 +291,7 @@ export class SpeciesFormChangeWeatherTrigger extends SpeciesFormChangeTrigger {
       !isAbilitySuppressed
       && !isWeatherSuppressed
       && pokemon.hasAbility(this.ability)
-      && this.weathers.includes(currentWeather)
+      && weatherMatches(currentWeather, this.weathers)
     );
   }
 }
@@ -328,7 +328,7 @@ export class SpeciesFormChangeRevertWeatherFormTrigger extends SpeciesFormChange
       const summonDataAbility = pokemon.summonData.ability;
       const isAbilityChanged = summonDataAbility !== this.ability && summonDataAbility !== AbilityId.NONE;
 
-      if (this.weathers.includes(currentWeather) || isWeatherSuppressed || isAbilitySuppressed || isAbilityChanged) {
+      if (weatherMatches(currentWeather, this.weathers) || isWeatherSuppressed || isAbilitySuppressed || isAbilityChanged) {
         return true;
       }
     }

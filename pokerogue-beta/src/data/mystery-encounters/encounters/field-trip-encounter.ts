@@ -224,7 +224,7 @@ export const FieldTripEncounter: MysteryEncounter = MysteryEncounterBuilder.with
     const babies = randSeedShuffle([...BABIES]);
     const students = randSeedShuffle([...STUDENTS]);
     // Keep normal RNG consumption so toggling the test does not change the offered Pokemon.
-    const rolledMewIndex = randSeedInt(100) < 50 ? randSeedInt(players.length * 3) : -1;
+    const rolledMewIndex = randSeedInt(100) < 75 ? randSeedInt(players.length * 3) : -1;
     const forcedMewIndex = activeOverrides.FIELD_TRIP_MEW_SLOT_OVERRIDE;
     const hiddenMewIndex = forcedMewIndex !== null && forcedMewIndex < players.length * 3
       ? forcedMewIndex

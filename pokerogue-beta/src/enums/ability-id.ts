@@ -642,4 +642,8 @@ export enum AbilityId {
   BIO_INSTABILITY,
   GRAVE_WIND,
   RESTLESS_SPIRIT,
+  FRAGILE,
+  POLAR_WINDS,
+  // Keep this slot stable so existing special Delibird saves gain the replacement passive.
+  GIFT_GIVER,
 }

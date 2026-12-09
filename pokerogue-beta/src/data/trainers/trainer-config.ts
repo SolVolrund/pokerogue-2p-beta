@@ -1210,6 +1210,15 @@ export const trainerConfigs: TrainerConfigs = {
     .setSpeciesFilter(s => s.isOfType(PokemonType.DRAGON)),
   [TrainerType.EXPERT]: createVeteranTrainerConfig(TrainerType.EXPERT).setHasGenders(),
   ...Object.fromEntries(towerTrainers.map(entry => [entry.type, getPokemonTowerTrainerConfig(entry)])),
+  [TrainerType.JOLLY_JESSIE]: new TrainerConfig(TrainerType.JOLLY_JESSIE)
+    .setName("Jessie").setSpriteKey("jessie_by_pixelheim").setBattleBgm("battle_rocket_grunt")
+    .setPartyTemplateFunc(() => getWavePartyTemplate(...[3, 4, 5, 6].map(size => new TrainerPartyTemplate(size, PartyMemberStrength.STRONG)))),
+  [TrainerType.JOLLY_JAMES]: new TrainerConfig(TrainerType.JOLLY_JAMES)
+    .setName("James").setSpriteKey("james_by_pixelheim").setBattleBgm("battle_rocket_grunt")
+    .setPartyTemplateFunc(() => getWavePartyTemplate(...[3, 4, 5, 6].map(size => new TrainerPartyTemplate(size, PartyMemberStrength.STRONG)))),
+  [TrainerType.JOLLY_MEOWTH]: new TrainerConfig(TrainerType.JOLLY_MEOWTH)
+    .setName("Meowth").setSpriteKey("jolly_meowth").setBattleBgm("battle_rocket_grunt")
+    .setPartyTemplateFunc(() => getWavePartyTemplate(...[3, 4, 5, 6].map(size => new TrainerPartyTemplate(size, PartyMemberStrength.STRONG)))),
   [TrainerType.POKEMON_TOWER_HAUNT]: getPokemonTowerPlaceholderConfig(TrainerType.POKEMON_TOWER_HAUNT, false),
   [TrainerType.POKEMON_TOWER_GREAT_HAUNT]: getPokemonTowerPlaceholderConfig(TrainerType.POKEMON_TOWER_GREAT_HAUNT, true),
   [TrainerType.UNKNOWN]: new TrainerConfig(0).setHasGenders(),

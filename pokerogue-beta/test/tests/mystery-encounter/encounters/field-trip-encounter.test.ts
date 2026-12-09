@@ -201,16 +201,16 @@ describe("Field Trip adoption", () => {
   });
 
   it.each(
-    ([1, 2, 3] as const).flatMap(count => [0, 49, 50, 99].map(roll => ({ count, roll }))),
-  )("uses the one 50% event roll and only an actually offered slot: $count players, roll $roll", ({ count, roll }) => {
+    ([1, 2, 3] as const).flatMap(count => [0, 74, 75, 99].map(roll => ({ count, roll }))),
+  )("uses the one 75% event roll and only an actually offered slot: $count players, roll $roll", ({ count, roll }) => {
     const rng = vi.spyOn(Common, "randSeedInt").mockReturnValueOnce(roll);
-    if (roll < 50) {
+    if (roll < 75) {
       rng.mockReturnValueOnce(count * 3 - 1);
     }
     const event = setup(count);
     const all = offers(event);
     expect(rng.mock.calls[0]).toEqual([100]);
-    if (roll < 50) {
+    if (roll < 75) {
       expect(rng.mock.calls[1]).toEqual([count * 3]);
       expect(all.filter(offer => offer.hiddenMew)).toEqual([all.at(-1)]);
     } else {

@@ -20,6 +20,7 @@ import { BattleType } from "#enums/battle-type";
 import { ChallengeType } from "#enums/challenge-type";
 import type { FieldPosition } from "#enums/field-position";
 import { PokeballType } from "#enums/pokeball";
+import { SpeciesId } from "#enums/species-id";
 import { StatusEffect } from "#enums/status-effect";
 import { UiMode } from "#enums/ui-mode";
 import type { EnemyPokemon, PlayerPokemon, Pokemon } from "#field/pokemon";
@@ -69,7 +70,7 @@ export class AttemptCapturePhase extends PokemonPhase {
     this.battlerIndex = pokemon.getBattlerIndex();
     this.fieldIndex = pokemon.getFieldIndex();
 
-    if (getGreatHauntCaptureBlock(pokemon, this.pokeballType)) {
+    if ([SpeciesId.MISSFIT_TOY, SpeciesId.MECHA_TYRANITAR].includes(pokemon.species.speciesId) || getGreatHauntCaptureBlock(pokemon, this.pokeballType)) {
       return this.end();
     }
     // Preserve callers using the legacy enemy-field-index capture entry point.

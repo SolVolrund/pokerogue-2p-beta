@@ -42,7 +42,7 @@ import { BATTLE_STATS, type BattleStat, EFFECTIVE_STATS, getStatKey, Stat } from
 import { StatChangeSource } from "#enums/stat-change-source";
 import { StatusEffect } from "#enums/status-effect";
 import { SwitchType } from "#enums/switch-type";
-import { WeatherType } from "#enums/weather-type";
+import { WeatherType, weatherMatches } from "#enums/weather-type";
 import { BerryUsedEvent, MoveUsedEvent } from "#events/battle-scene";
 import type { EnemyPokemon, Pokemon } from "#field/pokemon";
 import { BerryModifier, BoosterEnergyModifier, HitHealModifier, PokemonHeldItemModifier } from "#modifiers/modifier";
@@ -1900,10 +1900,7 @@ export class PostAttackStealHeldItemAbAttr extends PostAttackAbAttr {
   }
 
   getTargetHeldItems(target: Pokemon): PokemonHeldItemModifier[] {
-    return globalScene.findModifiers(
-      m => m instanceof PokemonHeldItemModifier && m.pokemonId === target.id,
-      target.isPlayer(),
-    ) as PokemonHeldItemModifier[];
+    return target.getHeldItems();
   }
 }
 
@@ -2035,10 +2032,7 @@ export class PostDefendStealHeldItemAbAttr extends PostDefendAbAttr {
   }
 
   getTargetHeldItems(target: Pokemon): PokemonHeldItemModifier[] {
-    return globalScene.findModifiers(
-      m => m instanceof PokemonHeldItemModifier && m.pokemonId === target.id,
-      target.isPlayer(),
-    ) as PokemonHeldItemModifier[];
+    return target.getHeldItems();
   }
 }
 
@@ -3755,7 +3749,7 @@ export class BlockWeatherDamageAttr extends PreWeatherDamageAbAttr {
       return false;
     }
     const weatherType = weather.weatherType;
-    return this.weatherTypes.length === 0 || this.weatherTypes.includes(weatherType);
+    return this.weatherTypes.length === 0 || weatherMatches(weatherType, this.weatherTypes);
   }
 
   override apply({ cancelled }: PreWeatherEffectAbAttrParams): void {
@@ -3954,7 +3948,7 @@ export class PostWeatherChangeFormChangeAbAttr extends PostWeatherChangeAbAttr {
     // and is instead reading the weather from the global scene
     const weatherType = globalScene.arena.weather?.weatherType;
 
-    if (weatherType && this.formRevertingWeathers.includes(weatherType)) {
+    if (weatherType && weatherMatches(weatherType, this.formRevertingWeathers)) {
       globalScene.arena.triggerWeatherBasedFormChangesToNormal();
     } else {
       globalScene.arena.triggerWeatherBasedFormChanges();
@@ -3975,7 +3969,7 @@ export class IceFaceFormChangeAbAttr extends PostWeatherChangeAbAttr {
   }
 
   override canApply({ pokemon, weather }: PostWeatherChangeAbAttrParams): boolean {
-    return pokemon.formIndex === this.formIndex && (weather === WeatherType.HAIL || weather === WeatherType.SNOW);
+    return pokemon.formIndex === this.formIndex && weatherMatches(weather, [WeatherType.HAIL, WeatherType.SNOW]);
   }
 
   override apply({ simulated, pokemon }: PostWeatherChangeAbAttrParams): void {
@@ -4004,7 +3998,7 @@ export class PostWeatherChangeAddBattlerTagAbAttr extends PostWeatherChangeAbAtt
   }
 
   override canApply({ weather, pokemon }: PostWeatherChangeAbAttrParams): boolean {
-    return this.weatherTypes.includes(weather) && pokemon.canAddTag(this.tagType);
+    return weatherMatches(weather, this.weatherTypes) && pokemon.canAddTag(this.tagType);
   }
 
   override apply({ simulated, pokemon }: PostWeatherChangeAbAttrParams): void {
@@ -5029,6 +5023,37 @@ export abstract class PostBattleAbAttr extends AbAttr {
   }
 
   apply(_params: Closed<PostBattleAbAttrParams>): void {}
+}
+
+export class PostBattleGiftGiverAbAttr extends PostBattleAbAttr {
+  constructor() {
+    // Bench holders have no field slot for an ability flyout.
+    super(false);
+  }
+
+  override canApply({ pokemon, victory, simulated }: PostBattleAbAttrParams): boolean {
+    if (simulated || !victory || !pokemon.isPlayer() || pokemon.isFainted()
+      || globalScene.twoPlayerVsMode || globalScene.phaseManager.hasPhaseOfType("GameOverPhase")) return false;
+    const owner = globalScene.getPlayerIndexForPokemon(pokemon);
+    const battle = globalScene.currentBattle;
+    if (owner == null || battle.giftGiverCheckedOwners.has(owner)) return false;
+    // Failed rolls count too: extra holders must not provide extra attempts.
+    battle.giftGiverCheckedOwners.add(owner);
+    let success = false;
+    globalScene.executeWithSeedOffset(() => {
+      success = randSeedInt(100) < 5;
+    }, 740000 + battle.waveIndex * 3 + owner);
+    return success;
+  }
+
+  override apply({ pokemon }: PostBattleAbAttrParams): void {
+    const owner = globalScene.getPlayerIndexForPokemon(pokemon);
+    if (owner != null) globalScene.currentBattle.giftGiverRewardOwners.add(owner);
+  }
+
+  override getTriggerMessage({ pokemon }: PostBattleAbAttrParams): string {
+    return i18next.t("abilityTriggers:giftGiver", { pokemonNameWithAffix: getPokemonNameWithAffix(pokemon) });
+  }
 }
 
 export class PostBattleLootAbAttr extends PostBattleAbAttr {
@@ -6342,7 +6367,7 @@ export function getWeatherCondition(...weatherTypes: WeatherType[]): AbAttrCondi
     if (globalScene.arena.weather?.isEffectSuppressed()) {
       return false;
     }
-    return weatherTypes.includes(globalScene.arena.weatherType);
+    return weatherMatches(globalScene.arena.weatherType, weatherTypes);
   };
 }
 
@@ -6444,6 +6469,7 @@ export const AbilityAttrs = Object.freeze({
   PostBattleInitAbAttr,
   PostBattleInitFormChangeAbAttr,
   PostBattleLootAbAttr,
+  PostBattleGiftGiverAbAttr,
   PostBiomeChangeAbAttr,
   PostBiomeChangeTerrainChangeAbAttr,
   PostBiomeChangeWeatherChangeAbAttr,

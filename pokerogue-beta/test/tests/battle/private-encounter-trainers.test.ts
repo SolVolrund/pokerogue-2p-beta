@@ -20,6 +20,7 @@ import { PalletExhibitionEncounter } from "#mystery-encounters/pallet-exhibition
 import { DejaVuEncounter } from "#mystery-encounters/deja-vu-encounter";
 import { WeirdDreamEncounter } from "#mystery-encounters/weird-dream-encounter";
 import { LifeIsWonderfulEncounter } from "#mystery-encounters/life-is-wonderful-encounter";
+import { JollyRocketEncounter } from "#mystery-encounters/jolly-rocket-encounter";
 import { MysteryEncounter } from "#mystery-encounters/mystery-encounter";
 import { CommandPhase } from "#phases/command-phase";
 import { EnemyCommandPhase } from "#phases/enemy-command-phase";
@@ -35,7 +36,7 @@ let phaser: Phaser.Game;
 beforeAll(() => { phaser = new Phaser.Game({ type: Phaser.HEADLESS }); });
 
 const templates = [ATrainersTestEncounter, BugTypeSuperfanEncounter, ChefsOnVacationEncounter,
-  MysteriousChallengersEncounter, PalletExhibitionEncounter, DejaVuEncounter, WeirdDreamEncounter, LifeIsWonderfulEncounter];
+  MysteriousChallengersEncounter, PalletExhibitionEncounter, DejaVuEncounter, WeirdDreamEncounter, LifeIsWonderfulEncounter, JollyRocketEncounter];
 
 async function setup(count: 2 | 3, template = ATrainersTestEncounter, ep = false) {
   const game = new GameManager(phaser);
@@ -132,7 +133,7 @@ const rosters: { count: 2 | 3; owners: PlayerIndex[]; fieldOwners?: PlayerIndex[
   { count: 3, owners: [0, 1, 2] }, { count: 3, owners: [1, 2] }, { count: 3, owners: [1] },
   { count: 3, owners: [2, 0] },
   { count: 3, owners: [1, 2], fieldOwners: [0, 1, 2] },
-  ...[DejaVuEncounter, WeirdDreamEncounter, LifeIsWonderfulEncounter].flatMap(template => [
+  ...[DejaVuEncounter, WeirdDreamEncounter, LifeIsWonderfulEncounter, JollyRocketEncounter].flatMap(template => [
     { count: 3 as const, owners: [0, 1, 2] as PlayerIndex[], template },
     { count: 3 as const, owners: [1] as PlayerIndex[], template },
   ]),

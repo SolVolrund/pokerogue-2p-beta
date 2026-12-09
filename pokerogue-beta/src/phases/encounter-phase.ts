@@ -5,6 +5,7 @@ import { PLAYER_PARTY_MAX_SIZE } from "#app/constants";
 import { audioManager } from "#app/global-audio-manager";
 import { queueMultiplayerOpeningSwitches } from "#phases/check-switch-phase";
 import { globalScene } from "#app/global-scene";
+import { prepareJollyRocketParty } from "#utils/jolly-encounter-utils";
 import { applyTowerPokemonIdentity, resolveTowerSpecies, rollTowerWildEntry } from "#utils/pokemon-tower-utils";
 import { WeatherType } from "#enums/weather-type";
 import { getPokemonNameWithAffix } from "#app/messages";
@@ -371,6 +372,8 @@ export class EncounterPhase extends BattlePhase {
       battle.unownFinalBossState = createUnownFinalBossState(battle.getBattlerCount());
     }
 
+    if (!this.loaded && battle.trainer?.jollyRocket) prepareJollyRocketParty();
+
     battle.enemyLevels?.every((level, e) => {
       if (battle.isBattleMysteryEncounter()) {
         // Skip enemy loading for MEs, those are loaded elsewhere
@@ -380,7 +383,7 @@ export class EncounterPhase extends BattlePhase {
       if (!this.loaded) {
         if (battle.greatHauntState && !battle.enemyParty[e]) {
           battle.enemyParty[e] = createGreatHauntBoss(true);
-        } else if (battle.battleType === BattleType.TRAINER) {
+        } else if (battle.battleType === BattleType.TRAINER && !battle.trainer?.jollyRocket) {
           battle.enemyParty[e] = battle.trainer?.genPartyMember(e)!; // TODO:: is the bang correct here?
         } else if (!battle.enemyParty[e]) {
           const towerEntry = globalScene.seasonalEncounters.tower ? rollTowerWildEntry() : undefined;
@@ -451,6 +454,8 @@ export class EncounterPhase extends BattlePhase {
       const enemyPokemon = globalScene.getEnemyParty()[e];
       if (battle.trainer?.haunted || globalScene.seasonalEncounters.tower) {
         enemyPokemon.setHaunted();
+      } else if (battle.trainer?.jolly) {
+        enemyPokemon.setJolly();
       }
       if (unownFinalBossHelperSlot) {
         unownFinalBossHelperSlot.pokemonId ??= enemyPokemon.id;
@@ -732,6 +737,8 @@ export class EncounterPhase extends BattlePhase {
           applyPersistentFieldBlessing();
           if (battle.trainer?.haunted || globalScene.seasonalEncounters.tower) {
             globalScene.arena.trySetWeather(WeatherType.MIASMA);
+          } else if (battle.trainer?.jolly) {
+            globalScene.arena.trySetWeather(WeatherType.DIAMOND_DUST);
           }
           // Game syncs to server on waves X1 and X6 (As of 1.2.0)
           globalScene.gameData

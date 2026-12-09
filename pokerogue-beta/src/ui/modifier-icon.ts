@@ -3,6 +3,7 @@ import type { PlayerIndex } from "#app/battle-scene";
 import { designBagFrame } from "#data/ball-design";
 
 const STANDALONE_ITEM_ICONS = new Set([
+  "jingle_bell",
   "pen_sophie_letter",
   "pen_oliver_letter",
   "pen_nora_letter",

@@ -4,6 +4,7 @@ export const FIRST_RESERVED_ENCOUNTER_WAVE = 22;
 
 // These either have their own schedule, are a boss reward, or have no natural spawn.
 const unavailable = new Set([
+  MysteryEncounterType.JOLLY_ROCKET,
   MysteryEncounterType.CONTEST_HALL,
   MysteryEncounterType.DEJA_VU,
   MysteryEncounterType.GTS_MALFUNCTION,

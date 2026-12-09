@@ -15,8 +15,8 @@ export type PenPalGift = Pick<PenPalDelivery, "typeId" | "pregenArgs">;
 export const PEN_PAL_DELIVERY_VICTORIES: Readonly<Record<PenPalCategory, number>> = {
   berry: 4,
   vitamin: 12,
-  equipment: 20,
-  premium: 28,
+  equipment: 16,
+  premium: 20,
 };
 
 /** Weights follow PEN_PAL_CATEGORIES: berries, vitamins/boosters, equipment, premium. */

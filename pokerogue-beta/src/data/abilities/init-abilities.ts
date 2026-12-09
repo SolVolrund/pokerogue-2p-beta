@@ -102,6 +102,7 @@ import {
   PostDefendHpGatedStatStageChangeAbAttr,
   PostDefendIllusionBreakAbAttr,
   PostDefendMoveDisableAbAttr,
+  PostBattleGiftGiverAbAttr,
   PostDefendPerishSongAbAttr,
   PostDefendStatStageChangeAbAttr,
   PostDefendStealHeldItemAbAttr,
@@ -2239,6 +2240,29 @@ export function initAbilities() {
       .build(),
     new AbBuilder(AbilityId.RESTLESS_SPIRIT, 9)
       .attr(PostWeatherLapseHealAbAttr, 2, WeatherType.MIASMA)
+      .build(),
+    new AbBuilder(AbilityId.FRAGILE, 9)
+      .attr(PostBattleInitFormChangeAbAttr, p => p.getHpRatio() <= 0.5 ? 1 : 0)
+      .attr(PostSummonFormChangeAbAttr, p => p.getHpRatio() <= 0.5 ? 1 : 0)
+      .attr(PostTurnFormChangeAbAttr, p => p.getHpRatio() <= 0.5 ? 1 : 0)
+      .conditionalAttr(p => p.formIndex === 0, StatusEffectImmunityAbAttr)
+      .conditionalAttr(p => p.formIndex === 0, BattlerTagImmunityAbAttr, BattlerTagType.DROWSY)
+      .attr(NoFusionAbilityAbAttr)
+      .attr(NoTransformAbilityAbAttr)
+      .uncopiable()
+      .unreplaceable()
+      .unsuppressable()
+      .bypassFaint()
+      .build(),
+    new AbBuilder(AbilityId.POLAR_WINDS, 9)
+      .attr(PostSummonWeatherChangeAbAttr, WeatherType.DIAMOND_DUST)
+      .attr(StatMultiplierAbAttr, Stat.DEF, 2, () => globalScene.arena.weatherType === WeatherType.DIAMOND_DUST
+        && !globalScene.arena.weather?.isEffectSuppressed())
+      .attr(StatMultiplierAbAttr, Stat.SPDEF, 2, () => globalScene.arena.weatherType === WeatherType.DIAMOND_DUST
+        && !globalScene.arena.weather?.isEffectSuppressed())
+      .build(),
+    new AbBuilder(AbilityId.GIFT_GIVER, 9)
+      .attr(PostBattleGiftGiverAbAttr)
       .build(),
   );
 }

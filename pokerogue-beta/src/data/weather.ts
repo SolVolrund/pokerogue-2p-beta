@@ -27,6 +27,7 @@ const WEATHER_ANIMATIONS: Record<WeatherType, CommonAnim | null> = {
   [WeatherType.HARSH_SUN]: CommonAnim.HARSH_SUN,
   [WeatherType.STRONG_WINDS]: CommonAnim.STRONG_WINDS,
   [WeatherType.MIASMA]: CommonAnim.WIND,
+  [WeatherType.DIAMOND_DUST]: CommonAnim.SNOW,
 };
 
 export function getWeatherAnimation(weather: WeatherType): CommonAnim | null {
@@ -76,6 +77,7 @@ export class Weather {
     switch (this.weatherType) {
       case WeatherType.SANDSTORM:
       case WeatherType.HAIL:
+      case WeatherType.DIAMOND_DUST:
       case WeatherType.MIASMA:
         return true;
     }
@@ -88,6 +90,7 @@ export class Weather {
       case WeatherType.SANDSTORM:
         return type === PokemonType.GROUND || type === PokemonType.ROCK || type === PokemonType.STEEL;
       case WeatherType.HAIL:
+      case WeatherType.DIAMOND_DUST:
         return type === PokemonType.ICE;
       case WeatherType.MIASMA:
         return type === PokemonType.GHOST || type === PokemonType.DARK;
@@ -138,6 +141,8 @@ export class Weather {
 // and should have `null` removed from the signature
 export function getWeatherStartMessage(weatherType: WeatherType): string | null {
   switch (weatherType) {
+    case WeatherType.DIAMOND_DUST:
+      return i18next.t("weather:diamondDustStartMessage");
     case WeatherType.SUNNY:
       return i18next.t("weather:sunnyStartMessage");
     case WeatherType.RAIN:
@@ -165,6 +170,8 @@ export function getWeatherStartMessage(weatherType: WeatherType): string | null 
 
 export function getWeatherLapseMessage(weatherType: WeatherType): string | null {
   switch (weatherType) {
+    case WeatherType.DIAMOND_DUST:
+      return i18next.t("weather:diamondDustLapseMessage");
     case WeatherType.SUNNY:
       return i18next.t("weather:sunnyLapseMessage");
     case WeatherType.RAIN:
@@ -192,6 +199,8 @@ export function getWeatherLapseMessage(weatherType: WeatherType): string | null 
 
 export function getWeatherDamageMessage(weatherType: WeatherType, pokemon: Pokemon): string | null {
   switch (weatherType) {
+    case WeatherType.DIAMOND_DUST:
+      return i18next.t("weather:diamondDustDamageMessage", { pokemonNameWithAffix: getPokemonNameWithAffix(pokemon) });
     case WeatherType.MIASMA:
       return i18next.t("weather:miasmaDamageMessage", {
         pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),
@@ -211,6 +220,8 @@ export function getWeatherDamageMessage(weatherType: WeatherType, pokemon: Pokem
 
 export function getWeatherClearMessage(weatherType: WeatherType): string | null {
   switch (weatherType) {
+    case WeatherType.DIAMOND_DUST:
+      return i18next.t("weather:diamondDustClearMessage");
     case WeatherType.SUNNY:
       return i18next.t("weather:sunnyClearMessage");
     case WeatherType.RAIN:

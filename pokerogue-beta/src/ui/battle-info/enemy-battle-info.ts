@@ -227,8 +227,8 @@ export class EnemyBattleInfo extends BattleInfo {
       const rootSpeciesId = enemyPokemon.species.getRootSpeciesId();
       const rootFusionSpeciesId = enemyPokemon.species.getRootSpeciesId(true);
       return (
-        gameData.starterData[rootSpeciesId].classicWinCount > 0
-        && gameData.starterData[rootFusionSpeciesId].classicWinCount > 0
+        (gameData.starterData[rootSpeciesId]?.classicWinCount ?? 0) > 0
+        && (gameData.starterData[rootFusionSpeciesId]?.classicWinCount ?? 0) > 0
       );
     });
 
@@ -280,6 +280,7 @@ export class EnemyBattleInfo extends BattleInfo {
         this.shinyIcon,
         this.ownedIcon,
         this.guestOwnedIcon,
+        this.guest2OwnedIcon,
         this.championRibbon,
         this.statusIndicator,
         this.statValuesContainer,

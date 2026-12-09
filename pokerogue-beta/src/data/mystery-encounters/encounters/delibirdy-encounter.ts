@@ -43,6 +43,13 @@ import { updateWindowType } from "#ui/ui-theme";
 import { randSeedItem } from "#utils/common";
 import { getComputerPartnerProfile } from "#utils/computer-partner-profile";
 import { getPokemonSpecies } from "#utils/pokemon-utils";
+import { canReturnJingleBell, getPlayerJingleBell } from "#utils/jingle-bell";
+import { catchPokemon } from "#mystery-encounters/encounter-pokemon-utils";
+import { AbilityId } from "#enums/ability-id";
+import { PokeballType } from "#enums/pokeball";
+import { TrainerSlot } from "#enums/trainer-slot";
+import type { EnemyPokemon } from "#field/pokemon";
+import { JingleBellModifier } from "#modifiers/modifier";
 import i18next from "i18next";
 
 /** the i18n namespace for this encounter */
@@ -62,7 +69,7 @@ const OPTION_3_DISALLOWED_MODIFIERS = [
 
 const DELIBIRDY_MONEY_PRICE_MULTIPLIER = 2;
 
-type DelibirdyOptionIndex = 1 | 2 | 3;
+type DelibirdyOptionIndex = 1 | 2 | 3 | 4;
 
 interface DelibirdyChoice {
   playerIndex: PlayerIndex;
@@ -101,7 +108,9 @@ class DelibirdyPlayerHeldItemRequirement extends EncounterSceneRequirement {
   }
 
   override meetsRequirement(): boolean {
-    return globalScene.getPlayerParty(this.playerIndex).some(pokemon => getDelibirdyValidItems(pokemon, this.optionIndex).length > 0);
+    return globalScene
+      .getPlayerParty(this.playerIndex)
+      .some(pokemon => getDelibirdyValidItems(pokemon, this.optionIndex).length > 0);
   }
 
   override getDialogueToken(): [string, string] {
@@ -116,10 +125,11 @@ class DelibirdyPlayerAnyPaymentRequirement extends EncounterSceneRequirement {
 
   override meetsRequirement(waveIndex?: number): boolean {
     return (
-      globalScene.getPlayerMoney(this.playerIndex) >= getDelibirdyMoneyPrice(waveIndex)
-      || globalScene.getPlayerParty(this.playerIndex).some(
-        pokemon => getDelibirdyValidItems(pokemon, 2).length > 0 || getDelibirdyValidItems(pokemon, 3).length > 0,
-      )
+      canReturnJingleBell(this.playerIndex)
+      || globalScene.getPlayerMoney(this.playerIndex) >= getDelibirdyMoneyPrice(waveIndex)
+      || globalScene
+        .getPlayerParty(this.playerIndex)
+        .some(pokemon => getDelibirdyValidItems(pokemon, 2).length > 0 || getDelibirdyValidItems(pokemon, 3).length > 0)
     );
   }
 
@@ -132,10 +142,13 @@ class DelibirdySpawnRequirement extends EncounterSceneRequirement {
   override meetsRequirement(waveIndex?: number): boolean {
     if (!globalScene.twoPlayerMode) {
       return (
-        globalScene.getPlayerMoney() >= getDelibirdyMoneyPrice(waveIndex)
-        && globalScene.getPlayerParty().some(
-          pokemon => getDelibirdyValidItems(pokemon, 2).length > 0 || getDelibirdyValidItems(pokemon, 3).length > 0,
-        )
+        canReturnJingleBell(globalScene.activePlayerIndex)
+        || (globalScene.getPlayerMoney() >= getDelibirdyMoneyPrice(waveIndex)
+          && globalScene
+            .getPlayerParty()
+            .some(
+              pokemon => getDelibirdyValidItems(pokemon, 2).length > 0 || getDelibirdyValidItems(pokemon, 3).length > 0,
+            ))
       );
     }
 
@@ -196,7 +209,7 @@ function spendDelibirdyMoney(cost: number, playerIndex: PlayerIndex): void {
 
 function getDelibirdyValidItems(pokemon: Pokemon, optionIndex: 2 | 3): PokemonHeldItemModifier[] {
   return pokemon.getHeldItems().filter(item => {
-    if (!item.isTransferable) {
+    if (!item.isTransferable || item instanceof JingleBellModifier) {
       return false;
     }
 
@@ -219,7 +232,7 @@ function getDelibirdySelectableFilter(
 
     return getDelibirdyValidItems(pokemon, optionIndex).length > 0
       ? null
-      : getEncounterText(`${namespace}:invalidSelection`) ?? null;
+      : (getEncounterText(`${namespace}:invalidSelection`) ?? null);
   };
 }
 
@@ -246,8 +259,9 @@ function getDelibirdyBestHeldItemDonation(playerIndex: PlayerIndex): DelibirdyCh
     return undefined;
   }
 
-  const candidate = getDelibirdyHeldItemDonationCandidates(playerIndex)
-    .sort((a, b) => a.tier - b.tier || a.modifier.type.name.localeCompare(b.modifier.type.name))[0];
+  const candidate = getDelibirdyHeldItemDonationCandidates(playerIndex).sort(
+    (a, b) => a.tier - b.tier || a.modifier.type.name.localeCompare(b.modifier.type.name),
+  )[0];
   return candidate
     ? {
         playerIndex,
@@ -258,10 +272,13 @@ function getDelibirdyBestHeldItemDonation(playerIndex: PlayerIndex): DelibirdyCh
     : undefined;
 }
 
-function getDelibirdyBestFoodDonation(playerIndex: PlayerIndex, preferReviverSeed: boolean): DelibirdyChoice | undefined {
-  const candidates = globalScene.getPlayerParty(playerIndex).flatMap(pokemon =>
-    getDelibirdyValidItems(pokemon, 2).map(modifier => ({ pokemon, modifier })),
-  );
+function getDelibirdyBestFoodDonation(
+  playerIndex: PlayerIndex,
+  preferReviverSeed: boolean,
+): DelibirdyChoice | undefined {
+  const candidates = globalScene
+    .getPlayerParty(playerIndex)
+    .flatMap(pokemon => getDelibirdyValidItems(pokemon, 2).map(modifier => ({ pokemon, modifier })));
   const candidate = candidates
     .filter(({ modifier }) => preferReviverSeed === modifier.is("PokemonInstantReviveModifier"))
     .sort((a, b) => a.modifier.type.name.localeCompare(b.modifier.type.name))[0];
@@ -287,16 +304,16 @@ function getDelibirdyMoneyChoice(playerIndex: PlayerIndex): DelibirdyChoice | un
 }
 
 function chooseComputerPartnerDelibirdyChoice(playerIndex: PlayerIndex): DelibirdyChoice {
+  if (canReturnJingleBell(playerIndex)) return { playerIndex, optionIndex: 4 };
   return (
     getDelibirdyBestHeldItemDonation(playerIndex)
     ?? getDelibirdyBestFoodDonation(playerIndex, true)
     ?? getDelibirdyMoneyChoice(playerIndex)
-    ?? getDelibirdyBestFoodDonation(playerIndex, false)
-    ?? {
-        playerIndex,
-        optionIndex: 1,
-        cost: getDelibirdyMoneyPrice(),
-      }
+    ?? getDelibirdyBestFoodDonation(playerIndex, false) ?? {
+      playerIndex,
+      optionIndex: 1,
+      cost: getDelibirdyMoneyPrice(),
+    }
   );
 }
 
@@ -410,7 +427,9 @@ async function giveDelibirdyFallbackShellBell(playerIndex: PlayerIndex): Promise
   audioManager.playSound("se/item_fanfare");
   await showEncounterText(
     i18next.t("battle:rewardGain", { ...getPlayerMessageOptions(playerIndex), modifierName: shellBell.name }),
-    null, undefined, true,
+    null,
+    undefined,
+    true,
   );
 }
 
@@ -419,6 +438,9 @@ async function queueDelibirdyReward(choice: DelibirdyChoice): Promise<void> {
   updateWindowType(choice.playerIndex + 1);
 
   switch (choice.optionIndex) {
+    case 4:
+      await recruitJollyDelibird(choice.playerIndex);
+      return;
     case 1: {
       spendDelibirdyMoney(choice.cost ?? getDelibirdyMoneyPrice(), choice.playerIndex);
 
@@ -570,7 +592,79 @@ function buildDelibirdyPlayerOptions(playerIndex: PlayerIndex) {
     buildDelibirdyMoneyOption(playerIndex),
     buildDelibirdyFoodOption(playerIndex),
     buildDelibirdyItemOption(playerIndex),
+    buildDelibirdyBellOption(playerIndex),
   ];
+}
+
+class DelibirdyBellRequirement extends EncounterSceneRequirement {
+  constructor(private readonly owner: PlayerIndex) {
+    super();
+  }
+  override meetsRequirement(): boolean {
+    return canReturnJingleBell(this.owner);
+  }
+  override getDialogueToken(): [string, string] {
+    return ["item", ""];
+  }
+}
+
+function buildDelibirdyBellOption(playerIndex: PlayerIndex) {
+  return MysteryEncounterOptionBuilder.newOptionWithMode(MysteryEncounterOptionMode.DISABLED_OR_DEFAULT)
+    .withSceneRequirement(new DelibirdyBellRequirement(playerIndex))
+    .withDialogue({
+      buttonLabel: `${namespace}:option.4.label`,
+      buttonTooltip: `${namespace}:option.4.tooltip`,
+      selected: [{ text: `${namespace}:option.4.selected` }],
+    })
+    .withPreOptionPhase(async () => storeDelibirdyChoice({ playerIndex, optionIndex: 4 }))
+    .withOptionPhase(async () => runDelibirdyChoices())
+    .build();
+}
+
+export async function recruitJollyDelibird(owner: PlayerIndex): Promise<boolean> {
+  if (!canReturnJingleBell(owner)) return false;
+  globalScene.setActivePlayerIndex(owner);
+  updateWindowType(owner + 1);
+  const party = globalScene.getPlayerParty(owner);
+  const level = Math.max(
+    1,
+    Math.round(party.reduce((sum, pokemon) => sum + pokemon.level, 0) / Math.max(party.length, 1)),
+  );
+  let candidate!: EnemyPokemon;
+  globalScene.executeWithSeedOffset(
+    () => {
+      candidate = globalScene.addEnemyPokemon(getPokemonSpecies(SpeciesId.DELIBIRD), level, TrainerSlot.NONE);
+      candidate.customPokemonData.ability = AbilityId.POLAR_WINDS;
+      candidate.customPokemonData.passive = AbilityId.GIFT_GIVER;
+      candidate.passive = true;
+      candidate.setJolly(true);
+    },
+    731000 + globalScene.currentBattle.waveIndex * 3 + owner,
+  );
+  try {
+    await candidate.loadAssets();
+    await catchPokemon(candidate, null, PokeballType.POKEBALL, true, true, owner);
+    const recruited = globalScene.getPlayerParty(owner).find(pokemon => pokemon.id === candidate.id);
+    if (!recruited) return false;
+    recruited.passive = true;
+    recruited.setJolly(true);
+    // Replacing the bell's holder may have rescued the item into the bag as a new instance.
+    const bell = getPlayerJingleBell(owner);
+    if (bell) {
+      const bag = globalScene.getPlayerBag(owner);
+      const index = bag.indexOf(bell);
+      if (index >= 0) bag.splice(index, 1);
+      else globalScene.removeModifier(bell, false, owner);
+    }
+    globalScene.seasonalEncounters.winter.delibirdRecruited[owner] = true;
+    globalScene.updateModifiers(true, undefined, owner);
+    return true;
+  } finally {
+    const enemies = globalScene.getEnemyParty();
+    const index = enemies.indexOf(candidate);
+    if (index >= 0) enemies.splice(index, 1);
+    if (candidate.scene) candidate.destroy();
+  }
 }
 
 /**
@@ -581,29 +675,37 @@ function buildDelibirdyPlayerOptions(playerIndex: PlayerIndex) {
 export const DelibirdyEncounter: MysteryEncounter = MysteryEncounterBuilder.withEncounterType(
   MysteryEncounterType.DELIBIRDY,
 )
-  .withPrivateOpeningBallot(privatePartyBallot<DelibirdyChoice>({
-    options: buildDelibirdyPlayerOptions,
-    choices: playerIndex => {
-      const choices: PrivatePartyChoice<DelibirdyChoice>[] = [{
-        optionIndex: 1, value: { playerIndex, optionIndex: 1, cost: getDelibirdyMoneyPrice() },
-      }];
-      const keys = getDelibirdyData().privateItemKeys ?? [];
-      for (const optionIndex of [2, 3] as const) {
-        for (const pokemon of globalScene.getPlayerParty(playerIndex)) {
-          for (const modifier of getDelibirdyValidItems(pokemon, optionIndex)) {
-            const id = keys.indexOf(rewardItemKey(modifier));
-            if (id < 0) continue;
-            choices.push({
-              optionIndex, pokemon, detail: { id, label: modifier.type.name },
-              value: { playerIndex, optionIndex, chosenPokemon: pokemon, chosenModifier: modifier },
-            });
+  .withPrivateOpeningBallot(
+    privatePartyBallot<DelibirdyChoice>({
+      options: buildDelibirdyPlayerOptions,
+      choices: playerIndex => {
+        const choices: PrivatePartyChoice<DelibirdyChoice>[] = [
+          {
+            optionIndex: 1,
+            value: { playerIndex, optionIndex: 1, cost: getDelibirdyMoneyPrice() },
+          },
+        ];
+        if (canReturnJingleBell(playerIndex)) choices.push({ optionIndex: 4, value: { playerIndex, optionIndex: 4 } });
+        const keys = getDelibirdyData().privateItemKeys ?? [];
+        for (const optionIndex of [2, 3] as const) {
+          for (const pokemon of globalScene.getPlayerParty(playerIndex)) {
+            for (const modifier of getDelibirdyValidItems(pokemon, optionIndex)) {
+              const id = keys.indexOf(rewardItemKey(modifier));
+              if (id < 0) continue;
+              choices.push({
+                optionIndex,
+                pokemon,
+                detail: { id, label: modifier.type.name },
+                value: { playerIndex, optionIndex, chosenPokemon: pokemon, chosenModifier: modifier },
+              });
+            }
           }
         }
-      }
-      return choices;
-    },
-    accept: choices => Object.assign(getDelibirdyData(), { choices, skipSelectedDialogueOnce: true }),
-  }))
+        return choices;
+      },
+      accept: choices => Object.assign(getDelibirdyData(), { choices, skipSelectedDialogueOnce: true }),
+    }),
+  )
   .withEncounterTier(MysteryEncounterTier.GREAT)
   .withMaxAllowedEncounters(4)
   .withSceneWaveRangeRequirement(...CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES)
@@ -654,9 +756,17 @@ export const DelibirdyEncounter: MysteryEncounter = MysteryEncounterBuilder.with
   ])
   .withOnInit(() => {
     const encounter = globalScene.currentBattle.mysteryEncounter!;
-    getDelibirdyData().privateItemKeys = [...new Set(getMysteryEncounterPlayerIndexes().flatMap(playerIndex =>
-      globalScene.getPlayerParty(playerIndex).flatMap(pokemon =>
-        [2, 3].flatMap(option => getDelibirdyValidItems(pokemon, option as 2 | 3).map(rewardItemKey)))))].sort();
+    getDelibirdyData().privateItemKeys = [
+      ...new Set(
+        getMysteryEncounterPlayerIndexes().flatMap(playerIndex =>
+          globalScene
+            .getPlayerParty(playerIndex)
+            .flatMap(pokemon =>
+              [2, 3].flatMap(option => getDelibirdyValidItems(pokemon, option as 2 | 3).map(rewardItemKey)),
+            ),
+        ),
+      ),
+    ].sort();
     encounter.setDialogueToken("delibirdName", getPokemonSpecies(SpeciesId.DELIBIRD).getName());
     return true;
   })
@@ -667,4 +777,5 @@ export const DelibirdyEncounter: MysteryEncounter = MysteryEncounterBuilder.with
   .withOption(buildDelibirdyMoneyOption(0))
   .withOption(buildDelibirdyFoodOption(0))
   .withOption(buildDelibirdyItemOption(0))
+  .withOption(buildDelibirdyBellOption(0))
   .build();

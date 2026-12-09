@@ -67,6 +67,7 @@ export class PokemonData {
   public crystalColor: [number, number, number] | null;
   public shadowPokemon: boolean;
   public haunted: boolean;
+  public jolly: boolean;
   public purifiedPokemon: boolean;
   public computerPartnerAce: boolean;
   public gtsMalfunctionOriginalPlayerIndex: PlayerIndex | undefined;
@@ -154,6 +155,7 @@ export class PokemonData {
     this.stellarTypesBoosted = source.stellarTypesBoosted ?? [];
     this.shadowPokemon = !!source.shadowPokemon;
     this.haunted = !!source.haunted;
+    this.jolly = !!source.jolly;
     this.purifiedPokemon = !this.shadowPokemon && !!source.purifiedPokemon;
     this.crystalized = sourcePokemon?.crystalized ?? !!source.crystalized;
     this.crystalColor = sourcePokemon?.crystalized

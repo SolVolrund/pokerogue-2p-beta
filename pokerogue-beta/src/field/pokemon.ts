@@ -12,6 +12,7 @@ import { globalScene } from "#app/global-scene";
 import { getSavedCooldownHeldItemId, type CooldownHeldItemId } from "#data/cooldown-held-items";
 import { HORDE_ENEMY_SPRITE_OFFSETS } from "#data/horde-battle";
 import { getHauntingStatMultiplier, isHauntedByMaleficSkull } from "#utils/haunting-utils";
+import { isHoldingJingleBell } from "#utils/jingle-bell";
 import {
   bothHoldThreads,
   getSoulBondStatBonus,
@@ -394,6 +395,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
   public shadowPokemon = false;
   /** Persistent seasonal identity; the added Ghost type is restored on entry. */
   public haunted = false;
+  public jolly = false;
   private skullHaunted = false;
   private hauntingStatMultiplier = 1;
   /** Persistent purification reward state. Keeps the Shadow offense boost after purification. */
@@ -559,6 +561,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
       this.stellarTypesBoosted = dataSource.stellarTypesBoosted ?? [];
       this.shadowPokemon = !!dataSource.shadowPokemon;
       this.haunted = !!dataSource.haunted;
+      this.jolly = !!dataSource.jolly && !this.haunted;
       this.purifiedPokemon = !this.shadowPokemon && !!dataSource.purifiedPokemon;
     } else {
       this.id = randSeedInt(4294967296);
@@ -1695,7 +1698,8 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
   }
 
   getFieldScaleReference(): number {
-    if (this.hasSpecies(SpeciesId.UNOWN, "schooling")) {
+    // Large native sprites need the G-Max camera framing without its sprite enlargement.
+    if (this.hasSpecies(SpeciesId.UNOWN, "schooling") || this.hasSpecies(SpeciesId.MECHA_TYRANITAR)) {
       return Math.max(this.getSpriteScale(), 1.5);
     }
 
@@ -1782,6 +1786,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
   }
 
   public setHaunted(haunted = true): void {
+    if (haunted) this.jolly = false;
     if (this.haunted && !haunted && this.summonData.addedType === PokemonType.GHOST) {
       this.summonData.addedType = null;
     }
@@ -1794,6 +1799,20 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
 
   public isHaunted(): boolean {
     return this.haunted || isHauntedByMaleficSkull(this);
+  }
+
+  public setJolly(jolly = true): void {
+    if (this.jolly && !jolly && this.summonData.addedType === PokemonType.ICE) this.summonData.addedType = null;
+    this.jolly = jolly;
+    if (jolly) {
+      this.haunted = false;
+      this.summonData.addedType = PokemonType.ICE;
+    }
+    this.updateInfo();
+  }
+
+  public isJolly(): boolean {
+    return !this.isHaunted() && (this.jolly || isHoldingJingleBell(this));
   }
 
   public setShadowPokemon(shadowPokemon = true): void {
@@ -2225,7 +2244,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
         }
         break;
       case Stat.DEF:
-        if (this.isOfType(PokemonType.ICE) && effectiveWeather === WeatherType.SNOW) {
+        if (this.isOfType(PokemonType.ICE) && (effectiveWeather === WeatherType.SNOW || effectiveWeather === WeatherType.DIAMOND_DUST)) {
           ret *= 1.5;
         }
         break;
@@ -2823,7 +2842,9 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
     }
 
     // check type added to Pokemon from moves like Forest's Curse or Trick Or Treat.
-    if (!ignoreThirdType && this.summonData.addedType != null) {
+    if (!ignoreThirdType && !this.isHaunted() && isHoldingJingleBell(this)) {
+      types.add(PokemonType.ICE);
+    } else if (!ignoreThirdType && this.summonData.addedType != null) {
       types.add(this.summonData.addedType);
     } else if (!ignoreAceType) {
       // Temporary added types take precedence without changing the saved Ace choice.
@@ -6487,6 +6508,8 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
     }
     if (this.isHaunted()) {
       this.summonData.addedType = PokemonType.GHOST;
+    } else if (this.jolly) {
+      this.summonData.addedType = PokemonType.ICE;
     }
     refreshSuppressedHeldItemStats(this);
   }
@@ -6504,6 +6527,8 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
     this.summonData = new PokemonSummonData();
     if (this.isHaunted()) {
       this.summonData.addedType = PokemonType.GHOST;
+    } else if (this.jolly) {
+      this.summonData.addedType = PokemonType.ICE;
     }
     this.tempSummonData = new PokemonTempSummonData();
     refreshSuppressedHeldItemStats(this);
@@ -8245,6 +8270,10 @@ export class EnemyPokemon extends Pokemon {
 
     // Filter out any moves this Pokemon cannot use
     let movePool = this.getMoveset().filter(m => m.isUsable(this, false, true)[0]);
+    if (this.species.speciesId === SpeciesId.MISSFIT_TOY
+      && globalScene.getField(true).some(p => p.hasAbility(AbilityId.DAMP))) {
+      movePool = movePool.filter(m => m.moveId !== MoveId.EXPLOSION && m.moveId !== MoveId.SELF_DESTRUCT);
+    }
     // If no moves are left, use Struggle. Otherwise, continue with move selection
     if (movePool.length > 0) {
       // If there's only 1 move in the move pool, use it.

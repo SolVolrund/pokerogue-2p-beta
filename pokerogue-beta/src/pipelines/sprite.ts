@@ -1,5 +1,7 @@
 import { globalScene } from "#app/global-scene";
 import { FieldSpritePipeline } from "#app/pipelines/field-sprite";
+import { getTypeRgb } from "#data/type";
+import { PokemonType } from "#enums/pokemon-type";
 import { MysteryEncounterIntroVisuals } from "#field/mystery-encounter-intro";
 import { Pokemon } from "#field/pokemon";
 import { Trainer } from "#field/trainer";
@@ -24,6 +26,7 @@ export class SpritePipeline extends FieldSpritePipeline {
     this.set1f("teraTime", 0)
       .set3fv("teraColor", [0, 0, 0])
       .set3fv("crystalColor", [0, 0, 0])
+      .set3fv("jollyColor", [0, 0, 0])
       .setBoolean("hasShadow", false)
       .setBoolean("yCenter", false)
       .set2f("relPosition", 0, 0)
@@ -51,6 +54,7 @@ export class SpritePipeline extends FieldSpritePipeline {
     const crystalColor = isCrystalized
       ? (pokemonParent?.getCrystalColor() ?? ((data["crystalColor"] as number[]) || [0, 0, 0]))
       : [0, 0, 0];
+    const jollyColor = pokemonParent?.isJolly() ? getTypeRgb(PokemonType.ICE) : [0, 0, 0];
     const hasShadow = data["hasShadow"] as boolean;
     const yShadowOffset = data["yShadowOffset"] as number;
     const ignoreFieldPos = data["ignoreFieldPos"] as boolean;
@@ -82,6 +86,7 @@ export class SpritePipeline extends FieldSpritePipeline {
         "crystalColor",
         crystalColor.map(c => c / 255),
       )
+      .set3fv("jollyColor", jollyColor.map(c => c / 255))
       .setBoolean("hasShadow", hasShadow)
       .setBoolean("yCenter", sprite.originY === 0.5)
       .set1f("fieldScale", field?.scale || 1)
@@ -99,6 +104,10 @@ export class SpritePipeline extends FieldSpritePipeline {
     const teraTexture = this.game.textures.get("tera").source[0]?.glTexture;
     if (teraTexture) {
       this.bindTexture(teraTexture, 1);
+    }
+    const snowTexture = this.game.textures.get("snow").source[0]?.glTexture;
+    if (snowTexture) {
+      this.bindTexture(snowTexture, 2);
     }
 
     if (globalScene.fusionPaletteSwaps) {

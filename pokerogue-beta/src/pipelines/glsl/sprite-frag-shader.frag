@@ -30,6 +30,7 @@ uniform vec3 nightTint;
 uniform float teraTime;
 uniform vec3 teraColor;
 uniform vec3 crystalColor;
+uniform vec3 jollyColor;
 uniform bool hasShadow;
 uniform bool yCenter;
 uniform float fieldScale;
@@ -230,6 +231,19 @@ void main() {
 			vec3 teraColHsv = rgb2hsv(teraColor);
 			color.rgb = mix(color.rgb, teraColor, (1.0 - teraColHsv.g) / 2.0);
 		}
+	}
+
+	if (color.a > 0.0 && all(lessThan(vec3(0.0), jollyColor))) {
+		// Sprite-local pixels keep snowflakes the same size across species and animation frames.
+		vec2 pixelPosition = (outTexCoord.xy - texFrameUv.xy) * texSize.xy;
+		vec2 snowUv = fract(pixelPosition / 512.0 + vec2(teraTime * 2.0, -teraTime * 8.0));
+		vec4 snow = texture2D(uMainSampler[2], snowUv);
+		color.rgb = mix(color.rgb, blendHue(color.rgb, jollyColor), 0.625);
+		vec3 iceHsv = rgb2hsv(jollyColor);
+		color.rgb = mix(color.rgb, jollyColor, (1.0 - iceHsv.g) / 2.0);
+		// Transparent and black areas of the snow texture must not darken the Pokemon.
+		float snowStrength = max(snow.r, max(snow.g, snow.b)) * snow.a;
+		color.rgb = mix(color.rgb, vec3(1.0), snowStrength * 0.85);
 	}
 
 	if (outTintEffect == 1.0) {

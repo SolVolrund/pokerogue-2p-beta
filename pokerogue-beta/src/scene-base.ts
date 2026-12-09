@@ -34,22 +34,28 @@ export class SceneBase extends Phaser.Scene {
       folder = "events";
       filename = `${replacement}.png`;
     }
-    this.load.image(key, getCachedUrl(`images/${folder}/${filename}`));
+    if (folder) {
+      folder += "/";
+    }
+    this.load.image(key, getCachedUrl(`images/${folder}${filename}`));
     if (options?.legacy !== false && folder.startsWith("ui")) {
       folder = folder.replace("ui", "ui/legacy");
-      this.load.image(`${key}_legacy`, getCachedUrl(`images/${folder}/${filename}`));
+      this.load.image(`${key}_legacy`, getCachedUrl(`images/${folder}${filename}`));
     }
     return this;
   }
 
   public loadSpritesheet(key: string, folder: string, size: number, filename = `${key}.png`): this {
-    this.load.spritesheet(key, getCachedUrl(`images/${folder}/${filename}`), {
+    if (folder) {
+      folder += "/";
+    }
+    this.load.spritesheet(key, getCachedUrl(`images/${folder}${filename}`), {
       frameWidth: size,
       frameHeight: size,
     });
     if (folder.startsWith("ui")) {
       folder = folder.replace("ui", "ui/legacy");
-      this.load.spritesheet(`${key}_legacy`, getCachedUrl(`images/${folder}/${filename}`), {
+      this.load.spritesheet(`${key}_legacy`, getCachedUrl(`images/${folder}${filename}`), {
         frameWidth: size,
         frameHeight: size,
       });

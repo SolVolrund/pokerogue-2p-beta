@@ -4,6 +4,7 @@ import { MysteryEncounterMode } from "#enums/mystery-encounter-mode";
 import { MysteryEncounterType } from "#enums/mystery-encounter-type";
 
 const privateTrainerEncounters = new Set([
+  MysteryEncounterType.JOLLY_ROCKET,
   MysteryEncounterType.A_TRAINERS_TEST,
   MysteryEncounterType.BUG_TYPE_SUPERFAN,
   MysteryEncounterType.CHEFS_ON_VACATION,

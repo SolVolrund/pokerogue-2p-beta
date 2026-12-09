@@ -9,6 +9,8 @@ import { initGenerationSix } from "#balance/generation-06";
 import { initGenerationSeven } from "#balance/generation-07";
 import { initGenerationEight } from "#balance/generation-08";
 import { initGenerationNine } from "#balance/generation-09";
+import { initMissfitToy } from "#balance/missfit-toy";
+import { initMechaTyranitar } from "#balance/mecha-tyranitar";
 import type { SpeciesFormEvolution } from "#balance/pokemon-evolutions";
 import type { StarterCost } from "#balance/starters";
 import { SpeciesFormChangeItemTrigger } from "#data/form-change-triggers";
@@ -44,6 +46,8 @@ export class SpeciesDataRegistry {
       initGenerationSeven(),
       initGenerationEight(),
       initGenerationNine(),
+      initMissfitToy(),
+      initMechaTyranitar(),
     );
 
     this.initPreEvolutions();

@@ -226,16 +226,18 @@ export class SwitchSummonPhase extends SummonPhase {
 
       // If the recipient pokemon lacks a baton, give our baton to it during the swap
       if (
-        !globalScene.findModifier(
+        !globalScene.findModifierForPokemon(
           m =>
             m instanceof SwitchEffectTransferModifier
             && (m as SwitchEffectTransferModifier).pokemonId === switchedInPokemon.id,
+          switchedInPokemon,
         )
       ) {
-        const batonPassModifier = globalScene.findModifier(
+        const batonPassModifier = globalScene.findModifierForPokemon(
           m =>
             m instanceof SwitchEffectTransferModifier
             && (m as SwitchEffectTransferModifier).pokemonId === this.lastPokemon.id,
+          this.lastPokemon,
         ) as SwitchEffectTransferModifier;
 
         if (batonPassModifier) {
