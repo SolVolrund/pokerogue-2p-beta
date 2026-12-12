@@ -97,6 +97,7 @@ describe("Abilities - Flower Gift", () => {
   beforeEach(() => {
     game = new GameManager(phaserGame);
     game.override
+      .battleStyle("single")
       .moveset([MoveId.SPLASH, MoveId.SUNSTEEL_STRIKE, MoveId.SUNNY_DAY, MoveId.MUD_SLAP])
       .enemySpecies(SpeciesId.MAGIKARP)
       .enemyMoveset(MoveId.SPLASH)

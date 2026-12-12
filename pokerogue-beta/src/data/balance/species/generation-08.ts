@@ -6232,6 +6232,18 @@ export function initGenerationEight(): SpeciesDataMapConfig {
         trigger: new SpeciesFormChangeItemTrigger(FormChangeItem.MAX_MUSHROOMS),
         conditions: [],
       }),
+      ...["vanilla-cream", "ruby-cream", "matcha-cream", "mint-cream", "lemon-cream", "salted-cream",
+        "ruby-swirl", "caramel-swirl", "rainbow-swirl"].map(original => new SpeciesFormChange({
+        speciesId: SpeciesId.ALCREMIE,
+        preFormKey: SpeciesFormKey.GIGANTAMAX,
+        evoFormKey: original,
+        trigger: new SpeciesFormChangeItemTrigger(FormChangeItem.MAX_MUSHROOMS, false),
+        conditions: [new SpeciesFormChangeCondition(p => {
+          const data = p.fusionSpecies?.speciesId === SpeciesId.ALCREMIE
+            ? p.fusionCustomPokemonData : p.customPokemonData;
+          return (data?.gigantamaxBaseForm ?? "vanilla-cream") === original;
+        })],
+      })),
     ],
     passives: {
       0: [AbilityId.REGENERATOR, AbilityId.FRIEND_GUARD],

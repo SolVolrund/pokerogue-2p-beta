@@ -3998,7 +3998,8 @@ export class PostWeatherChangeAddBattlerTagAbAttr extends PostWeatherChangeAbAtt
   }
 
   override canApply({ weather, pokemon }: PostWeatherChangeAbAttrParams): boolean {
-    return weatherMatches(weather, this.weatherTypes) && pokemon.canAddTag(this.tagType);
+    const personalSun = this.tagType === BattlerTagType.PROTOSYNTHESIS && pokemon.hasAbility(AbilityId.MEGA_SOL);
+    return (personalSun || weatherMatches(weather, this.weatherTypes)) && pokemon.canAddTag(this.tagType);
   }
 
   override apply({ simulated, pokemon }: PostWeatherChangeAbAttrParams): void {
@@ -4026,7 +4027,9 @@ export class PostWeatherLapseAbAttr extends AbAttr {
   apply(_params: Closed<PostWeatherLapseAbAttrParams>): void {}
 
   getCondition(): AbAttrCondition {
-    return getWeatherCondition(...this.weatherTypes);
+    const extraCondition = super.getCondition();
+    const weatherCondition = getWeatherCondition(...this.weatherTypes);
+    return pokemon => weatherCondition(pokemon) && (!extraCondition || extraCondition(pokemon));
   }
 }
 
@@ -6357,10 +6360,7 @@ function getPokemonWithWeatherBasedForms() {
 }
 
 /** Sun-dependent abilities can use the holder's active Mega Sol in either ability slot. */
-export function getSunCondition(pokemon: Pokemon): boolean {
-  return pokemon.hasAbility(AbilityId.MEGA_SOL)
-    || getWeatherCondition(WeatherType.SUNNY, WeatherType.HARSH_SUN)(pokemon);
-}
+export { getSunCondition } from "#utils/ability-weather";
 
 export function getWeatherCondition(...weatherTypes: WeatherType[]): AbAttrCondition {
   return () => {

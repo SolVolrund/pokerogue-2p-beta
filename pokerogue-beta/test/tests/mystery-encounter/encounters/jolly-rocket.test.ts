@@ -73,6 +73,7 @@ describe("Jolly Rocket boss", () => {
     const mechOwner = count === 3 ? TrainerSlot.TRAINER_PARTNER_2 : TrainerSlot.TRAINER;
     const mech = party.find(p => p.species.speciesId === S.MECHA_TYRANITAR)!;
     expect(mech).toBeDefined();
+    expect(mech.level).toBe(game.scene.getMaxExpLevel());
     expect(party[count === 3 ? 2 : 0]).toBe(mech);
     expect(mech.trainerSlot).toBe(mechOwner);
     expect(mech.isBoss()).toBe(true);
@@ -125,6 +126,29 @@ describe("Jolly Rocket boss", () => {
   ])("scales wave %i to %i members", (wave, size) => {
     game.scene.currentBattle.waveIndex = wave;
     expect(getJollyBossPartySize()).toBe(size);
+  });
+
+  it.each([14, 52, 156])("generates only the mech at the current level cap on wave %i", async wave => {
+    game.scene.currentBattle.waveIndex = wave;
+    const levelCap = game.scene.getMaxExpLevel();
+    await initBattleWithEnemyConfig(createJollyRocketParty());
+    const party = game.scene.getEnemyParty();
+    for (const [index, pokemon] of party.entries()) {
+      expect(pokemon.level).toBe(
+        pokemon.species.speciesId === S.MECHA_TYRANITAR
+          ? levelCap
+          : game.scene.currentBattle.enemyLevels[index],
+      );
+      expect(pokemon.hp).toBe(pokemon.getMaxHp());
+    }
+  });
+
+  it("uses normal wave scaling when a developer override disables the level cap", async () => {
+    vi.spyOn(activeOverrides, "LEVEL_CAP_OVERRIDE", "get").mockReturnValue(-1);
+    await initBattleWithEnemyConfig(createJollyRocketParty());
+    const mech = game.scene.getEnemyParty()[0];
+    expect(mech.species.speciesId).toBe(S.MECHA_TYRANITAR);
+    expect(mech.level).toBe(game.scene.currentBattle.enemyLevels[0]);
   });
 
   it("only schedules eligible Snowy Forest waves with gifts, and declining allows a later retry", () => {

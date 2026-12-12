@@ -69,6 +69,16 @@ body {
     font-size: 11px;
     line-height: 1.25;
     gap: 8px;
+    pointer-events: none;
+  }
+
+  #online-connection-status:not([data-severity="error"]) {
+    background: transparent;
+    justify-content: flex-end;
+  }
+
+  #online-connection-status:not([data-severity="error"]) > [role="status"] {
+    display: none;
   }
 
   #online-connection-status > button {
@@ -76,6 +86,7 @@ body {
     padding: 4px 8px;
     font: inherit;
     white-space: nowrap;
+    pointer-events: auto;
   }
 }
 

@@ -93,7 +93,7 @@ export class WeatherEffectPhase extends CommonAnimPhase {
   }
 
   private applyWeatherAbilities(): void {
-    // Mega Sol can activate Solar Power even when there is no field weather to animate.
+    // Personal sun can activate Solar Power or Dry Skin without field weather to animate.
     this.executeForAll((pokemon: Pokemon) => {
       if (!pokemon.switchOutStatus) {
         applyAbAttrs("PostWeatherLapseAbAttr", { pokemon, weather: this.weather });

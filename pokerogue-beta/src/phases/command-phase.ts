@@ -1713,8 +1713,9 @@ export class CommandPhase extends FieldPhase {
 
   static hasFieldOptions(enemy = false): boolean {
     const battle = globalScene.currentBattle;
-    return !globalScene.isVsLaneBattle() && (battle?.getBattlerCount() ?? 0) > 2
-      && (enemy || (battle.horde ? battle.horde.playerCount > 1 : globalScene.getBattleFieldSlotCount() > 2));
+    if (!battle || globalScene.isVsLaneBattle()) return false;
+    return enemy ? battle.getBattlerCount() > 2
+      : battle.horde ? battle.horde.playerCount > 1 : globalScene.getBattleFieldSlotCount() > 2;
   }
 
   static canReposition(pokemon: Pokemon, position: FieldPosition): boolean {

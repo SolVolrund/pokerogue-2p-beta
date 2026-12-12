@@ -761,6 +761,7 @@ export class BattleScene extends SceneBase {
   public twoPlayerProfileSlotsReady: boolean[] = [false, false, false];
   public readonly privateVsLanePeers = new Set<PlayerIndex>();
   public readonly privateBiomeBossPeers = new Set<PlayerIndex>();
+  public readonly privateFinalBossPeers = new Set<PlayerIndex>();
   public readonly fieldSlotOwners: PlayerIndex[] = [0, 1, 2];
   public players: PlayerRunState[] = createPlayerRunStates();
   private localPlayerSystemSaveLoaded = false;
@@ -1479,6 +1480,7 @@ export class BattleScene extends SceneBase {
       playerCardVersion: 1,
       privateVsLanes: true,
       privateBiomeBossTurns: true,
+      privateFinalBossTurns: true,
       systemSave: this.getLocalPlayerSystemSave().getSystemSaveDataString(),
       starterPreferences: getStarterPreferencesDataString(loadStarterPreferences()),
     };
@@ -1626,6 +1628,8 @@ export class BattleScene extends SceneBase {
     else this.privateVsLanePeers.delete(profileSnapshot.playerIndex);
     if (profileSnapshot.privateBiomeBossTurns === true) this.privateBiomeBossPeers.add(profileSnapshot.playerIndex);
     else this.privateBiomeBossPeers.delete(profileSnapshot.playerIndex);
+    if (profileSnapshot.privateFinalBossTurns === true) this.privateFinalBossPeers.add(profileSnapshot.playerIndex);
+    else this.privateFinalBossPeers.delete(profileSnapshot.playerIndex);
     this.twoPlayerProfileSlotsReady[profileSnapshot.playerIndex] = true;
     this.saveSessionSystemSaveLocal(profileSnapshot.playerIndex, gameData);
     this.saveSessionStarterPreferencesLocal(
@@ -1681,6 +1685,7 @@ export class BattleScene extends SceneBase {
   public resetTwoPlayerProfileExchangeForRun(): void {
     this.privateVsLanePeers.clear();
     this.privateBiomeBossPeers.clear();
+    this.privateFinalBossPeers.clear();
     this.playerCardCompatibilityError = undefined;
     this.enemyPlayerIdentity = undefined;
     if (!this.twoPlayerMode) {

@@ -2144,7 +2144,7 @@ export class PokedexPageUiHandler extends MessageUiHandler {
                 const newIndex = index <= 0 ? this.filteredIndices.length - 1 : index - 1;
                 newSpecies = getPokemonSpecies(this.filteredIndices[newIndex]);
               } else {
-                const allSpecies = speciesDataRegistry.getAllSpecies();
+                const allSpecies = speciesDataRegistry.getPokedexSpecies();
                 const index = allSpecies.findIndex(species => species.speciesId === this.species.speciesId);
                 const newIndex = index <= 0 ? allSpecies.length - 1 : index - 1;
                 newSpecies = allSpecies[newIndex];
@@ -2184,7 +2184,7 @@ export class PokedexPageUiHandler extends MessageUiHandler {
                 const newIndex = index >= this.filteredIndices.length - 1 ? 0 : index + 1;
                 newSpecies = getPokemonSpecies(this.filteredIndices[newIndex]);
               } else {
-                const allSpecies = speciesDataRegistry.getAllSpecies();
+                const allSpecies = speciesDataRegistry.getPokedexSpecies();
                 const index = allSpecies.findIndex(species => species.speciesId === this.species.speciesId);
                 const newIndex = index >= allSpecies.length - 1 ? 0 : index + 1;
                 newSpecies = allSpecies[newIndex];

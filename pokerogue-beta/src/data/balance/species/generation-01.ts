@@ -2627,6 +2627,17 @@ export function initGenerationOne(): SpeciesDataMapConfig {
         trigger: new SpeciesFormChangeItemTrigger(FormChangeItem.MAX_MUSHROOMS),
         conditions: [],
       }),
+      ...["", "partner"].map(original => new SpeciesFormChange({
+        speciesId: SpeciesId.PIKACHU,
+        preFormKey: SpeciesFormKey.GIGANTAMAX,
+        evoFormKey: original,
+        trigger: new SpeciesFormChangeItemTrigger(FormChangeItem.MAX_MUSHROOMS, false),
+        conditions: [new SpeciesFormChangeCondition(p => {
+          const data = p.fusionSpecies?.speciesId === SpeciesId.PIKACHU
+            ? p.fusionCustomPokemonData : p.customPokemonData;
+          return (data?.gigantamaxBaseForm ?? "") === original;
+        })],
+      })),
       ...createCosplayPikachuScarfFormChanges(),
     ],
     passives: {
@@ -13650,6 +13661,17 @@ export function initGenerationOne(): SpeciesDataMapConfig {
         trigger: new SpeciesFormChangeItemTrigger(FormChangeItem.MAX_MUSHROOMS),
         conditions: [],
       }),
+      ...["", "partner"].map(original => new SpeciesFormChange({
+        speciesId: SpeciesId.EEVEE,
+        preFormKey: SpeciesFormKey.GIGANTAMAX,
+        evoFormKey: original,
+        trigger: new SpeciesFormChangeItemTrigger(FormChangeItem.MAX_MUSHROOMS, false),
+        conditions: [new SpeciesFormChangeCondition(p => {
+          const data = p.fusionSpecies?.speciesId === SpeciesId.EEVEE
+            ? p.fusionCustomPokemonData : p.customPokemonData;
+          return (data?.gigantamaxBaseForm ?? "") === original;
+        })],
+      })),
     ],
     eggTier: EggTier.COMMON,
     passives: {

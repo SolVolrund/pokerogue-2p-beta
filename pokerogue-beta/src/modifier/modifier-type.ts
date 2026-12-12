@@ -166,6 +166,7 @@ import { getModifierTierTextTint } from "#ui/text";
 import { applyChallenges } from "#utils/challenge-utils";
 import { BooleanHolder, formatMoney, NumberHolder, randSeedInt, randSeedItem } from "#utils/common";
 import { getEnumKeys, getEnumValues } from "#utils/enums";
+import { getDefeatedFinalBosses } from "#utils/final-boss-settings";
 import { areResistBerriesEnabled, isModifierAllowedByItemSettings } from "#utils/item-settings-utils";
 import { isLoadedDiceBoostedMove } from "#utils/loaded-dice-utils";
 import { getModifierPoolForType, getModifierType } from "#utils/modifier-utils";
@@ -184,39 +185,12 @@ const outputModifierData = false;
 const useMaxWeightForOutput = false;
 const TYPE_GEM_BOOST_PERCENT = 30;
 
-const ARCEUS_LEGEND_PLATE_REQUIRED_ITEMS = [
-  FormChangeItem.FIST_PLATE,
-  FormChangeItem.SKY_PLATE,
-  FormChangeItem.TOXIC_PLATE,
-  FormChangeItem.EARTH_PLATE,
-  FormChangeItem.STONE_PLATE,
-  FormChangeItem.INSECT_PLATE,
-  FormChangeItem.SPOOKY_PLATE,
-  FormChangeItem.IRON_PLATE,
-  FormChangeItem.FLAME_PLATE,
-  FormChangeItem.SPLASH_PLATE,
-  FormChangeItem.MEADOW_PLATE,
-  FormChangeItem.ZAP_PLATE,
-  FormChangeItem.MIND_PLATE,
-  FormChangeItem.ICICLE_PLATE,
-  FormChangeItem.DRACO_PLATE,
-  FormChangeItem.DREAD_PLATE,
-  FormChangeItem.PIXIE_PLATE,
-] as const;
-
-function hasAllArceusLegendPlateRequirements(pokemon: Pokemon): boolean {
-  if (!pokemon.hasSpecies(SpeciesId.ARCEUS)) {
+function hasArceusLegendPlateUnlock(pokemon: Pokemon): boolean {
+  if (!pokemon.hasSpecies(SpeciesId.ARCEUS) || globalScene.gameMode.isFreshStartChallenge()) {
     return false;
   }
-
-  const heldFormChangeItems = new Set(
-    pokemon
-      .getHeldItems()
-      .filter(modifier => modifier instanceof PokemonFormChangeItemModifier)
-      .map(modifier => (modifier as PokemonFormChangeItemModifier).formChangeItem),
-  );
-
-  return ARCEUS_LEGEND_PLATE_REQUIRED_ITEMS.every(item => heldFormChangeItems.has(item));
+  const owner = globalScene.getPlayerIndexForPokemon(pokemon) ?? globalScene.activePlayerIndex;
+  return getDefeatedFinalBosses(globalScene.getPlayerGameData(owner)).includes(SpeciesId.ARCEUS);
 }
 
 type NewModifierFunc = (type: ModifierType, args: any[]) => Modifier;
@@ -2255,7 +2229,7 @@ function getFormChangeItemPool(party: readonly Pokemon[], isRareFormChangeItem: 
           }
         }
         if (p.hasSpecies(SpeciesId.ARCEUS)) {
-          const hasLegendPlateRequirements = hasAllArceusLegendPlateRequirements(p);
+          const hasLegendPlateRequirements = hasArceusLegendPlateUnlock(p);
           formChangeItemTriggerEntries = formChangeItemTriggerEntries.filter(
             entry => entry.trigger.item !== FormChangeItem.LEGEND_PLATE || hasLegendPlateRequirements,
           );
@@ -2924,7 +2898,8 @@ const modifierTypeInitObj = Object.freeze({
     new ModifierTypeGenerator((_party: readonly Pokemon[], pregenArgs?: any[]) => {
       if (pregenArgs && pregenArgs.length === 1 && pregenArgs[0] in BerryType) {
         const berryType = pregenArgs[0] as BerryType;
-        return isModifierAllowedByItemSettings("BERRY", [berryType]) ? new BerryModifierType(berryType) : null;
+        // Explicit variants restore existing items; drop settings only filter new offers.
+        return new BerryModifierType(berryType);
       }
       const enemyPokemon = _party.find(pokemon => pokemon.isEnemy());
       return getRandomGroupedBerryHeldItemType(enemyPokemon);

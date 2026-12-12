@@ -102,6 +102,10 @@ function buildTrainer(type: T, owner: TrainerSlot) {
     .setPartyTemplates(new TrainerPartyTemplate(size, PartyMemberStrength.STRONG));
   roots.forEach((root, index) =>
     config.setPartyMemberFunc(index, (level, strength) => {
+      if (root === S.MECHA_TYRANITAR) {
+        const levelCap = globalScene.getMaxExpLevel();
+        if (levelCap < Number.MAX_SAFE_INTEGER) level = levelCap;
+      }
       const fixed = [S.MECHA_TYRANITAR, S.MEOWTH, S.DELIBIRD].includes(root);
       const evolutionRoot = root === S.WURMPLE && level >= 7 ? S.CASCOON : root;
       let species =

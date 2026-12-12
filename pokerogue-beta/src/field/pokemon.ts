@@ -1279,6 +1279,20 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
     );
   }
 
+  protected rememberTemporaryBaseForm(formChange: SpeciesFormChange): void {
+    const sharedGigantamax = formChange.formKey === SpeciesFormKey.GIGANTAMAX
+      && [SpeciesId.PIKACHU, SpeciesId.EEVEE, SpeciesId.ALCREMIE].includes(formChange.speciesId);
+    const sharedMega = formChange.formKey === SpeciesFormKey.MEGA && formChange.speciesId === SpeciesId.ZYGARDE;
+    if (!sharedGigantamax && !sharedMega) {
+      return;
+    }
+    const donor = this.isFusionFormChange(formChange);
+    const data = donor ? (this.fusionCustomPokemonData ??= new CustomPokemonData()) : this.customPokemonData;
+    const original = (donor ? this.getFusionFormKey() : this.getFormKey()) ?? undefined;
+    if (sharedGigantamax) data.gigantamaxBaseForm = original;
+    else data.megaBaseForm = original;
+  }
+
   private getArceusLegendPlateSpriteFormIndex(): number | null {
     if (this.species.speciesId !== SpeciesId.ARCEUS || this.getFormKey() !== "legend") {
       return null;
@@ -5780,6 +5794,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
    * @returns A Promise that resolves once the form change has completed.
    */
   public async changeForm(formChange: SpeciesFormChange, onFormChange?: (formChange: SpeciesFormChange) => void): Promise<void> {
+    this.rememberTemporaryBaseForm(formChange);
     const bioHpRatio = this.isBioInstabilityEevee() ? this.hp / this.getMaxHp() : undefined;
     const isFusionFormChange = this.isFusionFormChange(formChange);
     const previousFormKey = isFusionFormChange ? (this.getFusionFormKey() ?? "") : this.getFormKey();
@@ -7750,6 +7765,7 @@ export class PlayerPokemon extends Pokemon {
   }
 
   changeForm(formChange: SpeciesFormChange, onFormChange?: (formChange: SpeciesFormChange) => void): Promise<void> {
+    this.rememberTemporaryBaseForm(formChange);
     const playerIndex = globalScene.getPlayerIndexForPokemon(this) ?? globalScene.activePlayerIndex;
     const bioHpRatio = this.isBioInstabilityEevee() ? this.hp / this.getMaxHp() : undefined;
     return new Promise(resolve => {

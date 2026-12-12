@@ -126,6 +126,27 @@ describe("Private reward forms", () => {
     expect(game.scene.getPlayerMoney(owner)).toBe(10000);
   });
 
+  it.each(([
+    [SpeciesId.PIKACHU, "partner", FormChangeItem.MAX_MUSHROOMS, "gigantamax"],
+    [SpeciesId.EEVEE, "partner", FormChangeItem.MAX_MUSHROOMS, "gigantamax"],
+    [SpeciesId.ALCREMIE, "rainbow-swirl", FormChangeItem.MAX_MUSHROOMS, "gigantamax"],
+    [SpeciesId.ZYGARDE, "10-complete", FormChangeItem.ZYGARDITE, "mega"],
+  ] as const).flatMap(row => ([0, 1, 2] as const).map(owner => [owner, ...row] as const)))(
+    "restores P%i species %i form %s after private toggles of item %i (%s)", async (owner, species, original, item, transformed) => {
+    const p = addPokemon(owner, species, original);
+    const modifier = equip(p, item);
+    modifier.active = false;
+    for (const active of [true, false, true, false]) {
+      const action = { kind: "set-form-item", revision: phase["sessions"][owner].revision,
+        pokemonId: p.id, item, active } as const;
+      expect(controller.review(owner, action).accepted).toBe(true);
+      await controller.apply(owner, action);
+      await drain(owner);
+      expect(p.getFormKey()).toBe(active ? transformed : original);
+      expect(modifier.active).toBe(active);
+    }
+  });
+
   it.each([
     [SpeciesId.FURFROU, FormChangeItem.FASHION_CASE, 0, 2],
     [SpeciesId.DEOXYS, FormChangeItem.BIG_METEOR, 0, 2],

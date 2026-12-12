@@ -90,6 +90,7 @@ describe("Online transport handshake", () => {
     expect(socket.sent.some(m => m.kind === "profile-snapshot")).toBe(true);
     socket.receive({ protocol: ONLINE_PROTOCOL, type: "status", ready: true, message: "P1: Host · P2: Guest" });
     expect(transport.getInputReadinessBlockReason()).toBeUndefined();
+    expect(document.getElementById("online-connection-status")?.dataset.severity).toBe("info");
     expect(transport.privateHordeFightsEnabled).toBe(false);
     expect(transport.privateTowerFightsEnabled).toBe(false);
     socket.receive({ protocol: ONLINE_PROTOCOL, type: "status", ready: true, privateTurnV7: true, privateHordeFightV1: true, privateTowerFightV1: true });
@@ -100,6 +101,7 @@ describe("Online transport handshake", () => {
     expect(transport.privateTowerFightsEnabled).toBe(false);
     expect(transport.getInputReadinessBlockReason()).toBe("online-lobby-waiting-for-players");
     expect(document.getElementById("online-connection-status")?.textContent).toContain("Disconnected");
+    expect(document.getElementById("online-connection-status")?.dataset.severity).toBe("error");
   });
 
   it("negotiates observer support and accepts an EP-owned pause for a player ballot", async () => {
@@ -173,6 +175,7 @@ describe("Online transport handshake", () => {
     socket.close(4000, "Lobby closed");
     await interrupted;
     expect(document.getElementById("online-connection-status")?.textContent).toContain(reason);
+    expect(document.getElementById("online-connection-status")?.dataset.severity).toBe("error");
     expect(transport.getStatus().lastDisconnect).toEqual({ reason, code: 4000, wasClean: true,
       relay: { seat, reason: "Heartbeat timeout", code: 1006, pendingPingMs: 60000,
         lastPongAgoMs: 75000, lastMessageAgoMs: 65000, messageType: "private-fight" } });
@@ -191,6 +194,7 @@ describe("Online transport handshake", () => {
     socket.close(1008, "Invalid private turn", false);
     expect(transport.getStatus().lastDisconnect).toEqual({ reason: "Disconnected: Invalid private turn", code: 1008, wasClean: false });
     expect(document.getElementById("online-connection-status")?.textContent).toContain("Invalid private turn");
+    expect(document.getElementById("online-connection-status")?.dataset.severity).toBe("error");
   });
 
   it("discards malformed diagnostic fields", () => {

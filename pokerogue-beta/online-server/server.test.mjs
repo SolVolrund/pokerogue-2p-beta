@@ -930,6 +930,37 @@ for (const count of [2, 3]) test(`encounter spectators acknowledge P2's private 
   }
 });
 
+for (const count of [2, 3]) test(`final-boss clients reuse profile forwarding and private turns (${count} seats)`, async t => {
+  const f = await fixture(t);
+  const cap = { privateTurnV7: true, privateTripleFightV1: true, privateDeferredMoveV1: true };
+  const { member, client: host } = await f.host(count, false, cap);
+  const peers = [host];
+  for (const seat of ["p2", "p3"].slice(0, count - 1)) {
+    const peer = await f.connect(await f.request(`/lobbies/${member.lobby.id}/join`, { seat }), cap);
+    peer.title();
+    peers.push(peer);
+  }
+  await host.next(m => m.type === "status" && m.ready);
+  for (let index = 0; index < peers.length; index++) {
+    const profileSnapshot = { playerIndex: index, playerCardVersion: 1, systemSave: "test-profile", privateFinalBossTurns: true };
+    peers[index].send("profile-snapshot", { profileSnapshot });
+    for (const peer of peers.filter((_, i) => i !== index)) {
+      assert.deepEqual((await peer.next(m => m.kind === "profile-snapshot" && m.profileSnapshot.playerIndex === index)).profileSnapshot, profileSnapshot);
+    }
+  }
+  host.send("input-accepted", { authoritySequence: 1 });
+  await peers[1].next(m => m.kind === "input-accepted");
+  const key = JSON.stringify(["seed", 200, 1, ...peers.map((_, i) => 100 + i), 0]);
+  const picks = peers.map((_, i) => ({ actor: 100 + i, slot: 0, move: 33, target: 2 }));
+  for (const peer of peers) peer.control("private-draft", { key });
+  for (const turnKey of [key, key + ":review"]) {
+    peers.forEach((peer, i) => peer.control("private-fight", { key: turnKey, pick: picks[i] }));
+    for (const peer of peers) {
+      assert.deepEqual((await peer.next(m => m.type === "private-fight-result" && m.key === turnKey)).picks, picks);
+    }
+  }
+});
+
 test("private fights wait for both seats and publish one ordered batch without revealing drafts", async t => {
   const f = await fixture(t);
   const cap = { privateTurnV7: true, privateTrainerFightV1: true, privateSpecialMoveV1: true, privateDeferredMoveV1: true };

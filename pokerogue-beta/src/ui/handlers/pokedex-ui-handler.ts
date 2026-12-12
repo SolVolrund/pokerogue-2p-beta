@@ -556,7 +556,7 @@ export class PokedexUiHandler extends MessageUiHandler {
     this.cursorObj.setOrigin(0, 0);
     starterBoxContainer.add(this.cursorObj);
 
-    for (const species of speciesDataRegistry.getAllSpecies()) {
+    for (const species of speciesDataRegistry.getPokedexSpecies()) {
       this.speciesLoaded.set(species.speciesId, false);
     }
 
@@ -1430,7 +1430,7 @@ export class PokedexUiHandler extends MessageUiHandler {
 
     this.filteredPokemonData = [];
 
-    for (const species of speciesDataRegistry.getAllSpecies()) {
+    for (const species of speciesDataRegistry.getPokedexSpecies()) {
       const starterId = this.getStarterSpeciesId(species.speciesId);
 
       const props = this.getSanitizedProps(this.getCurrentDexProps(species.speciesId));

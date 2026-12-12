@@ -1,5 +1,6 @@
 import { applyAbAttrs } from "#abilities/apply-ab-attrs";
-import { allMoves } from "#data/data-lists";
+import { allAbilities, allMoves } from "#data/data-lists";
+import { SpeciesFormChangeRevertWeatherFormTrigger, SpeciesFormChangeWeatherTrigger } from "#data/form-change-triggers";
 import { getWeatherMultiplierForMove } from "#data/weather";
 import { AbilityId } from "#enums/ability-id";
 import { BattlerTagType } from "#enums/battler-tag-type";
@@ -9,6 +10,7 @@ import { MoveResult } from "#enums/move-result";
 import { PokemonType } from "#enums/pokemon-type";
 import { SpeciesId } from "#enums/species-id";
 import { Stat } from "#enums/stat";
+import { StatusEffect } from "#enums/status-effect";
 import { WeatherType } from "#enums/weather-type";
 import { GameManager } from "#test/framework/game-manager";
 import { Pokemon } from "#field/pokemon";
@@ -51,6 +53,96 @@ describe("Abilities - Mega Sol", () => {
         .passiveAbility(megaSolPassive ? AbilityId.MEGA_SOL : ability)
         .hasPassiveAbility(true);
     }
+
+    it("activates Leaf Guard in rain only for the holder and respects suppression", async () => {
+      pairWith(AbilityId.LEAF_GUARD);
+      game.override.enemyAbility(AbilityId.LEAF_GUARD);
+      await game.classicMode.startBattle(SpeciesId.MEGANIUM);
+      const holder = game.field.getPlayerPokemon();
+      expect(holder.canSetStatus(StatusEffect.POISON, true)).toBe(false);
+      expect(game.field.getEnemyPokemon().canSetStatus(StatusEffect.POISON, true)).toBe(true);
+      holder.summonData.abilitySuppressed = true;
+      expect(holder.canSetStatus(StatusEffect.POISON, true)).toBe(true);
+    });
+
+    it.each([WeatherType.NONE, WeatherType.RAIN, WeatherType.SUNNY])("charges Dry Skin's sun damage once, without rain healing, in weather %i", async weather => {
+      pairWith(AbilityId.DRY_SKIN);
+      game.override.weather(weather);
+      await game.classicMode.startBattle(SpeciesId.MEGANIUM);
+      const holder = game.field.getPlayerPokemon();
+      holder.hp = Math.floor(holder.getMaxHp() / 2);
+      const hp = holder.hp;
+      game.move.use(MoveId.SPLASH);
+      await game.toEndOfTurn();
+      expect(holder.hp).toBe(hp - Utils.toDmgValue(holder.getMaxHp() / 8));
+      expect(game.scene.arena.weatherType).toBe(weather);
+    });
+
+    it("activates Flower Gift for the holder and allies, but not opponents", async () => {
+      pairWith(AbilityId.FLOWER_GIFT);
+      game.override.battleStyle("double");
+      await game.classicMode.startBattle(SpeciesId.CHERRIM, SpeciesId.MAGIKARP);
+      const [holder, ally] = game.scene.getPlayerField();
+      vi.spyOn(ally, "getAbility").mockReturnValue(allAbilities[AbilityId.BALL_FETCH]);
+      vi.spyOn(ally, "getPassiveAbility").mockReturnValue(allAbilities[AbilityId.BALL_FETCH]);
+      const enemy = game.field.getEnemyPokemon();
+      for (const stat of [Stat.ATK, Stat.SPDEF] as const) {
+        expect(holder.getEffectiveStat(stat)).toBe(Math.floor(holder.getStat(stat, false) * 1.5));
+        expect(ally.getEffectiveStat(stat)).toBe(Math.floor(ally.getStat(stat, false) * 1.5));
+        expect(enemy.getEffectiveStat(stat)).toBe(enemy.getStat(stat, false));
+      }
+      holder.summonData.abilitySuppressed = true;
+      expect(ally.getEffectiveStat(Stat.ATK)).toBe(ally.getStat(Stat.ATK, false));
+    });
+
+    it.each([WeatherType.NONE, WeatherType.RAIN])("keeps Protosynthesis through weather changes and disables it when personal sun is lost (%i)", async weather => {
+      pairWith(AbilityId.PROTOSYNTHESIS);
+      game.override.weather(weather);
+      await game.classicMode.startBattle(SpeciesId.MEGANIUM);
+      const holder = game.field.getPlayerPokemon();
+      const tag = holder.getTag(BattlerTagType.PROTOSYNTHESIS)!;
+      expect(tag).toBeDefined();
+      expect(holder.getEffectiveStat(tag.stat)).toBe(Math.floor(holder.getStat(tag.stat, false) * tag.multiplier));
+      game.override.weather(WeatherType.NONE);
+      expect(game.scene.arena.trySetWeather(WeatherType.SNOW)).toBe(true);
+      expect(game.scene.arena.weatherType).toBe(WeatherType.SNOW);
+      expect(holder.getTag(BattlerTagType.PROTOSYNTHESIS)).toBe(tag);
+      holder.summonData.abilitySuppressed = true;
+      expect(holder.getEffectiveStat(tag.stat)).toBe(holder.getStat(tag.stat, false));
+      holder.summonData.abilitySuppressed = false;
+      expect(holder.getEffectiveStat(tag.stat)).toBe(Math.floor(holder.getStat(tag.stat, false) * tag.multiplier));
+    });
+
+    it.each([
+      [SpeciesId.CASTFORM, AbilityId.FORECAST],
+      [SpeciesId.CHERRIM, AbilityId.FLOWER_GIFT],
+    ] as const)("uses the sunny form of species %i despite rain, snow and Cloud Nine", async (species, ability) => {
+      pairWith(ability);
+      await game.classicMode.startBattle(species);
+      const holder = game.field.getPlayerPokemon();
+      expect(holder.formIndex).toBe(1);
+      game.override.weather(WeatherType.NONE);
+      expect(game.scene.arena.trySetWeather(WeatherType.SNOW)).toBe(true);
+      expect(game.scene.arena.weatherType).toBe(WeatherType.SNOW);
+      game.move.use(MoveId.SPLASH);
+      await game.toNextTurn();
+      expect(holder.formIndex).toBe(1);
+      const enemy = game.field.getEnemyPokemon();
+      enemy.setTempAbility(allAbilities[AbilityId.CLOUD_NINE]);
+      game.move.use(MoveId.SPLASH);
+      await game.toNextTurn();
+      expect(holder.formIndex).toBe(1);
+      holder.summonData.abilitySuppressed = true;
+      game.scene.triggerPokemonFormChange(holder, SpeciesFormChangeRevertWeatherFormTrigger);
+      game.move.use(MoveId.SPLASH);
+      await game.toNextTurn();
+      expect(holder.formIndex).toBe(0);
+      holder.summonData.abilitySuppressed = false;
+      game.scene.triggerPokemonFormChange(holder, SpeciesFormChangeWeatherTrigger);
+      game.move.use(MoveId.SPLASH);
+      await game.toNextTurn();
+      expect(holder.formIndex).toBe(1);
+    });
 
     it.each([WeatherType.NONE, WeatherType.RAIN])("doubles only the holder's Chlorophyll Speed in weather %i", async weather => {
       pairWith(AbilityId.CHLOROPHYLL);

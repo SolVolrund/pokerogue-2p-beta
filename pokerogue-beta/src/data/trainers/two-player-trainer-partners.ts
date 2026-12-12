@@ -1,6 +1,6 @@
+import { globalScene } from "#app/global-scene";
 import { TrainerType } from "#enums/trainer-type";
-import { randSeedItem } from "#utils/common";
-import { randSeedUniqueItem } from "#utils/random";
+import { randSeedItem, randSeedShuffle } from "#utils/common";
 import partnerLookupText from "./two-player-trainer-partners.md?raw";
 
 const TRAINER_ID_PATTERN = /^[A-Z][A-Z0-9_]+$/;
@@ -95,8 +95,7 @@ export function getTwoPlayerTrainerPartners(trainerType: TrainerType): readonly 
 }
 
 export function getRandomTwoPlayerTrainerPartner(trainerType: TrainerType): TrainerType | undefined {
-  const partners = getTwoPlayerTrainerPartners(trainerType);
-  return partners.length > 0 ? randSeedItem(partners) : undefined;
+  return getRandomTwoPlayerTrainerPartners(trainerType, 1)[0];
 }
 
 export function getRandomTwoPlayerTrainerPartners(trainerType: TrainerType, count: number): TrainerType[] {
@@ -106,5 +105,12 @@ export function getRandomTwoPlayerTrainerPartners(trainerType: TrainerType, coun
     return [];
   }
 
-  return Array.from({ length: count }, (_, i) => randSeedUniqueItem(partners, i));
+  let selected: TrainerType[] = [];
+  // newBattle prepares waveSeed before constructing trainers; currentBattle can still be the previous wave.
+  const seed = `${globalScene.waveSeed || globalScene.seed}:trainer-partners:${trainerType}`;
+  globalScene.executeWithSeedOffset(() => {
+    const shuffled = randSeedShuffle([...partners]);
+    selected = Array.from({ length: count }, (_, i) => shuffled[i] ?? randSeedItem(partners));
+  }, 0, seed);
+  return selected;
 }

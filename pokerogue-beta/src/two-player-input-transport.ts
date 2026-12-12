@@ -81,6 +81,7 @@ export type TwoPlayerProfileSnapshot = {
   playerCardVersion?: 1;
   privateVsLanes?: true;
   privateBiomeBossTurns?: true;
+  privateFinalBossTurns?: true;
   identity?: never;
 } | {
   playerIndex: "ep";
@@ -1166,7 +1167,7 @@ export class TwoPlayerInputTransport {
       if (this.onlineSession) {
         const member = getOnlineMembership();
         if (!member) {
-          showOnlineConnectionStatus("Lobby membership expired. Leave and join again.");
+          showOnlineConnectionStatus("Lobby membership expired. Leave and join again.", "error");
           this.webSocket?.close();
           return;
         }
@@ -1329,7 +1330,7 @@ export class TwoPlayerInputTransport {
             const relay = readRelayDisconnect("disconnect" in control ? control.disconnect : undefined);
             this.lastDisconnect = { reason: onlineCloseReason, ...(relay ? { relay } : {}) };
             onlineSaveSession.receive?.({ type: "load-abort", message: onlineCloseReason });
-            showOnlineConnectionStatus(onlineCloseReason);
+            showOnlineConnectionStatus(onlineCloseReason, "error");
           }
           return;
         }
@@ -1367,7 +1368,7 @@ export class TwoPlayerInputTransport {
           type: "load-abort",
           message: "Disconnected while loading. Leave this lobby and try again.",
         });
-        showOnlineConnectionStatus(reason);
+        showOnlineConnectionStatus(reason, "error");
       }
       this.latestRemoteCheckpoint = undefined;
       this.latestHostCheckpoint = undefined;

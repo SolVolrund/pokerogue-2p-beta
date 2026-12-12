@@ -15,6 +15,7 @@ import type { Pokemon } from "#field/pokemon";
 import type { PokemonFormChangeItemModifier } from "#modifiers/modifier";
 import type { Constructor } from "#types/common";
 import { coerceArray } from "#utils/array";
+import { getAbilityWeather } from "#utils/ability-weather";
 import { toCamelCase } from "#utils/strings";
 import i18next from "i18next";
 
@@ -283,13 +284,11 @@ export class SpeciesFormChangeWeatherTrigger extends SpeciesFormChangeTrigger {
    * @returns `true` if the Pokemon can change forms, `false` otherwise
    */
   canChange(pokemon: Pokemon): boolean {
-    const currentWeather = globalScene.arena.weather?.weatherType ?? WeatherType.NONE;
-    const isWeatherSuppressed = globalScene.arena.weather?.isEffectSuppressed();
+    const currentWeather = getAbilityWeather(pokemon);
     const isAbilitySuppressed = pokemon.summonData.abilitySuppressed;
 
     return (
       !isAbilitySuppressed
-      && !isWeatherSuppressed
       && pokemon.hasAbility(this.ability)
       && weatherMatches(currentWeather, this.weathers)
     );
@@ -322,13 +321,11 @@ export class SpeciesFormChangeRevertWeatherFormTrigger extends SpeciesFormChange
    */
   canChange(pokemon: Pokemon): boolean {
     if (pokemon.hasAbility(this.ability, false, true)) {
-      const currentWeather = globalScene.arena.weather?.weatherType ?? WeatherType.NONE;
-      const isWeatherSuppressed = globalScene.arena.weather?.isEffectSuppressed();
+      const currentWeather = getAbilityWeather(pokemon);
       const isAbilitySuppressed = pokemon.summonData.abilitySuppressed;
-      const summonDataAbility = pokemon.summonData.ability;
-      const isAbilityChanged = summonDataAbility !== this.ability && summonDataAbility !== AbilityId.NONE;
+      const isAbilityChanged = !pokemon.hasAbility(this.ability);
 
-      if (weatherMatches(currentWeather, this.weathers) || isWeatherSuppressed || isAbilitySuppressed || isAbilityChanged) {
+      if (weatherMatches(currentWeather, this.weathers) || isAbilitySuppressed || isAbilityChanged) {
         return true;
       }
     }

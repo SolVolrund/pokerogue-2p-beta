@@ -39,6 +39,7 @@ describe("Abilities - Forecast", () => {
   beforeEach(() => {
     game = new GameManager(phaserGame);
     game.override
+      .battleStyle("single")
       .moveset([MoveId.SPLASH, MoveId.RAIN_DANCE, MoveId.SUNNY_DAY, MoveId.TACKLE])
       .enemySpecies(SpeciesId.MAGIKARP)
       .enemyMoveset(MoveId.SPLASH)

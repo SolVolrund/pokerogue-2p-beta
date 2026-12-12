@@ -132,7 +132,7 @@ export class TargetSelectUiHandler extends UiHandler {
       }
     } else if (this.isMultipleTargets) {
       success = false;
-    } else if ((globalScene.currentBattle?.getBattlerCount() ?? 1) > 2) {
+    } else if (usesPositionTargetNavigation()) {
       success = this.processTripleTargetInput(button);
     } else {
       switch (button) {
@@ -300,6 +300,11 @@ export class TargetSelectUiHandler extends UiHandler {
   }
 }
 
+function usesPositionTargetNavigation(): boolean {
+  // A single boss can still face three independently positioned player slots.
+  return globalScene.getBattleFieldSlotCount() > 2 || (globalScene.currentBattle?.getBattlerCount() ?? 1) > 2;
+}
+
 interface TripleTargetPosition {
   row: number;
   column: number;
@@ -307,7 +312,7 @@ interface TripleTargetPosition {
 
 function getTripleTargetPosition(target: number): TripleTargetPosition | undefined {
   const pokemon = globalScene.getField()[target];
-  if (pokemon && (globalScene.currentBattle?.getBattlerCount() ?? 1) > 2) {
+  if (pokemon && usesPositionTargetNavigation()) {
     const shinyBadgePosition = getShinyBadgeDuelTargetPosition(pokemon);
     if (shinyBadgePosition) {
       return shinyBadgePosition;

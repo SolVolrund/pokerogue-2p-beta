@@ -146,6 +146,11 @@ export class SpeciesDataRegistry {
     return Object.values(this._data).map(s => s.species);
   }
 
+  /** Get species with a playable starter line, excluding encounter-only species without starter progress. */
+  public getPokedexSpecies(): PokemonSpecies[] {
+    return this.getAllSpecies().filter(species => this.isStarter(this.getStarter(species.speciesId)));
+  }
+
   /**
    * Get all available TMs for a given species and form.
    * @param speciesId - The {@linkcode SpeciesId} of the species to get TMs for

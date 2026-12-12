@@ -306,7 +306,10 @@ export class SwitchSummonPhase extends SummonPhase {
     const moveId = globalScene.currentBattle.lastMove;
     const lastUsedMove = moveId ? allMoves[moveId] : undefined;
 
-    const currentCommand = globalScene.currentBattle.turnCommands[this.fieldIndex]?.command;
+    const battlerIndex = this.player
+      ? globalScene.getPlayerBattlerIndex(this.fieldIndex)
+      : globalScene.getEnemyBattlerIndex(this.fieldIndex);
+    const currentCommand = globalScene.currentBattle.turnCommands[battlerIndex]?.command;
     const lastPokemonIsForceSwitchedAndNotFainted =
       SELF_SWITCH_MOVE_ATTRS.some(attr => lastUsedMove?.hasAttr(attr)) && !this.lastPokemon.isFainted();
     const lastPokemonHasForceSwitchAbAttr =

@@ -3,7 +3,7 @@ import { TerrainType } from "#data/terrain";
 import { AbilityId } from "#enums/ability-id";
 import { BattlerTagType } from "#enums/battler-tag-type";
 import { Stat } from "#enums/stat";
-import { WeatherType } from "#enums/weather-type";
+import { getSunCondition } from "#utils/ability-weather";
 import type { Pokemon } from "#field/pokemon";
 import { BoosterEnergyModifier, PokemonNatureWeightModifier } from "#modifiers/modifier";
 import { areHeldItemEffectsSuppressed, withHeldItemSuppressionState } from "#utils/held-item-suppression-state";
@@ -74,10 +74,7 @@ export function isHighestStatBoosterActive(pokemon: Pokemon, tagType: BattlerTag
     return true;
   }
   if (tagType === BattlerTagType.PROTOSYNTHESIS) {
-    return (
-      !globalScene.arena.weather?.isEffectSuppressed()
-      && [WeatherType.SUNNY, WeatherType.HARSH_SUN].includes(globalScene.arena.weatherType)
-    );
+    return getSunCondition(pokemon);
   }
   return globalScene.arena.terrainType === TerrainType.ELECTRIC;
 }

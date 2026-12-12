@@ -23,6 +23,7 @@ import {
   Weather,
 } from "#data/weather";
 import { ArenaTagSide } from "#enums/arena-tag-side";
+import { AbilityId } from "#enums/ability-id";
 import { ArenaTagType } from "#enums/arena-tag-type";
 import type { BattlerIndex } from "#enums/battler-index";
 import { BattlerTagType } from "#enums/battler-tag-type";
@@ -502,6 +503,7 @@ export class Arena {
         tag =>
           "weatherTypes" in tag
           && !weatherMatches(weather, tag.weatherTypes as WeatherType[])
+          && !(tag.tagType === BattlerTagType.PROTOSYNTHESIS && pokemon.hasAbility(AbilityId.MEGA_SOL))
           && !hasBoosterEnergySustainedHighestStatTag(pokemon, tag.tagType),
       );
       applyAbAttrs("PostWeatherChangeAbAttr", { pokemon, weather });

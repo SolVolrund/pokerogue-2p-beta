@@ -16,12 +16,12 @@ import { UiMode } from "#enums/ui-mode";
 import { Pokemon } from "#field/pokemon";
 import type { PersistentModifier } from "#modifiers/modifier";
 import { TitlePhase } from "#phases/title-phase";
+import { CommandPhase } from "#phases/command-phase";
 import { SwitchPhase } from "#phases/switch-phase";
 import { ToggleDoublePositionPhase } from "#phases/toggle-double-position-phase";
 import { GameManager } from "#test/framework/game-manager";
 import type { NewBattleConstructedProps } from "#types/new-battle-props";
 import type { SessionSaveData } from "#types/save-data";
-import type { CommandUiHandler } from "#ui/command-ui-handler";
 import { PartyOption, PartyUiHandler, PartyUiMode } from "#ui/party-ui-handler";
 import * as Common from "#utils/common";
 import { getPokemonSpecies } from "#utils/pokemon-utils";
@@ -181,8 +181,7 @@ describe("Solo wild encounter size", () => {
     expect(game.scene.getField()[BattlerIndex.PLAYER_3]).toBe(party[2]);
     expect(game.scene.getPlayerIndexForFieldSlot(2)).toBe(0);
     expect(game.scene.getBattleFieldSlotCount()).toBe(3);
-    const handler = game.scene.ui.handlers[UiMode.COMMAND] as CommandUiHandler;
-    expect(handler["shouldShowTriplePokemonMenu"]()).toBe(true);
+    expect(CommandPhase.hasFieldOptions()).toBe(true);
   });
 
   it("restores all three player summons when loading a solo triple", () => {

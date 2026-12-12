@@ -9376,6 +9376,17 @@ export function initGenerationSix(): SpeciesDataMapConfig {
         evoFormKey: SpeciesFormKey.MEGA,
         trigger: new SpeciesFormChangeItemTrigger(FormChangeItem.ZYGARDITE),
       }),
+      ...["complete", "10-complete"].map(original => new SpeciesFormChange({
+        speciesId: SpeciesId.ZYGARDE,
+        preFormKey: SpeciesFormKey.MEGA,
+        evoFormKey: original,
+        trigger: new SpeciesFormChangeItemTrigger(FormChangeItem.ZYGARDITE, false),
+        conditions: [new SpeciesFormChangeCondition(p => {
+          const data = p.fusionSpecies?.speciesId === SpeciesId.ZYGARDE
+            ? p.fusionCustomPokemonData : p.customPokemonData;
+          return (data?.megaBaseForm ?? "complete") === original;
+        })],
+      })),
     ],
     eggTier: EggTier.LEGENDARY,
     passives: {

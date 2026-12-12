@@ -9,6 +9,7 @@ describe("Online connection status banner", () => {
     const bar = document.getElementById("online-connection-status")!;
     expect(bar.style.position).toBe("");
     expect(bar.style.bottom).toBe("");
+    expect(bar.dataset.severity).toBe("info");
     expect(bar.querySelector('[role="status"]')?.textContent).toBe("Waiting for players");
     expect(bar.querySelector("button")?.textContent).toBe("Leave lobby");
   });
@@ -36,5 +37,16 @@ describe("Online connection status banner", () => {
       document.body.removeEventListener("keydown", listener);
       document.body.removeEventListener("keyup", listener);
     }
+  });
+
+  it("marks errors explicitly and clears the error state on a normal update", () => {
+    showOnlineConnectionStatus("Turn sync interrupted. Leave the lobby and resume together.", "error");
+    const bar = document.getElementById("online-connection-status")!;
+    const button = bar.querySelector("button");
+    expect(bar.dataset.severity).toBe("error");
+    expect(bar.querySelector('[role="status"]')?.textContent).toContain("Turn sync interrupted");
+    showOnlineConnectionStatus("Connecting to lobby...");
+    expect(bar.dataset.severity).toBe("info");
+    expect(bar.querySelector("button")).toBe(button);
   });
 });

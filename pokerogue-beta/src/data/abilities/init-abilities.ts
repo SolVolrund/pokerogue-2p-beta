@@ -660,8 +660,14 @@ export function initAbilities() {
       .ignorable()
       .build(),
     new AbBuilder(AbilityId.DRY_SKIN, 4) //
-      .attr(PostWeatherLapseDamageAbAttr, 2, [WeatherType.SUNNY, WeatherType.HARSH_SUN])
-      .attr(PostWeatherLapseHealAbAttr, 2, WeatherType.RAIN, WeatherType.HEAVY_RAIN)
+      .attr(PostWeatherLapseDamageAbAttr, 2, [WeatherType.SUNNY, WeatherType.HARSH_SUN], getSunCondition)
+      .conditionalAttr(
+        pokemon => !pokemon.hasAbility(AbilityId.MEGA_SOL),
+        PostWeatherLapseHealAbAttr,
+        2,
+        WeatherType.RAIN,
+        WeatherType.HEAVY_RAIN,
+      )
       .attr(ReceivedTypeDamageMultiplierAbAttr, PokemonType.FIRE, 1.25)
       .attr(TypeImmunityHealAbAttr, PokemonType.WATER)
       .ignorable()
@@ -744,7 +750,7 @@ export function initAbilities() {
       .build(),
     new AbBuilder(AbilityId.LEAF_GUARD, 4) //
       .attr(StatusEffectImmunityAbAttr)
-      .condition(getWeatherCondition(WeatherType.SUNNY, WeatherType.HARSH_SUN))
+      .condition(getSunCondition)
       .ignorable()
       .build(),
     new AbBuilder(AbilityId.KLUTZ, 4, 1).build(),
@@ -849,25 +855,25 @@ export function initAbilities() {
       .build(),
     new AbBuilder(AbilityId.FLOWER_GIFT, 4, -2) //
       .conditionalAttr(
-        getWeatherCondition(WeatherType.SUNNY || WeatherType.HARSH_SUN),
+        getSunCondition,
         StatMultiplierAbAttr,
         Stat.ATK,
         1.5,
       )
       .conditionalAttr(
-        getWeatherCondition(WeatherType.SUNNY || WeatherType.HARSH_SUN),
+        getSunCondition,
         StatMultiplierAbAttr,
         Stat.SPDEF,
         1.5,
       )
       .conditionalAttr(
-        getWeatherCondition(WeatherType.SUNNY || WeatherType.HARSH_SUN),
+        getSunCondition,
         AllyStatMultiplierAbAttr,
         Stat.ATK,
         1.5,
       )
       .conditionalAttr(
-        getWeatherCondition(WeatherType.SUNNY || WeatherType.HARSH_SUN),
+        getSunCondition,
         AllyStatMultiplierAbAttr,
         Stat.SPDEF,
         1.5,
@@ -1956,7 +1962,7 @@ export function initAbilities() {
     new AbBuilder(AbilityId.PROTOSYNTHESIS, 9, -2) //
       .conditionalAttr(
         pokemon =>
-          getWeatherCondition(WeatherType.SUNNY, WeatherType.HARSH_SUN)(pokemon)
+          getSunCondition(pokemon)
             || getBoosterEnergyCondition()(pokemon),
         PostSummonAddBattlerTagAbAttr,
         BattlerTagType.PROTOSYNTHESIS,

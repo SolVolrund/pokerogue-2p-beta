@@ -158,7 +158,14 @@ export function canPlanPrivateTurn(): boolean {
       && owners.length > 0 && new Set(owners).size === owners.length
       && owners.every(owner => players.includes(owner));
   }
-  if (!battle.double || battle.mysteryEncounter || battle.isClassicFinalBoss
+  // Finales may have fewer enemies than player slots. Only selection is private;
+  // their command replay, bonus attacks and scripted transitions stay shared.
+  if (battle.isClassicFinalBoss) {
+    return !scene.twoPlayerVsMode && !tower && !horde && !battle.mysteryEncounter
+      && battle.battleType === BattleType.WILD && scene.uiInputs.privateDeferredMovesEnabled
+      && players.every(p => p === scene.twoPlayerLocalInputSeat || scene.privateFinalBossPeers.has(p));
+  }
+  if (!battle.double || battle.mysteryEncounter
     || (!horde && battle.getBattlerCount() !== players.length)) return false;
   if (battle.battleType === BattleType.TRAINER) return !!battle.trainer && scene.uiInputs.privateTrainerFightsEnabled;
   if (battle.battleType !== BattleType.WILD) return false;

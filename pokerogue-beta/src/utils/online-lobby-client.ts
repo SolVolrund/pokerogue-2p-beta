@@ -121,7 +121,7 @@ export function leaveOnlineLobby(): void {
 }
 
 /** Local controls remain accessible while the synchronized game is waiting or disconnected. */
-export function showOnlineConnectionStatus(message: string): void {
+export function showOnlineConnectionStatus(message: string, severity: "info" | "error" = "info"): void {
   let bar = document.getElementById("online-connection-status");
   if (!bar) {
     bar = document.createElement("div");
@@ -137,6 +137,7 @@ export function showOnlineConnectionStatus(message: string): void {
     bar.append(leave);
     document.body.append(bar);
   }
+  bar.dataset.severity = severity;
   bar.firstElementChild!.textContent = message;
 }
 

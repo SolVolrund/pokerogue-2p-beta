@@ -64,6 +64,13 @@ export class ModifierData {
         );
       }
 
+      if (!type) {
+        console.warn("Saved modifier type could not be restored", {
+          typeId: this.typeId, className: this.className, typePregenArgs,
+        });
+        return null;
+      }
+
       const ret = Reflect.construct(
         _constructor,
         ([type] as any[]).concat(this.args).concat(this.stackCount),

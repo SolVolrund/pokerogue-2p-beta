@@ -38,6 +38,9 @@ export class CustomPokemonData {
   public alphBaseStatBoosts: Partial<Record<PermanentStat, number>>;
   public eventVariant: string | undefined;
   public finalBossBulkBonusApplied: boolean;
+  /** Original form for species whose forms share a Gigantamax form. */
+  public gigantamaxBaseForm: string | undefined;
+  public megaBaseForm: string | undefined;
   /** Shared move objects retain PP and PP Ups while a form's moves are hidden. */
   public bioInstabilityMoves: PokemonMove[];
 
@@ -50,6 +53,8 @@ export class CustomPokemonData {
     this.alphBaseStatBoosts = { ...(data?.alphBaseStatBoosts ?? {}) };
     this.eventVariant = data?.eventVariant;
     this.finalBossBulkBonusApplied = data?.finalBossBulkBonusApplied ?? false;
+    this.gigantamaxBaseForm = data?.gigantamaxBaseForm;
+    this.megaBaseForm = data?.megaBaseForm;
     this.bioInstabilityMoves = data?.bioInstabilityMoves?.map(move => PokemonMove.loadMove(move)) ?? [];
   }
 }
